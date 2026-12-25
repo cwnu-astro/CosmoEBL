@@ -39,7 +39,13 @@ export const REPO_IS_PUBLIC = true;
  * @type {Paper}
  */
 export const PAPER = {
-  authors: [{ family: 'Xiang', given: 'Yunchuan', initials: 'Y.' }],
+  authors: [
+    { family: 'Xiang', given: 'Yunchuan', initials: 'Y.' },
+    { family: 'Li', given: 'Hui', initials: 'H.' },
+    { family: 'Chen', given: 'Hao', initials: 'H.' },
+    { family: 'Zhang', given: 'Ningfeng', initials: 'N.' },
+    { family: 'Zhang', given: 'Haotian', initials: 'H.' },
+  ],
   year: 2026,
   title: {
     en: 'CosmoEBL: Self-Consistent Joint Modeling of Cosmological Distances, BL Lac SEDs, and EBL Absorption',
