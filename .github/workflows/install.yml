@@ -25,6 +25,9 @@ on:
       - .github/install-smoke/**
       - .github/workflows/install.yml
 
+permissions:
+  contents: read
+
 jobs:
   install:
     name: ${{ matrix.os }} / ${{ matrix.method }}
@@ -62,7 +65,7 @@ jobs:
 
       # Option A on the page: conda create -n cosmo_env python=3.12 pip
       - if: matrix.method == 'conda'
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@v4
         with:
           miniforge-version: latest
           python-version: "3.12"

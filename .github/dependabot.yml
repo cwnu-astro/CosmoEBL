@@ -1,6 +1,10 @@
 # Keep the GitHub Actions we pin (checkout, setup-python, upload-artifact,
 # pypi-publish) on supported major versions. One grouped PR a month.
 #
+# The website's npm packages get security updates only, in one PR: a package
+# bumped alone tends to leave the lock file out of step with the rest, and
+# `npm ci` then refuses it. A limit of 0 turns the routine updates off.
+#
 # Python dependencies are deliberately NOT here. The runtime floors in
 # pyproject.toml are measured by the minimum-versions CI job and raised on
 # purpose (agnpy's upper bound guards an internal-API override), and the
@@ -17,3 +21,14 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      site-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    commit-message:
+      prefix: "site"
