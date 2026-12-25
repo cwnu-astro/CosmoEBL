@@ -298,8 +298,8 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
     if manual:
         print()
         print(
-            f"{len(manual)} file(s) have no canonical download and must be obtained "
-            "from the authors; see data/README.md."
+            f"{len(manual)} file(s) have no canonical download; they ship with the "
+            "package, in cosmoebl/data/catalogues.zip."
         )
     if bad:
         print()

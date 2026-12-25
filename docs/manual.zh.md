@@ -36,7 +36,7 @@ CosmoEBL 在**给定的膨胀历史下重新积分**得到 EBL 与 γγ 光深�
 ### 2.1 安装
 
 ```bash
-git clone git@github.com:cwnu-astro/CosmoEBL.git
+git clone https://github.com/cwnu-astro/CosmoEBL.git
 cd CosmoEBL
 python -m venv .venv
 .venv/bin/pip install -e ".[all]"      # Windows: .venv\Scripts\pip
@@ -443,8 +443,8 @@ FL16Y 真正参与光深计算的是 17 个能量点（≥ 1 GeV）。单次调�
 
 ## 八、常见问题
 
-**找不到星表。** 六个文件要放在 `data/raw/`（或用 `data.root` 指到别处）。
-四个用 `cosmoebl fetch-data` 抓，另外两个向作者索取。
+**找不到星表。** 默认星表随安装包自带，不需要下载。只有在配置里自己填了 `data.root`
+或某个文件名时才会报这个错：核对路径，或把那一行重新注释掉，改回内置数据。
 
 **窗口不弹出来。** 看日志的 `Matplotlib backend:` 一行；是 `Agg` 就说明当前环境
 没有显示（远程 ssh、无桌面的服务器、批处理）。运行不会卡住，但也不会停下来等。

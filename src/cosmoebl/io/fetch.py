@@ -96,7 +96,8 @@ CATALOGUES: tuple[RemoteFile, ...] = (
         "compiled H(z) cosmic-chronometer measurements (32 points)",
         note=(
             "A compilation assembled for the original analysis; no canonical download "
-            "exists for this exact file. Obtain it from the authors."
+            "exists for this exact file. It ships with the package, in "
+            "cosmoebl/data/catalogues.zip."
         ),
     ),
     RemoteFile(
@@ -105,14 +106,14 @@ CATALOGUES: tuple[RemoteFile, ...] = (
         "Lusso et al. 2020, A&A 642, A150 (VizieR J/A+A/642/A150), column-selected",
         note=(
             "A CSV export built from the VizieR table; no canonical download exists for "
-            "this exact file. Obtain it from the authors or rebuild it from VizieR."
+            "this exact file. It ships with the package, in cosmoebl/data/catalogues.zip."
         ),
     ),
 )
 """Every observational input file, with its expected SHA-256.
 
 Entries with a canonical download location carry its URL; the rest are derived
-products to be obtained from the authors.
+products, which exist only in the archive that ships with the package.
 """
 
 Downloader = Callable[[str, Path], None]

@@ -52,11 +52,11 @@ cosmoebl.io.fetch.CATALOGUES:
     Every observational input file, with its expected SHA-256.
 
     Entries with a canonical download location carry its URL; the rest are derived
-    products to be obtained from the authors.
+    products, which exist only in the archive that ships with the package.
   zh: |-
     每个观测输入文件，及其预期的 SHA-256。
 
-    有规范下载地址的条目带有该 URL；其余的是需向作者索取的衍生产品。
+    有规范下载地址的条目带有该 URL；其余的是衍生产品，只存在于随包提供的压缩包里。
 cosmoebl.io.fetch.FetchResult:
   en: What happened to one file.
   zh: 单个文件的处理结果。

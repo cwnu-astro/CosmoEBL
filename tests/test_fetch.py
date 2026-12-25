@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import zipfile
+from importlib.resources import files
 from pathlib import Path
 
 import pytest
@@ -87,8 +90,16 @@ def test_derived_files_are_reported_not_downloaded(tmp_path):
 
     results = fetch_catalogues(tmp_path, only=["Hz_data_32points.xlsx"], downloader=spy)
     assert [r.status for r in results] == ["manual"]
-    assert "authors" in results[0].detail
+    assert "catalogues.zip" in results[0].detail
     assert calls == []
+
+
+def test_derived_files_ship_where_the_note_says():
+    archive = files("cosmoebl.data").joinpath("catalogues.zip")
+    with archive.open("rb") as stream, zipfile.ZipFile(stream) as bundle:
+        for item in CATALOGUES:
+            if not item.fetchable:
+                assert hashlib.sha256(bundle.read(item.name)).hexdigest() == item.sha256
 
 
 def test_a_present_derived_file_with_the_wrong_hash_is_flagged(tmp_path):
