@@ -1,0 +1,11 @@
+---
+// The Chinese manual's print view, at /zh-cn/print/manual/; see
+// src/pages/print/[manual].astro.
+import ManualPrint from '../../../components/ManualPrint.astro';
+
+export function getStaticPaths() {
+  return process.env.COSMOEBL_PRINT === '1' ? [{ params: { manual: 'manual' } }] : [];
+}
+---
+
+<ManualPrint lang="zh-CN" />

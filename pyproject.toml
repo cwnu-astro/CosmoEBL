@@ -1,0 +1,176 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cosmoebl"
+# Read from src/cosmoebl/__init__.py (see [tool.hatch.version]) so the number
+# lives in exactly one place.
+dynamic = ["version"]
+description = "Cosmology-consistent extragalactic background light and gamma-gamma opacity"
+readme = "README.md"
+# 3.11, not 3.10: agnpy 0.5.1 declares Requires-Python >=3.11,<3.14, so the
+# sed extra cannot install on 3.10 at all (the first CI run proved it), and
+# astropy 8, scipy 1.16 and pandas 3 have all dropped 3.10 as well.
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+keywords = [
+    "astronomy",
+    "cosmology",
+    "extragalactic background light",
+    "gamma-ray absorption",
+    "optical depth",
+    "blazar",
+    "active galactic nuclei",
+]
+# Institutional attribution lives here, in CITATION.cff and in the GitHub
+# organisation -- not in the package name. See the Attribution section of
+# README.md for why that is the convention in this field.
+authors = [
+    { name = "Yunchuan Xiang", email = "xiangyunchuan@cwnu.edu.cn" },
+]
+maintainers = [
+    { name = "CWNU Astronomy Group", email = "xiangyunchuan@cwnu.edu.cn" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Typing :: Typed",
+]
+
+# The core engine -- luminosity density, evolving EBL, gamma-gamma opacity --
+# deliberately depends on nothing beyond the array stack, so it can be installed
+# and cited independently of the SED-fitting layers built on top of it.
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+# One-zone synchrotron / SSC forward modelling. Both agnpy bounds are measured:
+# 0.4.0 has no `cosmology` argument on Blob (TypeError at build_blob); 0.5.0
+# hard-depends on sherpa, which does not build on Windows; 0.5.1 is the first
+# that installs and passes. The upper bound is deliberate: cosmoebl.sed.electron
+# subclasses BrokenPowerLaw and overrides evaluate_SSA_integrand, an internal
+# method with no stability promise, so each new agnpy minor gets the bound
+# raised only after tests/test_sed.py passes against it. Note agnpy 0.5.1 pulls
+# numpy 2 and astropy 6+ on its own.
+sed = ["agnpy>=0.5.1,<0.6", "astropy>=5.3"]
+# Likelihoods, samplers and the observational data loaders they need. pandas
+# 2.2 is the first release that runs on both numpy 1.x and 2.x; 2.0.x breaks
+# at import under the numpy 2 that `[sed]` brings in. Measured, not assumed:
+# the minimum-versions CI job installs exactly these floors.
+fit = ["emcee>=3.1", "pandas>=2.2", "openpyxl>=3.1", "pyyaml>=6.0"]
+viz = ["matplotlib>=3.7"]
+# Raw single-source SED preparation, without agnpy or the sampler.
+prepare = ["pandas>=2.2", "matplotlib>=3.7"]
+# The documentation site lives in site/ and is built with Node (Astro
+# Starlight). These are the Python-side tools its build needs: griffe reads
+# the docstrings for the API reference (static analysis, nothing imported),
+# build produces the wheel the in-browser calculator installs into Pyodide,
+# pyyaml reads the slider ranges of the home page's SED lab from configs/.
+docs = ["griffe>=1.0", "build>=1.2", "hatchling>=1.24", "pyyaml>=6.0"]
+all = ["cosmoebl[sed,fit,viz,prepare]"]
+dev = [
+    "cosmoebl[all]",
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pandas-stubs>=2.0",
+    "types-PyYAML>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/cwnu-astro/CosmoEBL"
+Repository = "https://github.com/cwnu-astro/CosmoEBL"
+Issues = "https://github.com/cwnu-astro/CosmoEBL/issues"
+Documentation = "https://cwnu-astro.github.io/CosmoEBL/"
+
+[project.scripts]
+cosmoebl = "cosmoebl.pipeline.cli:main"
+
+[tool.hatch.version]
+path = "src/cosmoebl/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cosmoebl"]
+# .gitignore excludes *.npz wholesale so run outputs stay out of git. Declaring
+# the reference tables as artifacts makes sure that exclusion never reaches
+# into the package and ships a wheel with no data in it.
+artifacts = [
+    "src/cosmoebl/data/**/*.npz",
+    "src/cosmoebl/data/**/*.json",
+    "src/cosmoebl/data/catalogues.zip",
+    "src/cosmoebl/data/defaults/*",
+]
+
+[tool.hatch.build.targets.sdist]
+# Reference tables and the verified catalogue archive ship with the package.
+# Uncompressed catalogue copies and the documentation site do not.
+exclude = [
+    "/legacy", "/data/raw", "/site", "/site.zip", "/node_modules", "/results",
+]
+artifacts = [
+    "src/cosmoebl/data/**/*.npz",
+    "src/cosmoebl/data/**/*.json",
+    "src/cosmoebl/data/catalogues.zip",
+    "src/cosmoebl/data/defaults/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# src layout without requiring an editable install; tools/ so the extraction
+# script can be imported by the regression test.
+pythonpath = ["src", "tools"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: exercises the full exact integration chain (minutes, not seconds)",
+    "regression: compares against a published reference table",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# The reference driver is the author's script, kept runnable but otherwise
+# unmodified so `legacy-fit` output stays comparable to what produced the
+# published results. Reformatting it would destroy that comparison.
+extend-exclude = ["src/cosmoebl/legacy_compat/reference"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# serial_baseline() there is the reference driver's pre-parallel walker loop,
+# kept verbatim as the comparison target and re-bound to the driver's namespace
+# with type(f)(f.__code__, env). Its globals therefore resolve at call time, not
+# at import; every F821 in that file is one of them.
+"tests/test_legacy_initialization.py" = ["F821"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["cosmoebl"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# Upstream packages that ship no type information. pandas and PyYAML have
+# maintained stub packages (in the dev extra); these four do not, so the
+# boundary is typed on this side and the import itself is not an error.
+[[tool.mypy.overrides]]
+module = ["scipy.*", "astropy.*", "agnpy.*", "emcee.*"]
+ignore_missing_imports = true
+
+# The reference driver is the author's script, carried unmodified apart from
+# the override hooks. It has no annotations and typing it would mean editing
+# it, which is the one thing that would cost `legacy-fit` its value as the
+# regression target.
+[[tool.mypy.overrides]]
+module = ["cosmoebl.legacy_compat.reference.*"]
+ignore_errors = true

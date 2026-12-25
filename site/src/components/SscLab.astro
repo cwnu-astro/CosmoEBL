@@ -1,0 +1,1093 @@
+---
+/**
+ * The home page's live instrument: the initialisation window of
+ * `cosmoebl legacy-fit --visualize`, in the browser.
+ *
+ * The example blazar's measured SED against a one-zone synchrotron + SSC model
+ * attenuated by exp(-(1 + delta_comp) tau), with the window's ten sliders and
+ * its Nelder-Mead button. The model, the likelihood and the fit run in a
+ * worker (src/lib/ssc/): a port of agnpy's kernels and of scipy's
+ * Nelder-Mead, so a slider redraws in tens of milliseconds and nothing is
+ * downloaded but this page and its worker. The page embeds public/lab/ssc.json,
+ * so plotting does not depend on a separate data request. That file holds what the
+ * sliders cannot move -- the data, tau and its S21 error, the luminosity
+ * distance, the slider ranges and start values -- written by
+ * scripts/ssc_lab.py from the package and configs/ at build time -- and the
+ * point the sliders open on, which scripts/ssc-prefit.ts finds by pressing
+ * the fit button as many times as legacy-fit's prefit runs, as the window
+ * opens on that prefit.
+ *
+ * Measured 2026-10-09 in Node 22 (the same V8 as Chrome): one likelihood call
+ * (74 detections) takes about 20 ms and redrawing the 160-point curve about
+ * 35 ms; a fit from the start values ran its 800 iterations in 1172 calls,
+ * 28 s. agnpy takes about 640 ms for the same two evaluations.
+ *
+ * The four SED diagnostics follow the desktop visualisation window.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import katex from 'katex';
+import { SITE_ROOT } from '../../project-root.mjs';
+import { withBase } from '../lib/base';
+import type { LabData, ParameterName } from '../lib/ssc/engine.ts';
+
+interface Props {
+  lang?: 'en' | 'zh-CN';
+  /** Extra classes, e.g. Starlight's `not-content` when placed inside page content. */
+  class?: string;
+}
+const { lang = 'en', class: className } = Astro.props;
+
+const DATA_FILE = path.join(SITE_ROOT, 'public', 'lab', 'ssc.json');
+const data: LabData | null = existsSync(DATA_FILE) ? JSON.parse(readFileSync(DATA_FILE, 'utf8')) : null;
+
+const MESSAGES = {
+  en: {
+    eyebrow: 'Interactive SED fit',
+    cosmology: 'Cosmological model',
+    lcdm: 'Flat ΛCDM',
+    backgroundFixed: 'The cosmological parameters stay fixed during the SED fit. Switching cosmologies retains the current radiation parameters.',
+    parameters: 'Initial parameters',
+    switched: 'Cosmology changed to {model}. The luminosity distance and EBL absorption have been updated.',
+    caption:
+      'Compare the observed SED with a one-zone synchrotron + SSC model attenuated by the gamma-gamma optical depth calculated by CosmoEBL.',
+    xAxis: 'E / eV',
+    yAxis: 'νFν / (erg cm⁻² s⁻¹)',
+    legendModel: 'Syn+SSC + EBL',
+    legendIntrinsic: 'Intrinsic Syn+SSC',
+    legendAbsorbed: 'EBL absorption',
+    legendData: 'measurements',
+    legendLimits: 'upper limits',
+    metricsTitle: 'Understanding the fit statistics',
+    metricLikelihood: 'SED log likelihood measures the overall agreement between the model and data. Higher values indicate a better fit.',
+    metricHighEnergy: 'Chi-square for detections above 10 GeV. Lower values indicate smaller residuals relative to their errors at high energies.',
+    metricReduced: 'SED chi-square divided by the degrees of freedom (number of detections minus number of fitted parameters). Values near 1 usually indicate a good fit.',
+    metricBic: 'The Bayesian information criterion balances fit quality against the number of parameters. Lower values are preferred when comparing models fitted to the same data.',
+    fit: 'Fit with Nelder–Mead',
+    stop: 'Stop',
+    reset: 'Reset initial values',
+    loading: 'Loading the data…',
+    ready: 'Adjust a slider, or click Fit with Nelder–Mead to optimise all ten parameters.',
+    fitting: 'Fitting… {n} evaluations, −2 ln P = {value}',
+    converged: 'The optimiser converged after {n} evaluations ({s} s). The objective −2 ln P changed from {from} to {to}.',
+    maxiter: 'The optimiser reached the iteration limit after {n} evaluations ({s} s). The objective −2 ln P changed from {from} to {to}. Click Fit with Nelder–Mead to continue.',
+    maxfev: 'The optimiser reached the evaluation limit after {n} evaluations ({s} s). The objective −2 ln P changed from {from} to {to}. Click Fit with Nelder–Mead to continue.',
+    stopped: 'Stopped after {n} evaluations. The sliders show the best parameter values found so far.',
+    resetDone: 'Restored the initial values used when this example opened.',
+    'gamma-order': 'Invalid electron-energy bounds: γmin must be less than γ₀, and γ₀ must be less than γmax.',
+    'non-positive-model': 'The model cannot be evaluated because its flux is zero or negative at a measured point.',
+    'non-finite': 'The model cannot be evaluated because a parameter is not a finite number.',
+    'delta-comp': 'Invalid absorption correction: δcomp must be greater than −1.',
+    'outside-prior': 'One or more parameter values lie outside the prior ranges.',
+    noData: 'The data for this interactive example are unavailable. Please try again later.',
+    workerError: 'The model could not be started in this browser ({detail}).',
+    footnote:
+      'The intrinsic Syn+SSC emission is based on the <code>agnpy</code> package introduced by Nigro et al. (2022), using its <code>Synchrotron</code> and <code>SynchrotronSelfCompton</code> classes (DOI: <a href="https://doi.org/10.1051/0004-6361/202142000">10.1051/0004-6361/202142000</a>). The EBL absorption takes the S21 model of Saldaña-López et al. (2021) as its baseline (DOI: <a href="https://doi.org/10.1093/mnras/stab2393">10.1093/mnras/stab2393</a>), with the optical depth recalibrated and computed in the selected flat ΛCDM or PAge background (PAge: Huang 2020) (DOI: <a href="https://doi.org/10.3847/2041-8213/ab8011">10.3847/2041-8213/ab8011</a>). Nelder–Mead is a local optimisation algorithm that does not require gradients. It adjusts the parameters to improve the fit and provide initial values for subsequent MCMC sampling (Nelder &amp; Mead 1965; DOI: <a href="https://doi.org/10.1093/comjnl/7.4.308">10.1093/comjnl/7.4.308</a>). See the <a href="{tutorial}">Quick Start guide</a> for the full joint fit.',
+    tutorial: '/tutorials/',
+  },
+  'zh-CN': {
+    eyebrow: '在线拟合',
+    cosmology: '宇宙学模型',
+    lcdm: '平直 ΛCDM',
+    backgroundFixed: 'SED 拟合时固定宇宙学参数；切换模型时保留当前辐射参数。',
+    parameters: '初始参数',
+    switched: '已切换至 {model}，光度距离及 EBL 吸收已更新。',
+    caption:
+      '单区同步辐射 + SSC 模型，经 cosmoebl 算出的 γγ 光深衰减后，与实测 SED 对比。',
+    xAxis: 'E / eV',
+    yAxis: 'νFν / (erg cm⁻² s⁻¹)',
+    legendModel: 'Syn+SSC + EBL',
+    legendIntrinsic: '本征 Syn+SSC',
+    legendAbsorbed: '被 EBL 吸收',
+    legendData: '实测',
+    legendLimits: '上限',
+    metricsTitle: '统计量说明',
+    metricLikelihood: 'SED 对数似然，衡量模型与数据的整体一致性；越大越好。',
+    metricHighEnergy: '10 GeV 以上数据的卡方；越小表示高能端相对于误差的偏差越小。',
+    metricReduced: 'SED 卡方除以自由度（实测点数减去拟合参数数）；接近 1 通常表示拟合良好。',
+    metricBic: '贝叶斯信息准则，兼顾拟合优度与参数数量；越小越好。',
+    fit: 'Nelder–Mead 拟合',
+    stop: '停止',
+    reset: '恢复初值',
+    loading: '正在加载数据……',
+    ready: '拖动滑块，或让 Nelder–Mead 同时拟合十个参数。',
+    fitting: '拟合中……已求值 {n} 次，−2 ln P = {value}',
+    converged: '已收敛，共求值 {n} 次（{s} 秒）：−2 ln P 从 {from} 降到 {to}。',
+    maxiter: '达到迭代上限，共求值 {n} 次（{s} 秒）：−2 ln P 从 {from} 降到 {to}。再拟合一次可继续。',
+    maxfev: '达到求值上限，共求值 {n} 次（{s} 秒）：−2 ln P 从 {from} 降到 {to}。再拟合一次可继续。',
+    stopped: '已在求值 {n} 次后停止，滑块停在目前最好的一点。',
+    resetDone: '已回到打开时的位置。',
+    'gamma-order': '这里没有模型：需要 γmin < γ₀ < γmax。',
+    'non-positive-model': '这里没有模型：某个实测点处的模型流量为零。',
+    'non-finite': '这里没有模型：有参数不是有限数。',
+    'delta-comp': '这里没有模型：δcomp 必须大于 −1。',
+    'outside-prior': '超出先验范围。',
+    noData: '本次构建没有在线示例数据（scripts/prebuild.py 未运行）。',
+    workerError: '模型没能在这个浏览器里启动（{detail}）。',
+    footnote:
+      'Syn+SSC 本征辐射基于 Nigro 等（2022）介绍的 <code>agnpy</code> 软件包，分别通过 <code>Synchrotron</code> 和 <code>SynchrotronSelfCompton</code> 类计算（DOI：<a href="https://doi.org/10.1051/0004-6361/202142000">10.1051/0004-6361/202142000</a>）；EBL 吸收以 Saldaña-López 等（2021）的 S21 模型为基准（DOI：<a href="https://doi.org/10.1093/mnras/stab2393">10.1093/mnras/stab2393</a>），并在所选的平直 ΛCDM 或 PAge 宇宙学背景下重新标定和计算光深（PAge：Huang，2020）（DOI：<a href="https://doi.org/10.3847/2041-8213/ab8011">10.3847/2041-8213/ab8011</a>）。Nelder–Mead 为无需梯度的局部优化算法，用于自动调整模型参数、寻找更优拟合解，并为后续 MCMC 采样提供初始位置（Nelder &amp; Mead，1965；DOI：<a href="https://doi.org/10.1093/comjnl/7.4.308">10.1093/comjnl/7.4.308</a>）。<a href="{tutorial}">完整的联合拟合</a>参考这里。',
+    tutorial: '/zh-cn/tutorials/',
+  },
+}[lang];
+
+/** The window's slider labels, and what each parameter is, for the tooltip. */
+const LABELS: Record<ParameterName, { symbol: string; en: string; 'zh-CN': string }> = {
+  log10_k: { symbol: 'log<sub>10</sub> <i>k</i>', en: 'electron density normalisation, cm⁻³', 'zh-CN': '电子密度归一化（cm⁻³）' },
+  s: { symbol: '<i>s</i>', en: 'electron index below the break', 'zh-CN': '转折点以下的电子谱指数' },
+  r: { symbol: '<i>r</i>', en: 'spectral curvature above the break', 'zh-CN': '转折点以上的谱曲率' },
+  log10_gamma_0: { symbol: 'log<sub>10</sub> <i>γ</i><sub>0</sub>', en: 'break Lorentz factor', 'zh-CN': '转折洛伦兹因子' },
+  log10_gamma_min: { symbol: 'log<sub>10</sub> <i>γ</i><sub>min</sub>', en: 'minimum Lorentz factor', 'zh-CN': '最小洛伦兹因子' },
+  log10_gamma_max: { symbol: 'log<sub>10</sub> <i>γ</i><sub>max</sub>', en: 'maximum Lorentz factor', 'zh-CN': '最大洛伦兹因子' },
+  delta_D: { symbol: '<i>δ</i><sub>D</sub>', en: 'Doppler factor (bulk Γ tied to it)', 'zh-CN': '多普勒因子（整体 Γ 取同值）' },
+  log10_B: { symbol: 'log<sub>10</sub> <i>B</i>', en: 'magnetic field, G', 'zh-CN': '磁场（G）' },
+  log10_R: { symbol: 'log<sub>10</sub> <i>R</i>', en: 'emission-region radius, cm', 'zh-CN': '辐射区半径（cm）' },
+  delta_comp: {
+    symbol: '<i>δ</i><sub>comp</sub>',
+    en: 'fractional correction to the S21 optical depth: τ becomes (1 + δcomp) τ',
+    'zh-CN': 'S21 光深的相对修正幅度：τ 变为 (1 + δcomp) τ',
+  },
+};
+
+const minus = (text: string) => text.replace('-', '−');
+/** Slider values to three decimals, so the column lines up. */
+const fixed3 = (value: number) => minus(value.toFixed(3));
+const startValues = data && (data.start?.values ?? Object.fromEntries(data.parameters.map((p) => [p.name, p.init])));
+// The readout at the start point, printed into the page so it is there before any script runs.
+const startMetrics = data?.start?.view.metrics;
+const readout = {
+  lnl: startMetrics?.ok ? minus(startMetrics.logLikelihood.toFixed(2)) : '–',
+  chi2: startMetrics?.ok ? startMetrics.reducedChiSquare?.toFixed(2) ?? 'N/A' : '–',
+  high: startMetrics?.ok ? startMetrics.highEnergyChiSquare?.toFixed(2) ?? 'N/A' : '–',
+  bic: startMetrics?.ok ? startMetrics.bic?.toFixed(2) ?? 'N/A' : '–',
+};
+
+const backgrounds = data ? [data, ...(data.alternatives ?? [])] : [];
+const distanceSymbol = katex.renderToString('D_L', { output: 'htmlAndMathml', throwOnError: true });
+const distanceLabel = (d: LabData) => (d.background.luminosity_distance_cm / 3.085677581491367e27).toFixed(3);
+const backgroundLabel = (d: LabData) => {
+  const b = d.background;
+  const parameters = d.model === 'LCDM' ? `Ωm = ${b.omega_m}` : `t₀ = ${b.t0} Gyr, q₀ = ${b.q0}`;
+  return `H₀ = ${b.h0} km s⁻¹ Mpc⁻¹, ${parameters}, `;
+};
+
+const footnote = data && MESSAGES.footnote.replace('{tutorial}', withBase(MESSAGES.tutorial));
+const metricGuide = [
+  [String.raw`\ln \mathcal{L}_{\rm SED}`, MESSAGES.metricLikelihood],
+  [String.raw`\chi^2_{>10\,\mathrm{GeV}}`, MESSAGES.metricHighEnergy],
+  [String.raw`\chi^2_{\rm red,SED}`, MESSAGES.metricReduced],
+  [String.raw`\mathrm{BIC}_{\rm SED}`, MESSAGES.metricBic],
+].map(([symbol, description]) => ({
+  symbol: katex.renderToString(symbol, { output: 'htmlAndMathml', throwOnError: true }),
+  description,
+}));
+---
+
+<section
+  class:list={['ce-ssc', className]}
+  data-messages={JSON.stringify(MESSAGES)}
+  data-lab={data ? JSON.stringify(data) : undefined}
+  aria-label={MESSAGES.eyebrow}
+>
+  <div class="ce-ssc__grid">
+  <div class="ce-ssc__head">
+    <p class="ce-ssc__title">
+      <span class="ce-eyebrow">{MESSAGES.eyebrow}</span>
+      {data && <span class="ce-ssc__source">{data.source.name}<span>z = {data.source.redshift}</span></span>}
+    </p>
+    <p class="ce-ssc__caption">{MESSAGES.caption}</p>
+  </div>
+
+  {data && <div class="ce-ssc__background">
+    <label>{MESSAGES.cosmology}
+      <select data-role="cosmology" disabled>
+        {backgrounds.map((d) => <option value={d.model} selected={d.model === data.model}
+          data-summary={backgroundLabel(d)} data-distance={distanceLabel(d)}>{d.model === 'LCDM' ? MESSAGES.lcdm : 'PAge'}</option>)}
+      </select>
+    </label>
+    <p data-role="background"><span data-role="background-parameters">{backgroundLabel(data)}</span><span class="ce-ssc__distance"><span set:html={distanceSymbol} /> = <span data-role="distance">{distanceLabel(data)}</span> Gpc</span></p>
+    <p class="ce-ssc__fixed">{MESSAGES.backgroundFixed}</p>
+  </div>}
+
+  <figure class="ce-ssc__figure">
+    <div class="ce-ssc__plot">
+      <canvas data-role="plot" aria-label={MESSAGES.yAxis}></canvas>
+      <dl class="ce-ssc__stats" data-role="stats">
+        <div><dt>ln <i>ℒ</i><sub>SED</sub></dt><dd data-out="lnl">{readout.lnl}</dd></div>
+        <div><dt><i>χ</i><sup>2</sup><sub>&gt;10 GeV</sub></dt><dd data-out="high">{readout.high}</dd></div>
+        <div><dt><i>χ</i><sup>2</sup><sub>red,SED</sub></dt><dd data-out="chi2">{readout.chi2}</dd></div>
+        <div><dt>BIC<sub>SED</sub></dt><dd data-out="bic">{readout.bic}</dd></div>
+      </dl>
+    </div>
+    <figcaption>
+    <div class="ce-ssc__legend" aria-hidden="true">
+      <span><i class="ce-ssc__swatch ce-ssc__swatch--model"></i>{MESSAGES.legendModel}</span>
+      <span><i class="ce-ssc__swatch ce-ssc__swatch--intrinsic"></i>{MESSAGES.legendIntrinsic}</span>
+      <span><i class="ce-ssc__swatch ce-ssc__swatch--absorbed"></i>{MESSAGES.legendAbsorbed}</span>
+      <span><i class="ce-ssc__swatch ce-ssc__swatch--data"></i>{MESSAGES.legendData}</span>
+      <span><i class="ce-ssc__swatch ce-ssc__swatch--limit"></i>{MESSAGES.legendLimits}</span>
+    </div>
+    <div class="ce-ssc__metric-guide">
+      <p class="ce-ssc__metric-title">{MESSAGES.metricsTitle}</p>
+      <dl>
+        {metricGuide.map(({ symbol, description }) => (
+          <div><dt set:html={symbol} /><dd>{description}</dd></div>
+        ))}
+      </dl>
+    </div>
+    </figcaption>
+  </figure>
+
+  <form class="ce-ssc__controls" data-role="controls" autocomplete="off">
+    <p class="ce-ssc__control-title">{MESSAGES.parameters}</p>
+    <div class="ce-ssc__sliders">
+      {
+        data?.parameters.map((p) => (
+          <label class:list={['ce-ssc__slider', { 'ce-ssc__slider--ebl': p.name === 'delta_comp' }]} title={LABELS[p.name][lang]}>
+            <span class="ce-ssc__symbol" set:html={LABELS[p.name].symbol} />
+            <input
+              type="range"
+              name={p.name}
+              min={p.lower}
+              max={p.upper}
+              step="0.001"
+              value={startValues![p.name]}
+              aria-label={LABELS[p.name][lang]}
+              style={`--_fill: ${(((startValues![p.name] - p.lower) / (p.upper - p.lower)) * 100).toFixed(2)}%`}
+            />
+            <output data-out={p.name}>{fixed3(startValues![p.name])}</output>
+          </label>
+        ))
+      }
+    </div>
+    <div class="ce-ssc__actions">
+      <button type="submit" class="ce-btn" data-role="fit" disabled>{MESSAGES.fit}</button>
+      <button type="button" class="ce-btn ce-btn--quiet" data-role="reset" disabled>{MESSAGES.reset}</button>
+      <p class="ce-ssc__status" data-role="status" role="status" aria-live="polite">
+        {data ? MESSAGES.loading : MESSAGES.noData}
+      </p>
+    </div>
+  </form>
+
+  {
+    footnote && (
+      <div class="ce-ssc__notes">
+        <p set:html={footnote} />
+      </div>
+    )
+  }
+  </div>
+</section>
+
+<script>
+  import type { LabData, ParameterName, Parameters } from '../lib/ssc/engine.ts';
+  import type { View } from '../lib/ssc/lab.ts';
+  import type { WorkerReply, WorkerRequest } from '../lib/ssc/worker.ts';
+
+  type Messages = Record<string, string>;
+
+  const SUPERSCRIPT: Record<string, string> = {
+    '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+  };
+  const power = (exponent: number) => `10${[...String(exponent)].map((c) => SUPERSCRIPT[c]).join('')}`;
+  const minus = (text: string) => text.replace('-', '−');
+  const fixed3 = (value: number) => minus(value.toFixed(3));
+
+  function cssVar(name: string, fallback: string): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  }
+
+  /** Log-log nu F_nu plot: fixed axes from the data, so the model moves and the frame does not. */
+  class SedPlot {
+    private view: View | null = null;
+    private readonly xRange: [number, number];
+    private readonly yRange: [number, number];
+
+    constructor(
+      private readonly canvas: HTMLCanvasElement,
+      private data: LabData,
+      private readonly messages: Messages,
+    ) {
+      const energies = data.curve.energy_ev;
+      this.xRange = [Math.log10(energies[0]), Math.log10(energies[energies.length - 1])];
+      const d = data.detections;
+      const low = d.flux.map((f, i) => (f - d.flux_error[i] > 0 ? f - d.flux_error[i] : f / 3));
+      const high = [...d.flux.map((f, i) => f + d.flux_error[i]), ...data.upper_limits.flux];
+      this.yRange = [Math.floor(Math.log10(Math.min(...low)) - 0.3), Math.log10(Math.max(...high)) + 0.45];
+      new ResizeObserver(() => this.draw()).observe(canvas);
+      new MutationObserver(() => this.draw()).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
+
+    update(view: View | null, data?: LabData) {
+      if (data) this.data = data;
+      this.view = view;
+      this.draw();
+    }
+
+    draw() {
+      const canvas = this.canvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = rect.width;
+      const H = Math.max(230, Math.min(W * 0.56, 420));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.height = `${H}px`;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = {
+        bg: cssVar('--ce-plot-bg', '#fff'),
+        text: cssVar('--sl-color-gray-3', '#666'),
+        axis: cssVar('--sl-color-gray-4', '#999'),
+        grid: cssVar('--ce-grid', 'rgba(0,0,0,0.08)'),
+        model: cssVar('--ce-accent', '#0f6e8c'),
+        absorbed: cssVar('--ce-amber-soft', 'rgba(184,121,30,0.16)'),
+        absorbedEdge: cssVar('--ce-amber', '#b8791e'),
+        intrinsic: cssVar('--sl-color-gray-3', '#777'),
+        data: cssVar('--sl-color-gray-1', '#222'),
+        limit: cssVar('--sl-color-gray-3', '#777'),
+      };
+      const font = cssVar('--sl-font', 'system-ui, sans-serif');
+
+      const pad = { left: 52, right: 12, top: 10, bottom: 40 };
+      const [x0, x1] = this.xRange;
+      const [y0, y1] = this.yRange;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const px = (e: number) => pad.left + ((Math.log10(e) - x0) / (x1 - x0)) * plotW;
+      /** Off-scale and zero values are pinned just outside the frame, which is clipped. */
+      const py = (f: number) => {
+        const l = f > 0 ? Math.min(Math.max(Math.log10(f), y0 - 1), y1 + 1) : y0 - 1;
+        return pad.top + (1 - (l - y0) / (y1 - y0)) * plotH;
+      };
+
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decade grid; a label on every k-th decade, k as small as the width allows.
+      ctx.font = `12px ${font}`;
+      ctx.lineWidth = 1;
+      const xStep = [1, 2, 3, 4, 5, 6].find((k) => (plotW / (x1 - x0)) * k >= 46) ?? 6;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.strokeStyle = colors.grid;
+      for (let e = Math.ceil(x0); e <= x1; e++) {
+        const x = px(10 ** e);
+        const labelled = e % xStep === 0;
+        ctx.globalAlpha = labelled ? 1 : 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (labelled) {
+          ctx.fillStyle = colors.text;
+          ctx.fillText(power(e), x, pad.top + plotH + 6);
+        }
+      }
+      const yStep = [1, 2, 3].find((k) => (plotH / (y1 - y0)) * k >= 22) ?? 3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let e = Math.ceil(y0); e <= y1; e++) {
+        const y = pad.top + (1 - (e - y0) / (y1 - y0)) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        if (e % yStep === 0) {
+          ctx.fillStyle = colors.text;
+          ctx.fillText(power(e), pad.left - 7, y);
+        }
+      }
+
+      ctx.strokeStyle = colors.axis;
+      ctx.strokeRect(pad.left + 0.5, pad.top + 0.5, plotW - 1, plotH - 1);
+      ctx.fillStyle = colors.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(this.messages.xAxis, pad.left + plotW / 2, H - 4);
+      ctx.save();
+      ctx.translate(13, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(this.messages.yAxis, 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, plotW, plotH);
+      ctx.clip();
+
+      const energy = this.data.curve.energy_ev;
+      const v = this.view;
+      if (v?.observed && v.intrinsic) {
+        const observed = v.observed;
+        const intrinsic = v.intrinsic;
+        // Where the EBL takes its share: tau > 0 from 1 GeV up.
+        const first = this.data.curve.tau.findIndex((t) => t > 0);
+        if (first >= 0) {
+          const from = Math.max(first - 1, 0);
+          ctx.beginPath();
+          for (let i = from; i < energy.length; i++) {
+            i === from ? ctx.moveTo(px(energy[i]), py(intrinsic[i])) : ctx.lineTo(px(energy[i]), py(intrinsic[i]));
+          }
+          for (let i = energy.length - 1; i >= from; i--) ctx.lineTo(px(energy[i]), py(observed[i]));
+          ctx.closePath();
+          ctx.fillStyle = colors.absorbed;
+          ctx.fill();
+
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = colors.intrinsic;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          for (let i = from; i < energy.length; i++) {
+            i === from ? ctx.moveTo(px(energy[i]), py(intrinsic[i])) : ctx.lineTo(px(energy[i]), py(intrinsic[i]));
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.strokeStyle = colors.model;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        observed.forEach((f, i) => (i === 0 ? ctx.moveTo(px(energy[i]), py(f)) : ctx.lineTo(px(energy[i]), py(f))));
+        ctx.stroke();
+      }
+
+      // Upper limits: down-pointing triangles at the limit.
+      ctx.fillStyle = colors.limit;
+      ctx.globalAlpha = 0.85;
+      this.data.upper_limits.energy_ev.forEach((e, i) => {
+        const x = px(e);
+        const y = py(this.data.upper_limits.flux[i]);
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y - 4);
+        ctx.lineTo(x + 5, y - 4);
+        ctx.lineTo(x, y + 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Detections with their quoted errors.
+      const d = this.data.detections;
+      ctx.strokeStyle = colors.data;
+      ctx.fillStyle = colors.data;
+      ctx.lineWidth = 1;
+      d.energy_ev.forEach((e, i) => {
+        const x = px(e);
+        const lower = d.flux[i] - d.flux_error[i];
+        ctx.beginPath();
+        ctx.moveTo(x, py(lower > 0 ? lower : 0));
+        ctx.lineTo(x, py(d.flux[i] + d.flux_error[i]));
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, py(d.flux[i]), 2.6, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+  }
+
+  function setup(root: HTMLElement) {
+    const messages: Messages = JSON.parse(root.dataset.messages ?? '{}');
+    const form = root.querySelector<HTMLFormElement>('[data-role=controls]')!;
+    const fitBtn = root.querySelector<HTMLButtonElement>('[data-role=fit]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-role=reset]')!;
+    const modelSelect = root.querySelector<HTMLSelectElement>('[data-role=cosmology]')!;
+    const status = root.querySelector<HTMLElement>('[data-role=status]')!;
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type=range]')];
+    if (inputs.length === 0) return;
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out=${name}]`)!;
+    const setStatus = (text: string, kind: 'info' | 'error' = 'info') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+    const fill = (text: string, values: Record<string, string | number>) =>
+      Object.entries(values).reduce((t, [key, value]) => t.replace(`{${key}}`, String(value)), text);
+
+    // Use the same build-time data as the sliders and initial readout. Astro
+    // escapes the attribute, and dataset restores the JSON before parsing.
+    if (!root.dataset.lab) {
+      setStatus(messages.noData, 'error');
+      return;
+    }
+    try {
+      run(JSON.parse(root.dataset.lab) as LabData);
+    } catch (error) {
+      setStatus(fill(messages.workerError, { detail: error instanceof Error ? error.message : String(error) }), 'error');
+    }
+
+    function run(data: LabData) {
+      const models = [data, ...(data.alternatives ?? [])];
+      const plot = new SedPlot(root.querySelector<HTMLCanvasElement>('[data-role=plot]')!, data, messages);
+      let initial = data.start?.values ?? (Object.fromEntries(data.parameters.map((p) => [p.name, p.init])) as Parameters);
+      // The values the model sees. A slider only shows them: its value snaps
+      // to its step, and a fitted point is not on that grid.
+      let values: Parameters = { ...initial };
+
+      // Whether the status line is explaining a missing model, so a valid
+      // point replaces that explanation and nothing else.
+      let rejected = false;
+      const show = (view: View) => {
+        plot.update(view, data);
+        const m = view.metrics;
+        out('lnl').textContent = m.ok ? minus(m.logLikelihood.toFixed(2)) : '–';
+        out('chi2').textContent = m.ok ? m.reducedChiSquare?.toFixed(2) ?? 'N/A' : '–';
+        out('high').textContent = m.ok ? m.highEnergyChiSquare?.toFixed(2) ?? 'N/A' : '–';
+        out('bic').textContent = m.ok ? minus(m.bic?.toFixed(2) ?? 'N/A') : '–';
+        if (!m.ok) setStatus(messages[m.reason] ?? m.reason);
+        else if (rejected) setStatus(messages.ready);
+        rejected = !m.ok;
+      };
+      const showValues = (shown: Parameters) => {
+        for (const input of inputs) {
+          const name = input.name as ParameterName;
+          const p = data.parameters.find((q) => q.name === name)!;
+          input.min = String(p.lower);
+          input.max = String(p.upper);
+          input.value = String(shown[name]);
+          input.style.setProperty('--_fill', `${(((shown[name] - p.lower) / (p.upper - p.lower)) * 100).toFixed(2)}%`);
+          out(name).textContent = fixed3(shown[name]);
+        }
+      };
+
+      let worker: Worker;
+      let nextId = 1;
+      let inFlight = false;
+      // A slider moved while the worker was busy: one more evaluation when it
+      // answers, with the values as they are then.
+      let queued = false;
+      let fitting = false;
+      let lastProgress = 0;
+
+      const post = (message: WorkerRequest) => worker.postMessage(message);
+      const evaluate = () => {
+        if (fitting) return;
+        if (inFlight) {
+          queued = true;
+          return;
+        }
+        inFlight = true;
+        post({ type: 'evaluate', id: nextId++, values: { ...values } });
+      };
+      const setFitting = (on: boolean) => {
+        fitting = on;
+        fitBtn.textContent = on ? messages.stop : messages.fit;
+        resetBtn.disabled = on;
+        modelSelect.disabled = on;
+        for (const input of inputs) input.disabled = on;
+      };
+      const twoDecimals = (x: number) => minus(x.toFixed(2));
+
+      const start = () => {
+        worker = new Worker(new URL('../lib/ssc/worker.ts', import.meta.url), { type: 'module' });
+        const activeWorker = worker;
+        worker.onmessage = (event: MessageEvent<WorkerReply>) => {
+          if (worker !== activeWorker) return;
+          const m = event.data;
+          if (m.type === 'evaluation') {
+            inFlight = false;
+            show(m.view);
+            if (queued) {
+              queued = false;
+              evaluate();
+            }
+          } else if (m.type === 'progress') {
+            if (!fitting) return;
+            values = m.values;
+            lastProgress = m.nfev;
+            showValues(values);
+            show(m.view);
+            const value = m.view.metrics.ok ? twoDecimals(-2 * m.view.metrics.logPosterior) : '–';
+            setStatus(fill(messages.fitting, { n: m.nfev, value }));
+          } else if (m.type === 'fitted') {
+            setFitting(false);
+            values = m.values;
+            showValues(values);
+            show(m.view);
+            setStatus(
+              fill(messages[m.status], {
+                n: m.nfev,
+                s: m.seconds.toFixed(0),
+                from: twoDecimals(m.objective0),
+                to: twoDecimals(m.objective),
+              }),
+            );
+          }
+        };
+        worker.onerror = (event) => {
+          if (worker !== activeWorker) return;
+          setFitting(false);
+          fitBtn.disabled = true;
+          setStatus(fill(messages.workerError, { detail: event.message || 'worker' }), 'error');
+        };
+        post({ type: 'init', data });
+      };
+
+      start();
+      fitBtn.disabled = false;
+      resetBtn.disabled = false;
+      modelSelect.disabled = false;
+      setStatus(messages.ready);
+      // The build drew the start point already; without it, the worker does.
+      if (data.start) show(data.start.view);
+      else evaluate();
+
+      modelSelect.addEventListener('change', () => {
+        const selected = models.find((candidate) => candidate.model === modelSelect.value);
+        if (!selected || fitting) return;
+        worker.terminate();
+        data = selected;
+        initial = data.start?.values ?? (Object.fromEntries(data.parameters.map((p) => [p.name, p.init])) as Parameters);
+        inFlight = false;
+        queued = false;
+        rejected = false;
+        plot.update(null, data);
+        for (const key of ['lnl', 'chi2', 'high', 'bic']) out(key).textContent = '–';
+        root.querySelector<HTMLElement>('[data-role=background-parameters]')!.textContent = modelSelect.selectedOptions[0].dataset.summary!;
+        root.querySelector<HTMLElement>('[data-role=distance]')!.textContent = modelSelect.selectedOptions[0].dataset.distance!;
+        showValues(values);
+        start();
+        evaluate();
+        setStatus(fill(messages.switched, { model: modelSelect.selectedOptions[0].textContent! }));
+      });
+
+      form.addEventListener('input', (event) => {
+        const input = event.target as HTMLInputElement;
+        const name = input.name as ParameterName;
+        values = { ...values, [name]: Number(input.value) };
+        const p = data.parameters.find((q) => q.name === name)!;
+        input.style.setProperty('--_fill', `${(((values[name] - p.lower) / (p.upper - p.lower)) * 100).toFixed(2)}%`);
+        out(name).textContent = fixed3(values[name]);
+        evaluate();
+      });
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!fitting) {
+          setFitting(true);
+          lastProgress = 0;
+          setStatus(fill(messages.fitting, { n: 0, value: '…' }));
+          post({ type: 'fit', id: nextId++, values: { ...values } });
+          return;
+        }
+        // A fit cannot be interrupted from outside, so its worker goes and a
+        // fresh one takes over from the best point it reported.
+        worker.terminate();
+        inFlight = false;
+        queued = false;
+        setFitting(false);
+        start();
+        setStatus(fill(messages.stopped, { n: lastProgress }));
+        evaluate();
+      });
+      resetBtn.addEventListener('click', () => {
+        values = { ...initial };
+        showValues(values);
+        evaluate();
+        setStatus(messages.resetDone);
+      });
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('.ce-ssc').forEach(setup);
+</script>
+
+<style>
+  .ce-ssc {
+    --_border: 1px solid var(--sl-color-gray-5);
+    /* The layout follows the width the lab is given, not the window's. */
+    container-type: inline-size;
+    padding: 1rem 1.1rem 1.1rem;
+    border: var(--_border);
+    border-top: 3px solid var(--ce-accent);
+    border-radius: var(--ce-radius);
+    background: var(--sl-color-gray-6);
+  }
+  /* Narrow: one column, plot above controls. Wide (the home page gives the
+     lab the full content width): the plot on the left and its ten sliders
+     beside it, so dragging one and watching the curve need no scrolling. */
+  .ce-ssc__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'background' 'figure' 'controls' 'notes';
+    gap: 0.85rem;
+  }
+  @container (min-width: 56rem) {
+    .ce-ssc__grid {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      grid-template-areas:
+        'head head'
+        'background background'
+        'figure controls'
+        'notes notes';
+      column-gap: 1.75rem;
+    }
+  }
+  .ce-ssc__head {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 1.25rem;
+  }
+  .ce-ssc__background {
+    grid-area: background;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    padding: 0.65rem 0.8rem;
+    border: var(--_border);
+    border-radius: 4px;
+    font-size: 0.82rem;
+  }
+  .ce-ssc__background label { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+  .ce-ssc__background select {
+    padding: 0.35rem 0.6rem;
+    border: var(--_border);
+    border-radius: 4px;
+    font: inherit;
+    color: var(--sl-color-white);
+    background: var(--ce-plot-bg);
+  }
+  .ce-ssc__background p { margin: 0; }
+  .ce-ssc__distance { white-space: nowrap; }
+  .ce-ssc__background .ce-ssc__fixed { flex-basis: 100%; color: var(--sl-color-gray-3); }
+  .ce-ssc__control-title { margin: 0 0 0.4rem; font-size: 0.86rem; font-weight: 600; }
+  .ce-ssc__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+  .ce-ssc__head .ce-eyebrow {
+    color: var(--ce-accent);
+  }
+  .ce-ssc__source {
+    font-family: var(--ce-font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .ce-ssc__source span {
+    margin-left: 0.6rem;
+    font-family: var(--sl-font);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-ssc__caption {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-ssc__figure {
+    grid-area: figure;
+    margin: 0;
+    min-width: 0;
+  }
+  .ce-ssc__plot {
+    position: relative;
+  }
+  .ce-ssc__plot canvas {
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+    border: var(--_border);
+    background: var(--ce-plot-bg);
+  }
+  /* The desktop's four SED diagnostics, in the empty band under the
+     SED's dip between the two humps. */
+  .ce-ssc__stats {
+    position: absolute;
+    left: 42%;
+    bottom: 48px;
+    margin: 0;
+    padding: 0.35rem 0.65rem;
+    border: var(--_border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ce-plot-bg) 88%, transparent);
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    column-gap: 0.4rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .ce-ssc__stats div {
+    display: contents;
+  }
+  .ce-ssc__stats dt {
+    text-align: right;
+    white-space: nowrap;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-ssc__stats dt::after {
+    content: ' =';
+  }
+  .ce-ssc__stats dd {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+  @container (max-width: 30rem) {
+    .ce-ssc__stats {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 1.2rem;
+      margin-top: 0.5rem;
+      border: 0;
+      padding: 0;
+      background: none;
+    }
+    .ce-ssc__stats div {
+      display: flex;
+      gap: 0.35rem;
+    }
+  }
+  .ce-ssc__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin-top: 0.5rem;
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-ssc__metric-guide {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: var(--_border);
+    font-size: 0.76rem;
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-ssc__metric-title {
+    margin: 0 0 0.5rem;
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+  .ce-ssc__metric-guide dl {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .ce-ssc__metric-guide dl > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .ce-ssc__metric-guide dt {
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+  .ce-ssc__metric-guide dd { margin: 0; }
+  @container (max-width: 30rem) {
+    .ce-ssc__metric-guide dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+  }
+  .ce-ssc__swatch {
+    display: inline-block;
+    width: 1rem;
+    height: 0.2rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    border-radius: 1px;
+  }
+  .ce-ssc__swatch--model {
+    background: var(--ce-accent);
+  }
+  .ce-ssc__swatch--intrinsic {
+    background: repeating-linear-gradient(90deg, var(--sl-color-gray-3) 0 5px, transparent 5px 9px);
+  }
+  .ce-ssc__swatch--absorbed {
+    height: 0.65rem;
+    background: var(--ce-amber-soft);
+    border: 1px solid var(--ce-amber);
+  }
+  .ce-ssc__swatch--data {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--sl-color-gray-1);
+  }
+  .ce-ssc__swatch--limit {
+    width: 0;
+    height: 0;
+    border-radius: 0;
+    border-left: 0.3rem solid transparent;
+    border-right: 0.3rem solid transparent;
+    border-top: 0.5rem solid var(--sl-color-gray-3);
+  }
+
+  /* Ten sliders in two columns read down: the electrons, then the blob and
+     delta_comp. One column when the lab is narrow. */
+  .ce-ssc__controls {
+    grid-area: controls;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .ce-ssc__sliders {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1.6rem;
+  }
+  @container (min-width: 44rem) {
+    .ce-ssc__sliders {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(5, auto);
+      grid-auto-flow: column;
+    }
+  }
+  /* Beside the plot the controls have a column of their own: one slider a
+     row again, spaced to run the height of the plot. */
+  @container (min-width: 56rem) {
+    .ce-ssc__sliders {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-auto-flow: row;
+    }
+    .ce-ssc__slider {
+      min-height: 1.95rem;
+    }
+  }
+  .ce-ssc__slider {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 3.7rem;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 1.7rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .ce-ssc__symbol {
+    color: var(--sl-color-gray-1);
+    white-space: nowrap;
+    text-align: right;
+  }
+  .ce-ssc__slider output {
+    text-align: right;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-ssc__slider--ebl output {
+    color: var(--ce-amber);
+  }
+
+  /* A thin rule filled up to the thumb, as the window's sliders are. The
+     delta_comp one is amber: it is the EBL's knob. */
+  .ce-ssc input[type='range'] {
+    --_color: var(--ce-accent);
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 1.2rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ce-ssc__slider--ebl input[type='range'] {
+    --_color: var(--ce-amber);
+  }
+  .ce-ssc input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--_color) var(--_fill, 50%), var(--sl-color-gray-5) var(--_fill, 50%));
+  }
+  .ce-ssc input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sl-color-gray-5);
+  }
+  .ce-ssc input[type='range']::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--_color);
+  }
+  .ce-ssc input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 2px solid var(--_color);
+    border-radius: 50%;
+    background: var(--ce-plot-bg);
+    transition: transform 0.1s ease-out;
+  }
+  .ce-ssc input[type='range']::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--_color);
+    border-radius: 50%;
+    background: var(--ce-plot-bg);
+  }
+  .ce-ssc input[type='range']:hover:not(:disabled)::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+  .ce-ssc input[type='range']:focus-visible {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .ce-ssc input[type='range']:disabled {
+    cursor: progress;
+  }
+
+  .ce-ssc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  /* Reset sits beside the fit button, so it takes the same height. */
+  .ce-ssc__actions .ce-btn--quiet {
+    padding: 0.5rem 1rem;
+    font-size: inherit;
+  }
+  .ce-ssc__status {
+    flex: 1 1 14rem;
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-ssc__status[data-kind='error'] {
+    color: #d0453b;
+  }
+  /* Supporting notes: what computes each part, with the references, always visible. */
+  .ce-ssc__notes {
+    grid-area: notes;
+    padding-top: 0.6rem;
+    border-top: var(--_border);
+    font-size: 0.8rem;
+  }
+  .ce-ssc__notes p {
+    margin: 0.5rem 0 0;
+    max-width: 52rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-ssc__notes :global(code) {
+    font-size: 0.95em;
+  }
+</style>

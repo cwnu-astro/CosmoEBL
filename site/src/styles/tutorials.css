@@ -1,0 +1,54 @@
+/* Long configuration keys and output filenames must leave room for their descriptions. */
+.ce-tutorial table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+.ce-tutorial :is(th, td) {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.ce-tutorial :is(th, td):first-child {
+  width: 38%;
+}
+.ce-tutorial td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ce-tutorial-figure {
+  margin: 1.5rem 0 0.5rem;
+}
+.ce-tutorial-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+.ce-tutorial-figure figcaption {
+  margin-top: 0.75rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+.ce-tutorial-image-links {
+  font-size: var(--sl-text-sm);
+}
+@media (max-width: 40rem) {
+  .ce-tutorial :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+  }
+  .ce-tutorial thead {
+    display: none;
+  }
+  .ce-tutorial tr {
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    padding-block: 0.5rem;
+  }
+  .ce-tutorial td,
+  .ce-tutorial td:first-child {
+    width: 100%;
+    border: 0;
+    padding: 0.25rem 0;
+  }
+}

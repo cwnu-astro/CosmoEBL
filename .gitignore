@@ -1,0 +1,69 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.installed.cfg
+
+# --- Environments ---
+.venv/
+venv/
+env/
+.python-version
+.conda/
+
+# --- Tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+node_modules/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Large raw observational catalogues -------------------------------------
+# Pantheon+ ships a 33 MB covariance matrix; the Firmamento SED dump is larger
+# still. These are redistributable from their original sources, so the repo
+# records how to fetch them (data/README.md) instead of carrying them.
+# The names are listed as well as the directory, because they have been
+# committed once from a data/ next to it.
+data/raw/
+*.cov
+Pantheon+SH0ES.dat
+Hz_data_32points.xlsx
+quasar_lusso2020_real.csv
+HzTable_MM_BC03.dat
+data_MM20.dat
+
+# --- Run outputs ------------------------------------------------------------
+# Fit products are reproducible from a config + a commit; keeping them in git
+# would make the history unusable within a few hundred sources.
+outputs/
+runs/
+results/
+artifacts/
+examples/test/
+/site.zip
+*.npz
+!src/cosmoebl/data/s21/*.npz
+# Manuscripts stay local.
+/paper_chinese/
+/paper_chinese.zip
+*_chain.csv
+*_corner.png
+*_corner.pdf
+*_joint_*.png
+*_run_progress.log

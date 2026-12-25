@@ -1,0 +1,8 @@
+{
+  "cosmoebl.__version__": {
+    "summary": {
+      "en": "Package version string.",
+      "zh": "包的版本字符串。"
+    }
+  }
+}

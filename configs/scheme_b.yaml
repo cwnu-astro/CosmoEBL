@@ -1,0 +1,19 @@
+# Software configuration for the general fitting pipeline.
+name: scheme_b
+description: PAge released; H(z) + SNe + quasars + SED sampled jointly
+cosmology:
+  model: page
+  sampled: true
+likelihoods:
+- hz
+- sn
+- qso
+- sed
+ebl:
+  luminosity_density: s21
+  completeness_nuisance: true
+  opacity_backend: emulated
+sed:
+  synchrotron_self_absorption: true
+  ebl_attenuation: true
+priors: priors.yaml

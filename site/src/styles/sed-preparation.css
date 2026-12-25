@@ -1,0 +1,33 @@
+.ce-sed-preparation h3 code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ce-sed-preparation :is(th, td):first-child {
+  width: 25%;
+}
+
+.ce-sed-preparation figure {
+  margin-inline: 0;
+}
+
+.ce-sed-preparation figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: var(--ce-radius);
+}
+
+.ce-sed-preparation figcaption {
+  margin-top: 0.5rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .ce-sed-preparation :is(th, td):first-child {
+    width: 100%;
+  }
+}

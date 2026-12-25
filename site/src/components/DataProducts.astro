@@ -1,0 +1,112 @@
+---
+/**
+ * The data products of the paper, from DATA_PRODUCTS in project.mjs.
+ *
+ * One row per data product, with a description and a direct file download.
+ */
+import { DATA_PRODUCTS } from '../../project.mjs';
+import { withBase } from '../lib/base';
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-CN';
+
+type Text = string | Partial<Record<'en' | 'zh-CN', string>> | null;
+const text = (value: Text) =>
+  value === null || typeof value === 'string' ? value : (value[lang] ?? value.en ?? null);
+---
+
+<ol class="ce-products not-content">
+  {
+    DATA_PRODUCTS.map((product) => {
+      const title = text(product.title);
+      const description = text(product.description);
+      const href = product.href && withBase(product.href);
+      return (
+        <li class:list={{ 'is-pending': !title }}>
+          <span class="ce-products__id">{product.id}</span>
+          <div class="ce-products__body">
+            <p class="ce-products__title">{title ?? (zh ? '制作中' : 'In preparation')}</p>
+            {product.filename && <p class="ce-products__filename"><a href={href!} download={product.filename}>{product.filename}</a></p>}
+            {description && <p class="ce-products__text">{description}</p>}
+          </div>
+          {href && title && (
+            <a class="ce-products__get" href={href} download={product.filename ?? true} aria-label={`${zh ? '下载' : 'Download'} ${product.filename ?? title}`}>
+              {zh ? '下载' : 'Download'}
+              {(product.format || product.size) && (
+                <span>{[product.format, product.size].filter(Boolean).join(' · ')}</span>
+              )}
+            </a>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .ce-products {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ce-products li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .ce-products li:last-child {
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .ce-products__id {
+    font-family: var(--ce-font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-products__title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .is-pending .ce-products__title {
+    font-weight: 400;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-products__text {
+    margin: 0.2rem 0 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .ce-products__filename {
+    margin: 0.2rem 0;
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 40rem) {
+    .ce-products li {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: 0.4rem 0.5rem;
+    }
+    .ce-products__get {
+      grid-column: 2;
+    }
+  }
+  .ce-products__get {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ce-products__get span {
+    margin-left: 0.5rem;
+    font-weight: 400;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

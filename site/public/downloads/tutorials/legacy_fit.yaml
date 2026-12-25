@@ -1,0 +1,174 @@
+model: PAge  # PAge or LCDM
+cosmology:
+  PAge:
+    t0: {init: 13.72, prior: [11.5, 15.5]}
+    H0: {init: 69.1, prior: [50.0, 90.0]}
+    q0: {init: -0.471, prior: [-1.2, 0.5]}
+  LCDM:
+    H0: {init: 70.0, prior: [50.0, 90.0]}
+    Om0: {init: 0.3, prior: [0.1, 0.9]}
+profile: quick
+background: false
+
+source:
+  # Source name, used in output filenames.
+  name: FL16Y J0159.5+1046
+  # Source redshift z, dimensionless.
+  redshift: 1.6772
+
+data:
+  # SED file path; this example uses a project-relative path.
+  sed: examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv
+  # Optional overrides: uncomment the corresponding entry to replace a default catalogue.
+  # root: /path/to/new/catalogues
+  # hz: Hz_data_32points.xlsx
+  # systematics: data_MM20.dat
+  # sn: Pantheon+SH0ES.dat
+  # sn_covariance: Pantheon+SH0ES_STAT+SYS.cov
+  # quasar: quasar_lusso2020_real.csv
+  # sn and sn_covariance must match; other catalogues can be replaced individually.
+
+sampler:
+  # Number of walkers; PAge requires more than 36, LCDM more than 34.
+  walkers: 38
+  # Burn-in steps per walker; excluded from production samples.
+  burn_in: 2
+  # Production sampling steps per walker.
+  steps: 4
+  # Sample-retention interval when saving or extracting samples.
+  thin: 2
+  # Random seed for reproducible initialisation and sampling.
+  seed: 42
+  # Processes for walker initialisation and MCMC; 1 runs serially.
+  processes: 1
+
+prefit:
+  # Enable automatic prefitting; runs must also be greater than 0.
+  enabled: true
+  # Automatic prefit rounds; 0 skips automatic prefitting without disabling the manual fit button.
+  runs: 0
+  # Maximum Nelder-Mead iterations per round; also used by fits in the window.
+  maxiter: 800
+  # Maximum objective evaluations per round; also used by fits in the window.
+  maxfev: 2500
+  # Adapt Nelder-Mead coefficients to the number of parameters.
+  adaptive: true
+  # Absolute parameter-convergence tolerance in the optimiser’s normalised coordinates.
+  xatol: 0.001
+  # Absolute convergence tolerance for the objective (-2 ln posterior probability).
+  fatol: 0.01
+  # Random attempts to find finite-probability starting points during walker initialisation.
+  walker_trials: 50
+
+visualization:
+  enabled: true
+  parameters:
+  - cosmology
+  - MB
+  - delta
+  - beta
+  - gamma
+  - alpha
+  - log10_k
+  - s
+  - r
+  - log10_gamma_0
+  - log10_gamma_min
+  - log10_gamma_max
+  - delta_D
+  - log10_B
+  - log10_R
+  - delta_comp
+  save_file: visual_initial_parameters.yaml
+
+opacity:
+  # Integration accuracy: quick, standard or science; explicit grid values below take precedence.
+  accuracy: quick
+  # Engine: packaged is the ported implementation; legacy is the reference implementation.
+  engine: packaged
+  # Redshift grid step for optical-depth calculations, dimensionless.
+  redshift_step: 0.08
+  # Number of EBL integration grid points.
+  integration_points: 140
+  # Number of integration nodes for the collision-angle cosine.
+  mu_points: 12
+  # Minimum energy in TeV; optical depth is set to zero below this value.
+  min_energy_tev: 0.001
+  # Overall optical-depth multiplier; 1.0 leaves the scale unchanged.
+  tau_scale: 1.0
+  # Apply EBL absorption to the intrinsic synchrotron and SSC spectra.
+  attenuation: true
+  # Maximum cached optical-depth results, reducing repeated calculations.
+  cache_size: 16
+  # Propagation of EBL optical-depth uncertainty.
+  uncertainty:
+    # Include optical-depth uncertainty in SED fit errors.
+    propagate: true
+    # Uncertainty method: recompute optical-depth error responses at each cosmological parameter point.
+    mode: exact_linear_response
+
+sed:
+  # Enable synchrotron self-absorption (SSA).
+  synchrotron_self_absorption: true
+
+parameters:
+  # Type Ia supernova absolute magnitude in mag.
+  MB: {init: -19.377, prior: [-20.2, -18.6], label: SNe Ia absolute
+        magnitude, unit: ''}
+  # Intrinsic dispersion of the quasar luminosity relation in dex.
+  delta: {init: 0.2248, prior: [0.01, 0.5], label: intrinsic dispersion
+        of the quasar relation, unit: ''}
+  # Intercept of the quasar X-ray/UV luminosity relation, using the code’s logarithmic luminosity convention.
+  beta: {init: 7.68, prior: [4.0, 15.0], label: quasar relation intercept,
+      unit: ''}
+  # Slope of the quasar X-ray/UV luminosity relation; distinct from an electron Lorentz factor.
+  gamma: {init: 0.579, prior: [0.4, 0.8], label: L_X-L_UV slope, unit: ''}
+  # Redshift-evolution coefficient of the quasar luminosity relation, dimensionless.
+  alpha: {init: 0.672, prior: [-1.0, 3.0], label: quasar redshift-evolution
+        coefficient, unit: ''}
+  # Base-10 logarithm of the electron density normalisation: log10[k/(cm^-3)].
+  log10_k: {init: -5.885, prior: [-14.0, 4.0], label: electron distribution
+        normalisation, unit: ''}
+  # Low-energy power-law index s of the LPPL electron spectrum, dimensionless.
+  s: {init: 2.558, prior: [1.0, 4.0], label: low-energy electron spectral
+        index, unit: ''}
+  # High-energy curvature of the LPPL electron spectrum, dimensionless.
+  r: {init: 0.645, prior: [0.01, 2.0], label: high-energy curvature,
+      unit: ''}
+  # Base-10 logarithm of the break electron Lorentz factor: log10(gamma_0).
+  log10_gamma_0: {init: 4.253, prior: [2.0, 7.0], label: break Lorentz factor,
+      unit: ''}
+  # Base-10 logarithm of the minimum electron Lorentz factor: log10(gamma_min).
+  log10_gamma_min: {init: 1.631, prior: [0.0, 4.0], label: minimum Lorentz factor,
+      unit: ''}
+  # Base-10 logarithm of the maximum electron Lorentz factor: log10(gamma_max).
+  log10_gamma_max: {init: 7.295, prior: [4.0, 8.5], label: maximum Lorentz factor,
+      unit: ''}
+  # Doppler factor of the emitting region, dimensionless.
+  delta_D: {init: 29.005, prior: [5.0, 70.0], label: Doppler factor, unit: ''}
+  # Base-10 logarithm of the magnetic field: log10[B/G]; linear B is in G.
+  log10_B: {init: -0.584, prior: [-4.0, 1.0], label: magnetic field, unit: G}
+  # Base-10 logarithm of the emitting-region radius: log10[R/cm]; linear R is in cm.
+  log10_R: {init: 16.7, prior: [14.0, 19.0], label: emission region radius,
+      unit: cm}
+  # EBL
+  # Completeness correction, dimensionless; tau_eff=(1+delta_comp)*tau (also multiplied by
+  # tau_scale）。
+  delta_comp: {init: 0.0, prior: [-0.9, 0.9], label: S21 completeness residual
+        amplitude, unit: ''}
+
+output:
+  # Output directory; relative paths start from the working directory. --out can override it for a run.
+  directory: results/FL16Y_J0159_yaml_visual
+  # Generate posterior parameter corner plots.
+  corner_plot: true
+  # Generate the SED fit plot.
+  sed_plot: true
+  # Write additional statistics tables and duplicate PNGs; false retains the main results and PDF plots.
+  supplementary_files: false
+  # Energy grid points for drawing the SED model curve.
+  energy_points_plot: 300
+  # Energy grid points for locating spectral peaks.
+  energy_points_peak: 800
+  # Posterior samples processed per batch when computing derived physical quantities.
+  derived_chunk_size: 256

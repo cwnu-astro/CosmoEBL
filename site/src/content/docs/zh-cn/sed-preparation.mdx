@@ -1,0 +1,94 @@
+---
+title: SED数据准备
+description: 以 FL16Y J0000.0+3145 为例，下载并处理 SED 数据，说明运行方法、输出表和图。
+---
+
+import '../../../styles/tutorials.css';
+import '../../../styles/sed-preparation.css';
+
+<div class="ce-tutorial ce-sed-preparation">
+
+本章以 FL16Y J0000.0+3145 为例，介绍如何将 Firmamento 的多波段谱能量分布（SED）整理为拟合输入，并说明输出表格和图片的用途。
+
+## 1 数据来源与下载
+
+Firmamento 汇集公开星表和数据库中的观测数据，提供 SED 查询与导出功能。SED 下载网站：[https://firmamento.nyuad.nyu.edu/](https://firmamento.nyuad.nyu.edu/)
+
+在 Firmamento 中输入源名、天体名称或赤经赤纬查找目标。确认位置无误后，进入 SED 页面，将数据导出为 CSV 文件，并保留原始文件。若源名搜索无结果，可换用其他已知名称或坐标。
+
+## 2 SED 数据处理步骤
+
+FL16Y J0000.0+3145 的原始多波段 SED 文件为 <a href="/downloads/sed-preparation/_5352768007_Sed.csv" download="_5352768007_Sed.csv"><code>_5352768007_Sed.csv</code></a>，处理步骤如下。
+
+**1. 检查与分类。** 统一列名，仅保留频率和流量均为有限正数的记录。标记为 `UL` 的记录作为上限，其余作为测量点。
+
+**2. 按能量和年份筛选。** 用 $E=h\nu$ 换算光子能量，其中 $h=4.135667696\times10^{-15}\,\mathrm{eV\,s}$。$E\ge100\,\mathrm{MeV}$ 时，同一频率只保留最新参考年份的记录；$E<100\,\mathrm{MeV}$ 时保留所有年份。相近但不同的频率不合并。
+
+**3. 合并同频率数据。** 对同一频率的测量点进行反方差加权平均：误差越小，权重越大。
+
+$$
+w_i=\frac{1}{\sigma_i^2},\qquad \bar F=\frac{\sum_{i=1}^{N}w_iF_i}{\sum_{i=1}^{N}w_i}
+$$
+
+合并后的流量误差既考虑各测量点的误差，也考虑它们偏离加权平均值的程度：
+
+$$
+\sigma_{\text{合并}}=\sqrt{\frac{1}{\sum_{i=1}^{N}w_i}+\frac{\sum_{i=1}^{N}w_i(F_i-\bar F)^2}{N\sum_{i=1}^{N}w_i}}
+$$
+
+$N$ 为参与合并的测量点数，$F_i$ 为输入流量，$\sigma_i$ 为应用误差下限后的测量误差，$w_i$ 为权重，$\bar F$ 为加权平均流量。
+
+## 3 运行方法
+
+在 <a href="/downloads/sed-preparation/_5352768007_Sed.csv" download="_5352768007_Sed.csv"><code>_5352768007_Sed.csv</code></a> 所在目录打开终端，运行：
+
+```bash
+cosmoebl prepare-sed "./_5352768007_Sed.csv" \
+  --source-name "FL16Y_J0000.0+3145" \
+  --out "./cosmoebl_sed_output"
+```
+
+`--source-name` 设置源名，`--out` 设置输出目录。运行后默认生成一个 CSV 文件和两张 PNG 图。添加 `--overwrite` 可覆盖已有的同名结果。
+
+## 4 生成结果说明
+
+### 结果 1：<a href="/downloads/sed-preparation/FL16Y_J0000.0+3145_fit_data.csv" download="FL16Y_J0000.0+3145_fit_data.csv"><code>FL16Y_J0000.0+3145_fit_data.csv</code></a>
+
+该表保存处理后的 SED 数据，供后续建模使用，共 12 列：
+
+| 字段 | 含义与单位 |
+| --- | --- |
+| `freq.` | 观测频率，单位 Hz。 |
+| `energy_eV` | 由 E=hν 换算的光子能量，单位 eV。 |
+| `flux` | 处理后的 νFν 流量或保留的上限，单位 erg cm⁻² s⁻¹。 |
+| `err_flux` | 处理后的测量误差，单位同 `flux`；上限记为 0。 |
+| `catalog` | 原星表标签；合并测量点记为 `LowE_Avg` 或 `Gamma_latest_avg`。 |
+| `reference` | 原参考文献；合并测量点记为 `Avg_{源名}` 或 `Gamma_latest_{源名}`。 |
+| `year` | 参考年份；无法提取时记为 2000，低能段多点合并时记为 0。 |
+| `flag` | 上限记为 `UL`，测量点留空。 |
+| `is_upper` | `True` 表示上限，`False` 表示测量点。 |
+| `n_averaged` | 参与合并的测量点数，或选取最大上限时的候选上限数。 |
+| `MJD_start` | 代表记录的观测开始时间，采用 MJD，单位为天。 |
+| `MJD_end` | 代表记录的观测结束时间，采用 MJD，单位为天。 |
+
+### 结果 2：<a href="/images/sed-preparation/fl16y-j0000-raw.png" download="FL16Y_J0000.0+3145_SED.png"><code>FL16Y_J0000.0+3145_SED.png</code></a>
+
+该图展示从 Firmamento 下载的原始 SED 数据，可用于查看频率覆盖、流量分布和重复观测。
+
+<figure>
+  <img src="/images/sed-preparation/fl16y-j0000-raw.png" alt="图 1  FL16Y J0000.0+3145 原始 SED 数据" width="2378" height="1979" loading="lazy" />
+  <figcaption>图 1  FL16Y J0000.0+3145 原始 SED 数据</figcaption>
+</figure>
+
+横轴为观测频率（Hz），纵轴为 νFν（erg cm⁻² s⁻¹），均采用对数坐标。黑色圆点及误差棒表示测量值和输入误差，绿色倒三角表示上限。
+
+### 结果 3：<a href="/images/sed-preparation/fl16y-j0000-prepared.png" download="FL16Y_J0000.0+3145_fit_data_SED_plot.png"><code>FL16Y_J0000.0+3145_fit_data_SED_plot.png</code></a>
+
+该图展示处理后的 SED 数据，用于检查实际输入的拟合数据。
+
+<figure>
+  <img src="/images/sed-preparation/fl16y-j0000-prepared.png" alt="图 2  FL16Y J0000.0+3145 处理后的 SED 数据" width="2378" height="1979" loading="lazy" />
+  <figcaption>图 2  FL16Y J0000.0+3145 处理后的 SED 数据</figcaption>
+</figure>
+
+</div>

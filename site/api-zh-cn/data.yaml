@@ -1,0 +1,21 @@
+cosmoebl.data:
+  en: |-
+    S21 reference tables and checksum-verified observational catalogues.
+
+    The engine reads the S21 tables directly. The optional fitting workflow expands
+    catalogues.zip into a versioned user cache; it never writes into this package.
+  zh: |-
+    S21 参考表与经校验和验证的观测星表。
+
+    引擎直接读取 S21 表。可选拟合流程将 catalogues.zip 解压到按版本区分的用户缓存目录，不会向软件包目录写入文件。
+cosmoebl.data.s21:
+  en: |-
+    Saldana-Lopez et al. (2021) tables, extracted from the legacy source.
+
+    Regenerate with ``python tools/extract_s21_tables.py``; do not edit the .npz
+    files by hand -- ``cosmoebl.io.tables`` verifies their checksums on load.
+  zh: |-
+    Saldaña-López 等（2021）的数据表，从原始研究代码的源文件中提取。
+
+    用 ``python tools/extract_s21_tables.py`` 重新生成；不要手动编辑 .npz
+    文件——``cosmoebl.io.tables`` 在加载时会核对它们的校验和。

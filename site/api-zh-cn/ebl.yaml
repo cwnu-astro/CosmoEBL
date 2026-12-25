@@ -1,0 +1,679 @@
+cosmoebl.ebl:
+  en: |-
+    The luminosity density -> EBL -> photon field -> opacity chain.
+
+    Depends on `cosmoebl.cosmology` and nothing heavier than numpy/scipy, so
+    the engine stays installable and citable on its own.
+  zh: |-
+    光度密度 → EBL → 光子场 → 光深这条计算链。
+
+    只依赖 `cosmoebl.cosmology`，其余依赖不比 numpy/scipy 更重，
+    因此引擎可以单独安装、单独引用。
+cosmoebl.ebl.emulator:
+  en: |-
+    A fast stand-in for the opacity chain, with its error measured.
+
+    Inside an MCMC that samples the background, every proposal carries a different
+    ``(t0, H0, q0)`` and the exact chain has to run again. Even at the speeds the
+    rest of this package reaches, that is seconds per likelihood call against the
+    microseconds a sampler needs.
+
+    But tau depends on cosmology through exactly three numbers, and smoothly. So
+    evaluate the exact chain on a grid over the parameter box once, and
+    interpolate. The legacy engine had such an emulator and removed it in favour
+    of exactness -- understandably, since an unquantified interpolation error in
+    the middle of a likelihood is indefensible.
+
+    The resolution is not to choose. `OpacityEmulator.validate` runs the
+    exact chain at random points the grid never saw and reports the error, so the
+    approximation is a measured quantity rather than a hope. Emulate when the
+    measured error is far below the S21 uncertainty already carried through the
+    same calculation; fall back to exact when it is not.
+
+    The grid holds ``tau(E, z)`` on the shared line-of-sight grid rather than
+    per-source values -- it is far smaller, and it serves any source redshift
+    below ``z_max`` rather than a fixed list.
+
+    Measured
+    --------
+    Relative error against the exact chain at points the grid never saw, over
+    comparisons where ``tau > 0.01``:
+
+    ===========================  =====  ========  ==========  =========
+    box                          nodes  method    median      max
+    ===========================  =====  ========  ==========  =========
+    posterior scale              3^3    linear    2.0e-04     1.1e-03
+    posterior scale              4^3    cubic     3.3e-06     2.1e-05
+    full prior box               4^3    cubic     4.4e-04     1.5e-03
+    ===========================  =====  ========  ==========  =========
+
+    ``sigma_tau`` is interpolated separately, so its error is measured
+    separately. Full prior box, 4^3 cubic, ``standard`` accuracy, 12 exact chains
+    the grid never saw, 43,506 comparisons at ``tau > 0.01``:
+
+    ===========  ==========  =========
+    quantity     median      max
+    ===========  ==========  =========
+    tau          1.9e-04     3.0e-03
+    sigma_tau    2.2e-04     3.1e-03
+    ===========  ==========  =========
+
+    For context, the S21 observational uncertainty already carried through the
+    same calculation is ``sigma_tau/tau`` of 7-14%. Four nodes per axis puts the
+    interpolation error of both quantities 20-40x below that at worst and two to
+    three orders of magnitude below it typically, across the whole prior box.
+
+    A lookup costs about 75 microseconds, or 112 with source-redshift
+    interpolation, against 1.36 s for the exact chain and 53.66 s for the legacy
+    engine at the same settings.
+  zh: |-
+    光深链的快速替身，其误差经过实测。
+
+    在对背景宇宙学采样的 MCMC 里，每个提议点都带着不同的
+    ``(t0, H0, q0)``，精确链都要重跑一遍。即便以本包其余部分已经达到的速度，
+    每次似然调用也要几秒，而采样器需要的是微秒级。
+
+    但 tau 只通过三个数依赖宇宙学，而且依赖是光滑的。因此只需在参数范围上的
+    网格里把精确链算一次，然后插值。原始研究代码的引擎曾有这样一个仿真器，
+    后来为了精确性把它去掉了——这可以理解，因为在似然中间放一个
+    未经量化的插值误差是站不住脚的。
+
+    解决办法是不必二选一。`OpacityEmulator.validate` 在网格从未见过的
+    随机点上运行精确链并报告误差，于是近似误差是一个实测量，而不是一种期望。
+    当实测误差远低于同一计算中已经带上的 S21 误差时，用仿真器；
+    否则退回精确链。
+
+    网格存的是共享视线网格上的 ``tau(E, z)``，而不是逐个源的值——
+    这样小得多，而且能服务 ``z_max`` 以下的任意源红移，而不限于一份固定列表。
+
+    实测
+    --------
+    在网格从未见过的点上与精确链比较的相对误差，只统计
+    ``tau > 0.01`` 的比较：
+
+    ===========================  =====  ========  ==========  =========
+    box                          nodes  method    median      max
+    ===========================  =====  ========  ==========  =========
+    posterior scale              3^3    linear    2.0e-04     1.1e-03
+    posterior scale              4^3    cubic     3.3e-06     2.1e-05
+    full prior box               4^3    cubic     4.4e-04     1.5e-03
+    ===========================  =====  ========  ==========  =========
+
+    ``sigma_tau`` 是单独插值的，所以它的误差也单独测量。整个先验范围、
+    4^3 节点三次插值、``standard`` 精度、网格从未见过的 12 条精确链，
+    ``tau > 0.01`` 的比较共 43,506 次：
+
+    ===========  ==========  =========
+    quantity     median      max
+    ===========  ==========  =========
+    tau          1.9e-04     3.0e-03
+    sigma_tau    2.2e-04     3.1e-03
+    ===========  ==========  =========
+
+    作为参照，同一计算中已经带上的 S21 观测误差为 ``sigma_tau/tau`` 的
+    7–14%。每轴四个节点时，在整个先验范围内，两个量的插值误差最坏也比它低
+    20–40 倍，典型情况下低两到三个数量级。
+
+    一次查表约 75 微秒（带源红移插值时为 112 微秒），而在相同设置下，
+    精确链要 1.36 s，原始研究代码的引擎要 53.66 s。
+cosmoebl.ebl.emulator.PageBounds:
+  en: |-
+    The parameter box an emulator covers.
+
+    Queries outside it raise. An emulator is only as good as the box it was
+    trained on, and silently extrapolating a likelihood is how a sampler ends
+    up exploring numbers nobody computed.
+  zh: |-
+    仿真器覆盖的参数范围。
+
+    查询超出范围会抛出异常。仿真器的好坏取决于训练它的范围；
+    悄悄对似然外推，采样器最终去探索没人算过的数值，就是这么来的。
+cosmoebl.ebl.emulator.PageBounds.sample:
+  en: Uniform points inside the box, for validation.
+  zh: |-
+    范围内均匀分布的点，用于验证。
+cosmoebl.ebl.emulator.OpacityEmulator:
+  en: Interpolates ``tau(E, z)`` and ``sigma_tau(E, z)`` over ``(t0, H0, q0)``.
+  zh: |-
+    在 ``(t0, H0, q0)`` 上插值 ``tau(E, z)`` 与 ``sigma_tau(E, z)``。
+cosmoebl.ebl.emulator.OpacityEmulator.build:
+  en: |-
+    Run the exact chain on a grid over the box.
+
+    Cost is the product of the node counts, so a 5x5x5 grid is 125 exact
+    chains. They are independent; nothing here parallelises them, but
+    nothing stops a caller from doing so.
+  zh: |-
+    在参数范围的网格上运行精确链。
+
+    代价是各维节点数的乘积，所以 5x5x5 的网格要跑 125 条精确链。
+    它们彼此独立；这里没有把它们并行化，但调用方自己并行也没有任何障碍。
+cosmoebl.ebl.emulator.OpacityEmulator.__call__:
+  en: Return ``(tau, sigma_tau)`` on the ``(energy, redshift)`` grid.
+  zh: |-
+    返回 ``(energy, redshift)`` 网格上的 ``(tau, sigma_tau)``。
+cosmoebl.ebl.emulator.OpacityEmulator.at_source_redshift:
+  en: '``(tau, sigma_tau)`` at source redshifts, each ``[source, energy]``.'
+  zh: |-
+    各源红移处的 ``(tau, sigma_tau)``，每个形状为 ``[source, energy]``。
+cosmoebl.ebl.emulator.OpacityEmulator.validate:
+  en: |-
+    Compare against the exact chain at points the grid never saw.
+
+    ``tau_floor`` excludes the regime where tau is negligible and relative
+    error is meaningless: exp(-1e-8) is 1 whatever the emulator says.
+
+    Returns median and maximum relative error for tau and sigma_tau, and
+    the number of comparisons that went into them.
+  zh: |-
+    在网格从未见过的点上与精确链比较。
+
+    ``tau_floor`` 排除 tau 可以忽略、相对误差失去意义的区间：
+    无论仿真器给出什么，exp(-1e-8) 都是 1。
+
+    返回 tau 与 sigma_tau 的相对误差中位数和最大值，以及参与统计的比较次数。
+cosmoebl.ebl.luminosity_density:
+  en: |-
+    Moving the S21 luminosity density onto a different cosmology.
+
+    S21 measured galaxy fluxes and turned them into a comoving luminosity density
+    under one particular flat LCDM. Two steps of that conversion depend on the
+    background: ``L = 4 pi D_L^2 F`` sets the intrinsic luminosity, and the
+    comoving volume of a redshift shell sets what you divide by. Change the
+    cosmology and both move, so the published ``j_nu`` is not a
+    cosmology-independent measurement -- which is exactly why an opacity table
+    computed once under one background cannot simply be reused under another.
+
+    For redshift bin *b*,
+
+        S_b = [D_L^new(z_b) / D_L^fid(z_b)]^2 * [dV^fid_b / dV^new_b]
+        j^new(lambda, z_b) = S_b * j^fid(lambda, z_b)
+
+    ``S_b`` is wavelength independent, and the quoted 1-sigma errors take the same
+    factor: the rescaling is a change of geometry applied to fixed observed
+    fluxes, not a new measurement.
+
+    The factors are evaluated at the 15 original S21 bin centres and spread onto
+    the published smooth redshift grid with a piecewise-linear partition of unity,
+    because the bins are where the measurement actually lives.
+  zh: |-
+    把 S21 光度密度换算到另一个宇宙学。
+
+    S21 测量星系流量，并在某一个特定的平直 ΛCDM 下把它们换算成共动光度密度。
+    这一换算中有两步依赖背景宇宙学：``L = 4 pi D_L^2 F`` 决定固有光度，
+    红移壳层的共动体积决定要除以的量。宇宙学一变，两者都会变，所以发表的
+    ``j_nu`` 并不是与宇宙学无关的测量——这正是在一种背景下算一次的光深表
+    不能直接拿到另一种背景下复用的原因。
+
+    对红移区间 *b*，
+
+        S_b = [D_L^new(z_b) / D_L^fid(z_b)]^2 * [dV^fid_b / dV^new_b]
+        j^new(lambda, z_b) = S_b * j^fid(lambda, z_b)
+
+    ``S_b`` 与波长无关，给出的 1σ 误差也乘以同一因子：
+    重新标定是施加在固定观测流量上的几何改变，而不是一次新的测量。
+
+    这些因子在 S21 原始的 15 个区间中心处求值，再用分段线性的单位分解
+    铺到发表的平滑红移网格上，因为测量真正所在的位置是这些区间。
+cosmoebl.ebl.luminosity_density.S21_BIN_EDGES:
+  en: |-
+    Edges of the 15 non-overlapping redshift bins S21 fitted in.
+
+    Uncertainties are quoted per bin and treated as independent between bins
+    downstream. Read-only.
+  zh: |-
+    S21 拟合所用的 15 个互不重叠的红移区间的边界。
+
+    误差按区间给出，下游把不同区间视为相互独立。只读。
+cosmoebl.ebl.luminosity_density.S21_BIN_CENTERS:
+  en: Midpoints of `S21_BIN_EDGES`, one per bin. Read-only.
+  zh: |-
+    `S21_BIN_EDGES` 的中点，每个区间一个。只读。
+cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity:
+  en: |-
+    ``j_nu(lambda, z)`` moved onto a given cosmology.
+
+    ``central`` and ``sigma`` are indexed ``[wavelength, redshift]`` in
+    erg s^-1 Mpc^-3 Hz^-1. ``scale_per_bin`` holds the 15 ``S_b`` that were
+    applied, kept so a run can report the geometry correction it made rather
+    than burying it.
+  zh: |-
+    换算到给定宇宙学下的 ``j_nu(lambda, z)``。
+
+    ``central`` 与 ``sigma`` 按 ``[wavelength, redshift]`` 索引，单位为
+    erg s^-1 Mpc^-3 Hz^-1。``scale_per_bin`` 保存实际施加的 15 个 ``S_b``，
+    留着它，一次运行就能报告自己做过的几何修正，而不是把它埋起来。
+cosmoebl.ebl.luminosity_density.redshift_hat_basis:
+  en: |-
+    Piecewise-linear partition of unity on ``centers``, evaluated at ``z_grid``.
+
+    Rows sum to one, and the value is held constant outside the first and last
+    centre rather than extrapolated -- the bins are a measurement, so beyond
+    their span there is nothing to extrapolate from.
+  zh: |-
+    ``centers`` 上的分段线性单位分解，在 ``z_grid`` 处求值。
+
+    每行之和为 1；在第一个和最后一个中心之外取常数，而不是外推——
+    这些区间是一次测量，超出它们的跨度就没有可以外推的依据。
+cosmoebl.ebl.luminosity_density.rescaling_factors:
+  en: |-
+    The 15 per-bin geometry factors ``S_b``.
+
+    ``fiducial`` defaults to the cosmology S21 assumed; passing the same
+    cosmology for both returns ones, which is what makes reproducing their
+    published curve a meaningful check of everything downstream.
+  zh: |-
+    15 个逐区间的几何因子 ``S_b``。
+
+    ``fiducial`` 默认为 S21 假定的宇宙学；两边传入同一宇宙学时返回全 1，
+    正因如此，复现他们发表的曲线才能有意义地检验下游的每一步。
+cosmoebl.ebl.luminosity_density.rescale_to_cosmology:
+  en: Apply the geometry correction to the packaged S21 table.
+  zh: |-
+    对包内自带的 S21 表施加几何修正。
+cosmoebl.ebl.opacity:
+  en: |-
+    Gamma-gamma pair-production opacity along the line of sight.
+
+    A gamma ray of observed energy ``E`` arriving from redshift ``z_s`` has
+    survived
+
+        tau(E, z_s) = int_0^{z_s} dl/dz int_0^2 (mu/2) dmu
+                      int n(epsilon, z) sigma_gg(E(1+z), epsilon, mu) depsilon dz
+
+    with ``mu = 1 - cos(theta)`` over the collision angle. The cosmology enters
+    twice: through the EBL photon field, and directly through the path element
+    ``dl/dz = c / [(1+z) H(z)]``.
+
+    One grid, every source
+    ----------------------
+    The integral is cumulative in redshift, so a single pass to ``z_max`` yields
+    ``tau`` at *every* redshift below it. The legacy engine nevertheless built its
+    grid up to one source's redshift and repeated the whole calculation per
+    source, which for 332 blazars is 332 times the necessary work:
+
+        single source, z = 1.68, 40 energies, science settings   15.16 s
+        shared grid,   z <= 3.5, 60 energies, all 332 sources     91.8 s
+
+    `optical_depth` computes the grid once; `OpacityGrid.at_source_redshift`
+    interpolates each source out of it. Same integrals, same numbers.
+  zh: |-
+    沿视线的 γγ 对产生光深。
+
+    从红移 ``z_s`` 到达、观测能量为 ``E`` 的伽马射线，一路经受的光深为
+
+        tau(E, z_s) = int_0^{z_s} dl/dz int_0^2 (mu/2) dmu
+                      int n(epsilon, z) sigma_gg(E(1+z), epsilon, mu) depsilon dz
+
+    其中 ``mu = 1 - cos(theta)``，取遍碰撞角。宇宙学进入两次：一次通过
+    EBL 光子场，一次直接通过路径元 ``dl/dz = c / [(1+z) H(z)]``。
+
+    一个网格，服务所有源
+    ----------------------
+    这个积分在红移上是累积的，所以积到 ``z_max`` 的一遍就给出它以下
+    *每一个* 红移处的 ``tau``。原始研究代码的引擎却只把网格建到单个源的红移，
+    再对每个源重复整个计算；对 332 个耀变体来说，这是必要工作量的 332 倍：
+
+        single source, z = 1.68, 40 energies, science settings   15.16 s
+        shared grid,   z <= 3.5, 60 energies, all 332 sources     91.8 s
+
+    `optical_depth` 只计算一次网格；`OpacityGrid.at_source_redshift`
+    从中逐个插值出每个源。积分相同，数值相同。
+cosmoebl.ebl.opacity.DEFAULT_N_MU:
+  en: Gauss-Legendre order on mu in [0, 2].
+  zh: |-
+    mu 在 [0, 2] 上的 Gauss-Legendre 阶数。
+cosmoebl.ebl.opacity.DEFAULT_REDSHIFT_STEP:
+  en: Spacing of the line-of-sight redshift grid.
+  zh: |-
+    视线红移网格的间距。
+cosmoebl.ebl.opacity.ACCURACY_PROFILES:
+  en: |-
+    Numerical accuracy settings, carried over from the legacy engine's own three profiles.
+
+    Keeping them means results stay comparable. These buy less than the legacy
+    code assumed. At z = 1.68, tau(1 TeV) comes out 17.633 / 17.640 / 17.641 for
+    quick / standard / science -- quick is within 5e-4 of science, on a quantity
+    whose S21 uncertainty is percent level. The cost, meanwhile, is 4x. Reach for
+    `science` when something actually needs it, not by default.
+  zh: |-
+    数值精度设置，沿用原始研究代码引擎自身的三个档位。
+
+    保留它们是为了让结果保持可比。这些档位带来的收益比原始研究代码以为的小。
+    在 z = 1.68 处，quick / standard / science 给出的 tau(1 TeV) 分别为
+    17.633 / 17.640 / 17.641——quick 与 science 相差在 5e-4 以内，
+    而这个量的 S21 误差在百分之几的量级。与此同时，代价是 4 倍。
+    真有需要时再用 `science`，不要默认就用。
+cosmoebl.ebl.opacity.pair_production_cross_section:
+  en: |-
+    Breit-Wheeler cross-section in m^2, zero below threshold.
+
+    ``beta`` is the pair speed in the centre-of-momentum frame,
+    ``sqrt(1 - epsilon_threshold / epsilon)``.
+  zh: |-
+    Breit-Wheeler 截面，单位 m^2，阈值以下为零。
+
+    ``beta`` 是正负电子对在质心系中的速度，
+    ``sqrt(1 - epsilon_threshold / epsilon)``。
+cosmoebl.ebl.opacity.build_redshift_grid:
+  en: |-
+    A line-of-sight grid to ``z_max`` that contains every required redshift.
+
+    Source redshifts are inserted as nodes rather than interpolated between
+    neighbours, so each source lands on an exact integration endpoint.
+  zh: |-
+    一个到 ``z_max`` 为止、包含所有所需红移的视线网格。
+
+    源红移作为节点插入网格，而不是在相邻节点之间插值，
+    因此每个源都恰好落在一个积分端点上。
+cosmoebl.ebl.opacity.OpacityGrid:
+  en: |-
+    ``tau(E, z)`` on a shared line-of-sight grid.
+
+    ``tau`` and ``d_tau_dz`` are indexed ``[energy, redshift]``. Energies are
+    as observed at z = 0.
+  zh: |-
+    共享视线网格上的 ``tau(E, z)``。
+
+    ``tau`` 与 ``d_tau_dz`` 按 ``[energy, redshift]`` 索引。
+    能量是 z = 0 处的观测能量。
+cosmoebl.ebl.opacity.OpacityGrid.at_source_redshift:
+  en: Interpolate to source redshifts; returns ``[source, energy]``.
+  zh: |-
+    插值到源红移；返回 ``[source, energy]``。
+cosmoebl.ebl.opacity.OpacityGrid.attenuation:
+  en: '``exp(-tau)``, the surviving fraction.'
+  zh: |-
+    ``exp(-tau)``，即存活比例。
+cosmoebl.ebl.opacity.optical_depth_from_ebl:
+  en: |-
+    Integrate a precomputed evolving EBL into ``tau(E, z)``.
+
+    ``lambda_i_lambda_nw`` is shaped ``[redshift, wavelength]`` in
+    nW m^-2 sr^-1, comoving-normalised.
+  zh: |-
+    把预先算好的、随红移演化的 EBL 积分成 ``tau(E, z)``。
+
+    ``lambda_i_lambda_nw`` 的形状为 ``[redshift, wavelength]``，
+    单位 nW m^-2 sr^-1，按共动归一化。
+cosmoebl.ebl.opacity.optical_depth:
+  en: |-
+    Run the whole chain once, for every source below ``z_max``.
+
+    Build the grid to the highest source redshift in the sample and read all
+    of them out of the result; there is no reason to repeat the integral per
+    source.
+  zh: |-
+    对 ``z_max`` 以下的所有源，整条链只跑一次。
+
+    把网格建到样本中最高的源红移，从结果里读出所有源；
+    没有理由对每个源重复积分。
+cosmoebl.ebl.photon_field:
+  en: |-
+    Turning an EBL intensity into the target photon field for pair production.
+
+    The EBL is measured as a specific intensity; a reaction rate needs a number
+    density. Changing the integration variable from photon energy to wavelength,
+
+        n(epsilon) d epsilon = [4 pi / (h c^2)] [lambda I_lambda] d lambda
+
+    so ``dn/dlambda`` is just a constant times ``lambda I_lambda``.
+
+    The one step that is easy to drop is the ``(1 + z)^3``. The EBL produced by
+    `cosmoebl.ebl.spectrum` follows the comoving normalisation of the
+    published S21 grid, but ``gamma gamma -> e+ e-`` happens against the *proper*
+    density at the redshift where the interaction occurs. Without that factor the
+    opacity comes out low by up to two orders of magnitude at the redshifts this
+    package cares about.
+  zh: |-
+    把 EBL 强度变成对产生的靶光子场。
+
+    EBL 以比强度的形式测量；反应率需要的是数密度。
+    把积分变量从光子能量换成波长，
+
+        n(epsilon) d epsilon = [4 pi / (h c^2)] [lambda I_lambda] d lambda
+
+    所以 ``dn/dlambda`` 只是一个常数乘以 ``lambda I_lambda``。
+
+    最容易漏掉的一步是 ``(1 + z)^3``。`cosmoebl.ebl.spectrum` 给出的 EBL
+    沿用发表的 S21 网格的共动归一化，但 ``gamma gamma -> e+ e-``
+    面对的是相互作用发生处红移下的 *固有* 密度。缺了这个因子，
+    在本包关心的红移上，光深最多会偏低两个数量级。
+cosmoebl.ebl.photon_field.PHOTON_DENSITY_CONVERSION:
+  en: |-
+    4 pi / (h c^2), in m^-4 per (W m^-2 sr^-1).
+
+    Multiplying an intensity in W m^-2 sr^-1 by this gives dn/dlambda in m^-3 per m.
+  zh: |-
+    4 pi / (h c^2)，单位为 m^-4/(W m^-2 sr^-1)。
+
+    以 W m^-2 sr^-1 为单位的强度乘以它，得到 dn/dlambda，单位为 m^-3 每 m。
+cosmoebl.ebl.photon_field.proper_spectral_photon_density:
+  en: |-
+    Return ``dn/dlambda`` in m^-3 m^-1 at the given redshift.
+
+    Parameters
+    ----------
+    lambda_i_lambda_nw
+        Comoving-normalised ``lambda I_lambda`` in nW m^-2 sr^-1, as produced
+        by `cosmoebl.ebl.spectrum.ebl_intensity`. Wavelengths the
+        published table cannot constrain arrive as NaN; they are treated as
+        zero, which contributes nothing to the integral, rather than being
+        extrapolated.
+    redshift
+        Where the interaction happens. Broadcasts against the intensity.
+  zh: |-
+    返回给定红移处的 ``dn/dlambda``，单位 m^-3 m^-1。
+
+    参数
+    --------
+    lambda_i_lambda_nw
+        按共动归一化的 ``lambda I_lambda``，单位 nW m^-2 sr^-1，
+        即 `cosmoebl.ebl.spectrum.ebl_intensity` 的输出。
+        发表的表约束不了的波长以 NaN 传入；它们按零处理，
+        对积分没有贡献，而不是外推。
+    redshift
+        相互作用发生的位置。与强度数组做广播。
+cosmoebl.ebl.spectrum:
+  en: |-
+    Accumulating the luminosity density into an evolving EBL.
+
+    An observer at ``z_obs`` sees, at wavelength ``lambda``, everything radiated at
+    ``lambda (1 + z_obs) / (1 + z)`` by galaxies at every higher redshift:
+
+        lambda I_lambda(lambda, z_obs)
+            = c^2 / (4 pi lambda)
+              integral_{z_obs}^{z_max} j_nu(lambda (1+z_obs)/(1+z), z) |dt/dz| dz
+
+    The cosmology enters twice: once through ``j_nu``, which was already rescaled
+    (`cosmoebl.ebl.luminosity_density`), and once here through ``|dt/dz|``,
+    which sets how much time each redshift interval contributes.
+
+    Where the table runs out
+    ------------------------
+    Blueshifting the emitted wavelength walks off the short-wavelength end of the
+    published table. Integrating past that point across a ``fill_value=0``
+    boundary manufactures a triangular contribution out of nothing, so each
+    wavelength is integrated only as far as its own support reaches, with that
+    exact endpoint included as an integration node. Wavelengths with no
+    finite-width supported interval return NaN rather than a number that looks
+    usable.
+  zh: |-
+    把光度密度累积成随红移演化的 EBL。
+
+    位于 ``z_obs`` 的观测者在波长 ``lambda`` 处看到的，是更高红移处
+    所有星系在 ``lambda (1 + z_obs) / (1 + z)`` 处辐射的一切：
+
+        lambda I_lambda(lambda, z_obs)
+            = c^2 / (4 pi lambda)
+              integral_{z_obs}^{z_max} j_nu(lambda (1+z_obs)/(1+z), z) |dt/dz| dz
+
+    宇宙学进入两次：一次通过 ``j_nu``，它已经重新标定过
+    （`cosmoebl.ebl.luminosity_density`）；一次就在这里，通过 ``|dt/dz|``，
+    它决定每个红移间隔贡献多少时间。
+
+    表覆盖不到的地方
+    ------------------
+    把发射波长蓝移，会走出发表的表的短波端。越过这一点、跨过
+    ``fill_value=0`` 边界继续积分，会凭空制造出一块三角形的贡献；
+    所以每个波长只积分到它自身的支撑范围所及之处，并把这个确切端点
+    作为积分节点包含进去。没有任何有限宽度支撑区间的波长返回 NaN，
+    而不是一个看似可用的数。
+cosmoebl.ebl.spectrum.DEFAULT_N_INTEGRATION:
+  en: |-
+    Nodes spanning the full z_obs..z_max interval.
+
+    Shorter intervals get proportionally fewer, so node density is uniform rather
+    than the count.
+  zh: |-
+    覆盖整个 z_obs..z_max 区间的节点数。
+
+    更短的区间按比例分到更少的节点，因此保持一致的是节点密度，而不是节点个数。
+cosmoebl.ebl.spectrum.wavelength_support_limits:
+  en: |-
+    How far up in redshift each observed wavelength is supported.
+
+    Returns the per-wavelength maximum source redshift, a mask marking
+    wavelengths covered over the whole ``z_observer..z_max`` interval, and the
+    wavelength above which that full coverage begins.
+  zh: |-
+    每个观测波长在红移方向上的支撑能延伸到多高。
+
+    返回逐波长的最大源红移、一个标记在整个 ``z_observer..z_max`` 区间
+    都被覆盖的波长的掩码，以及一个波长，在它以上开始完整覆盖。
+cosmoebl.ebl.spectrum.ebl_intensity:
+  en: |-
+    Return ``lambda I_lambda`` in nW m^-2 sr^-1, shaped ``(n_output, n_lambda)``.
+
+    ``cosmology`` defaults to the one the luminosity density was rescaled to,
+    which is the only self-consistent choice; it is overridable only so the
+    two halves can be varied independently in tests.
+
+    NaN marks a wavelength the published table cannot constrain at that
+    observer redshift.
+  zh: |-
+    返回 ``lambda I_lambda``，单位 nW m^-2 sr^-1，形状为 ``(n_output, n_lambda)``。
+
+    ``cosmology`` 默认取光度密度重新标定时所用的宇宙学，这是唯一自洽的选择；
+    允许覆盖它，只是为了在测试中能分别改变这两半。
+
+    NaN 标记在该观测者红移处发表的表约束不了的波长。
+cosmoebl.ebl.spectrum.ebl_intensity_fields:
+  en: |-
+    Integrate several luminosity-density fields at once.
+
+    ``j_fields`` is shaped ``[field, wavelength, redshift]``; the result is
+    ``[field, output redshift, wavelength]``.
+
+    The fields share the integration paths and differ only in the values being
+    interpolated, so ``RegularGridInterpolator`` carries them all through one
+    pass as vector-valued data. That is what makes propagating the 15 S21
+    uncertainty responses cost about as much as the central curve alone,
+    rather than sixteen times as much.
+  zh: |-
+    一次积分多个光度密度场。
+
+    ``j_fields`` 的形状为 ``[field, wavelength, redshift]``；结果为
+    ``[field, output redshift, wavelength]``。
+
+    这些场共享积分路径，只是被插值的数值不同，所以
+    ``RegularGridInterpolator`` 把它们作为向量值数据一遍全部带过。
+    正因如此，传递 15 个 S21 误差响应的代价与只算中心曲线大致相当，
+    而不是它的十六倍。
+cosmoebl.ebl.uncertainty:
+  en: |-
+    Propagating the quoted S21 luminosity-density errors into the opacity.
+
+    S21 publish a 1-sigma error per wavelength per redshift, but not a covariance.
+    Following the 2024 analysis, the 15 original redshift bins are treated as
+    independent and the wavelength dependence inside a bin is moved coherently --
+    one standard-normal coefficient per bin. That is the strongest assumption in
+    this module, and it is a consequence of what was released, not a modelling
+    preference.
+
+    Both the EBL integral and the opacity integral are linear in ``j_nu``, so the
+    error propagates exactly: perturb bin *b* by its 1-sigma field, push it
+    through the same chain, and
+
+        sigma_tau(E)^2 = sum_b [Delta tau_b(E)]^2
+
+    with no Monte Carlo needed.
+
+    Cost
+    ----
+    That is sixteen chains rather than one, and in the legacy engine it was the
+    dominant expense -- 53.66 s for a single likelihood call at its *cheapest*
+    settings, against 3.48 s for the central curve alone. But the sixteen share
+    everything that is expensive: the same integration paths, and a cross-section
+    that does not depend on ``j_nu`` at all. Evaluated as a stack, they cost
+    roughly what the central curve costs on its own.
+  zh: |-
+    把 S21 给出的光度密度误差传递到光深。
+
+    S21 发布了逐波长、逐红移的 1σ 误差，但没有发布协方差。
+    沿用 2024 年的分析，把原始的 15 个红移区间视为相互独立，
+    区间内的波长依赖整体相干地移动——每个区间一个标准正态系数。
+    这是本模块最强的假设，它是发布的内容所决定的，而不是建模上的偏好。
+
+    EBL 积分与光深积分都对 ``j_nu`` 线性，所以误差可以精确传递：
+    把区间 *b* 按其 1σ 场扰动，送入同一条链，于是
+
+        sigma_tau(E)^2 = sum_b [Delta tau_b(E)]^2
+
+    无需蒙特卡罗。
+
+    代价
+    --------
+    这意味着要跑十六条链而不是一条；在原始研究代码的引擎里，这是最大的开销——
+    在它 *最便宜* 的设置下，单次似然调用就要 53.66 s，而只算中心曲线是 3.48 s。
+    但这十六条链共享所有昂贵的部分：相同的积分路径，以及一个完全不依赖
+    ``j_nu`` 的截面。把它们叠在一起计算，代价大致相当于单独算中心曲线。
+cosmoebl.ebl.uncertainty.repair_sigma_table:
+  en: |-
+    Fill negative and non-finite entries in the published error table.
+
+    The release carries a handful of interpolation artefacts -- three, in the
+    luminosity-density table. They are replaced by log-linear interpolation in
+    wavelength between the neighbouring positive errors, within the same
+    redshift column, so the repair never mixes redshifts.
+
+    Returns the repaired table and how many entries were touched. That count
+    is worth logging: if it ever changes, the input data changed.
+  zh: |-
+    填补发布的误差表中的负值与非有限值。
+
+    发布的数据带有少量插值伪影——光度密度表里有三个。它们在同一红移列内，
+    按波长在相邻的正误差之间做对数线性插值来替换，因此修复不会混用不同红移。
+
+    返回修复后的表以及被改动的条目数。这个计数值得记进日志：
+    一旦它变了，就说明输入数据变了。
+cosmoebl.ebl.uncertainty.uncertainty_response_fields:
+  en: |-
+    The 15 independent 1-sigma perturbation fields.
+
+    Field *b* is the published error evaluated at bin centre *b*, spread over
+    redshift by that bin's hat function: coherent in wavelength within the bin,
+    zero outside it. Shape ``[bin, wavelength, redshift]``.
+  zh: |-
+    15 个相互独立的 1σ 扰动场。
+
+    场 *b* 是在区间中心 *b* 处求值的发布误差，用该区间的帽函数在红移上铺开：
+    在区间内对波长相干，区间外为零。形状为 ``[bin, wavelength, redshift]``。
+cosmoebl.ebl.uncertainty.OpacityWithUncertainty:
+  en: Central opacity plus its propagated S21 observational uncertainty.
+  zh: |-
+    中心光深及其传递得到的 S21 观测误差。
+cosmoebl.ebl.uncertainty.OpacityWithUncertainty.at_source_redshift:
+  en: Return ``(tau, sigma_tau)``, each ``[source, energy]``.
+  zh: |-
+    返回 ``(tau, sigma_tau)``，每个形状为 ``[source, energy]``。
+cosmoebl.ebl.uncertainty.optical_depth_with_uncertainty:
+  en: |-
+    The central opacity and its S21 uncertainty, in one pass.
+
+    The central field and the 15 perturbation fields go through the chain
+    together, so this costs little more than the central curve alone.
+  zh: |-
+    中心光深及其 S21 误差，一遍算出。
+
+    中心场与 15 个扰动场一起通过整条链，所以代价只比单算中心曲线略多。

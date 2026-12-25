@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="64" height="64" role="img" aria-label="CosmoEBL">
+  <!-- The C evokes CosmoEBL; the two humps evoke Syn+SSC emission, and the amber dots evoke EBL photons. Their number is a design choice, not a physical quantity. -->
+  <path d="M102 29 A52 52 0 1 0 102 99" fill="none" stroke="#e3edf1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 79 C36 75 37 45 50 45 C61 45 63 68 72 68 C80 68 82 51 89 51 C97 51 96 74 99 84" fill="none" stroke="#5ac3db" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="113" cy="47" r="3.7" fill="#e9af4b"/>
+  <circle cx="117" cy="64" r="3.7" fill="#e9af4b"/>
+  <circle cx="113" cy="81" r="3.7" fill="#e9af4b"/>
+</svg>

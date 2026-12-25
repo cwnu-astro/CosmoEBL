@@ -1,0 +1,12 @@
+---
+// The English manual's print view, at /print/manual/. Built only when
+// scripts/manual-pdf.mjs asks for it (COSMOEBL_PRINT=1), so the published site
+// carries the PDF and not the page it was printed from.
+import ManualPrint from '../../components/ManualPrint.astro';
+
+export function getStaticPaths() {
+  return process.env.COSMOEBL_PRINT === '1' ? [{ params: { manual: 'manual' } }] : [];
+}
+---
+
+<ManualPrint lang="en" />

@@ -1,0 +1,139 @@
+# 宇宙学模型：只改这一行即可切换；PAge 有 3 个参数，LCDM（ΛCDM）有 2 个参数。
+model: PAge
+cosmology:
+  PAge:
+    t0:              {init: 13.72, prior: [11.5, 15.5], label: 'cosmic age', unit: 'Gyr'}  # 当前宇宙年龄，单位 Gyr。
+    H0:              {init: 69.1, prior: [50.0, 90.0], label: 'Hubble constant', unit: 'km s^-1 Mpc^-1'}  # 当前哈勃常数，单位 km s^-1 Mpc^-1。
+    q0:              {init: -0.471, prior: [-1.2, 0.5], label: 'present-day deceleration parameter', unit: ''}  # 当前减速参数，无量纲；负值表示当前加速膨胀。
+  LCDM:
+    H0:  {init: 70.0, prior: [50.0, 90.0], label: 'Hubble constant', unit: 'km s^-1 Mpc^-1'}
+    Om0: {init: 0.3, prior: [0.1, 0.9], label: 'matter density fraction', unit: ''}
+# Om0 为当前物质密度占比；平直 ΛCDM 中 Omega_Lambda = 1 - Om0，不采样 t0/q0。
+# 上面每种模型的 init / prior 分别为初值 / 均匀先验。
+
+profile: quick  # 运行档位：quick（流程检查）或 science（科学采样预设）。显式设置的采样/网格值优先于档位。
+background: false  # 后台运行：true 时自动关闭手动调参窗口；关闭终端后继续运行，日志写入输出目录。
+
+# 拟合对象；SED 观测数据路径统一在下方 data.sed 中设置。
+source:  # 1. 拟合对象信息；观测文件统一在 data 中设置。
+  name: 'FL16Y J0159.5+1046'  # 源名称，用于输出文件命名。
+  redshift: 1.6772  # 源红移 z，无量纲。
+
+# 日常只需指定拟合对象的 SED；其余观测星表随软件安装，自动校验并准备，无需联网。
+data:  # 2. 观测数据。下方注释项仅在替换默认数据时启用。
+  sed: 'examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv'  # SED 观测 CSV；未指定 root 时，相对路径以启动目录为起点。
+  # 以下均为可选覆盖项：取消对应行的注释即可启用，不需要修改软件内部文件。
+  # root: '/path/to/new/catalogues'  # 自定义星表根目录；省略或 null 使用软件内置数据。启用后，SED 和星表的相对路径均以此为起点。
+  # hz: 'Hz_data_32points.xlsx'  # H(z) 宇宙计时器观测星表（Excel）；可用绝对路径单独替换。
+  # systematics: 'data_MM20.dat'  # H(z) 系统误差及相关协方差所需的数据文件。
+  # sn: 'Pantheon+SH0ES.dat'  # Pantheon+ 超新星观测星表；更换时需配套更新 sn_covariance。
+  # sn_covariance: 'Pantheon+SH0ES_STAT+SYS.cov'  # 超新星统计误差与系统误差的协方差矩阵，行列须与 sn 数据对应。
+  # quasar: 'quasar_lusso2020_real.csv'  # 类星体紫外/X 射线观测数据（CSV）。
+  # 单独更新一份星表：保留 root 为注释，将相应项改为新文件的绝对路径；其余项仍使用内置数据。
+
+# emcee. quick exists to prove the pipeline runs end to end; its
+# four production steps have no statistical meaning.
+sampler:  # 3. 联合 MCMC 采样。当前 quick 的短链仅用于检查流程，不用于报告后验结果。
+  walkers: 38  # 游走者数量；18 参数模型要求大于 36。
+  burn_in: 2  # 每个游走者的预热步数；预热链不计入正式样本。
+  steps: 4  # 每个游走者的正式采样步数。
+  thin: 2  # 保存/提取样本时的抽稀间隔，每隔多少步取一个样本。
+  seed: 42  # 随机数种子，用于重复初始化和采样。
+  processes: 1  # 并行进程数，供游走者初始化与 MCMC 使用；1 为串行。
+
+# Initialisation: a SED-only Nelder-Mead fit of the nine SSC
+# parameters and delta_comp, then walkers initialized around it.
+prefit:  # 4. 自动 SED Nelder–Mead 预拟合及交互拟合共用设置。
+  enabled: true  # 是否允许自动预拟合；自动运行还要求 runs > 0。
+  runs: 0  # 自动预拟合轮数；当前 0 表示跳过自动预拟合，不禁用窗口内手动拟合按钮。
+  maxiter: 800  # 每轮 Nelder–Mead 最大迭代次数；窗口内拟合同样使用此值。
+  maxfev: 2500  # 每轮最大目标函数计算次数；窗口内拟合同样使用此值。
+  adaptive: true  # 是否使用随参数维数调整的 Nelder–Mead 系数。
+  xatol: 0.001  # 参数收敛绝对容差；针对优化器使用的归一化参数坐标。
+  fatol: 0.01  # 目标函数（-2 ln 后验概率）的收敛绝对容差。
+  walker_trials: 50  # 游走者初始化时，为找到有限概率起点允许的随机尝试次数设置。
+
+# 可视化开关：true 打开交互拟合窗口，false 不打开。无需再加 --visualize。
+# It needs a display, and the run waits for the window.
+# parameters controls both the sliders and the parameters fitted in the window.
+# Hidden parameters retain their YAML initial values. Save writes into this
+# run's output directory, which `--config` accepts as-is.
+#
+visualization:  # 5. 交互式初值窗口；需桌面显示环境。调整结束后可保存并启动采样。
+  enabled: true  # true 打开交互窗口，false 关闭；命令行 --visualize/--no-visualize 可覆盖。
+  # 含宇宙学/类星体参数时，使用 H(z)+SNe+QSO+SED 联合似然；四行统计量仍只针对 SED。
+  parameters:  # 显示并参与窗口内优化的参数及顺序；未列出的参数保持 YAML 初值。
+    #- cosmology  # 自动展开：PAge → t0/H0/q0；LCDM → H0/Om0。
+    #- MB  # Ia 型超新星绝对星等，单位 mag。
+    #- delta  # 类星体光度关系的内禀散布，单位 dex。
+    #- beta  # 类星体光度关系的截距；采用模型约定的对数光度单位。
+    #- gamma  # 类星体 X 射线与紫外光度关系的斜率，无量纲。
+    #- alpha  # 类星体红移演化系数，无量纲。
+    - log10_k  # 电子数密度归一化 k 的常用对数 log10[k/(cm^-3)]。
+    - s  # LPPL 电子能谱低能段幂律指数 s，无量纲。
+    - r  # LPPL 电子能谱高能段曲率参数，无量纲。
+    - log10_gamma_0  # 转折电子洛伦兹因子的常用对数 log10(gamma_0)。
+    - log10_gamma_min  # 最小电子洛伦兹因子的常用对数 log10(gamma_min)。
+    - log10_gamma_max  # 最大电子洛伦兹因子的常用对数 log10(gamma_max)。
+    - delta_D  # 辐射区多普勒因子，无量纲。
+    - log10_B  # 辐射区磁场的常用对数 log10[B/G]，线性磁场 B 的单位为 G。
+    - log10_R  # 辐射区半径的常用对数 log10[R/cm]，线性半径 R 的单位为 cm。
+    - delta_comp  # EBL 完备性修正幅度，无量纲；tau_eff=(1+delta_comp)*tau（另乘 tau_scale）。
+  save_file: 'visual_initial_parameters.yaml'  # 窗口保存初值时的 YAML 文件名，写入 output.directory，可用 --config 再次加载。
+
+# The gamma-gamma opacity. accuracy names an integration grid;
+# the three keys under it are that grid, and setting any of them
+# overrides the named preset. They change the answer, not just
+# the runtime.
+opacity:  # 6. EBL 与 gamma-gamma 光深。显式网格设置优先于 accuracy 预设。
+  accuracy: quick  # 网格预设名称：quick、standard 或 science；本文件已显式列出三个网格值。
+  engine: packaged  # 计算引擎：packaged 为移植实现，legacy 为参考实现。
+  redshift_step: 0.08  # 光深计算的红移网格步长，无量纲。
+  integration_points: 140  # EBL 积分网格点数，对应引擎 ebl_integration。
+  mu_points: 12  # 碰撞角余弦 mu 的积分节点数。
+  min_energy_tev: 0.001  # 光深计算的最低光子能量，单位 TeV；更低能量的光深设为 0。
+  tau_scale: 1.0  # 光深的整体乘法缩放系数；1 保留基准尺度。
+  attenuation: true  # 是否对本征 Syn+SSC 能谱施加 EBL 吸收。
+  cache_size: 16  # 精确光深计算的 LRU 缓存条目上限。
+  uncertainty:  # S21 观测误差到光深误差的传播设置。
+    propagate: true  # 是否把 EBL 光深不确定度传播到 SED 拟合误差。
+    mode: exact_linear_response
+
+sed:  # 7. 同步辐射与同步自康普顿（Syn+SSC）模型设置。
+  synchrotron_self_absorption: true  # 是否启用同步自吸收（SSA）。
+
+# The shared nuisance and SED parameters, in the order the chain and the corner
+# plot use. prior is the uniform interval. Starting-point spreads are set by the program.
+# init：初值；prior：[均匀先验下限, 上限]。
+# label：说明标签；unit：单位元数据，空串保留现有显示；具体物理单位见各行末尾注释。
+# 对数参数的 init/prior 均在 log10 坐标填写；G、cm 元数据指对应线性物理量。
+parameters:  # 8. 两种模型共用的参数；加上开头的宇宙学参数后，PAge 为 18 维、LCDM 为 17 维。
+  MB:              {init: -19.377, prior: [-20.2, -18.6], label: 'SNe Ia absolute magnitude', unit: ''}  # Ia 型超新星绝对星等，单位 mag。
+  delta:           {init: 0.2248, prior: [0.01, 0.5], label: 'intrinsic dispersion of the quasar relation', unit: ''}  # 类星体光度关系的本征散布（以常用对数表示，dex）。
+  beta:            {init: 7.68, prior: [4.0, 15.0], label: 'quasar relation intercept', unit: ''}  # 类星体 X 射线—紫外光度关系的截距，采用代码中的对数光度约定。
+  gamma:           {init: 0.579, prior: [0.4, 0.8], label: 'L_X-L_UV slope', unit: ''}  # 类星体 X 射线—紫外光度关系的斜率；区别于电子洛伦兹因子。
+  alpha:           {init: 0.672, prior: [-1.0, 3.0], label: 'quasar redshift-evolution coefficient', unit: ''}  # 类星体光度关系的红移演化系数，无量纲。
+  log10_k:         {init: -5.885, prior: [-14.0, 4.0], label: 'electron distribution normalisation', unit: ''}  # 电子数密度归一化 k 的常用对数 log10[k/(cm^-3)]。
+  s:              {init: 2.558, prior: [1.0, 4.0], label: 'low-energy electron spectral index', unit: ''}  # LPPL 电子能谱低能段幂律指数 s，无量纲。
+  r:               {init: 0.645, prior: [0.01, 2.0], label: 'high-energy curvature', unit: ''}  # LPPL 电子能谱高能段曲率参数，无量纲。
+  log10_gamma_0:   {init: 4.253, prior: [2.0, 7.0], label: 'break Lorentz factor', unit: ''}  # 转折电子洛伦兹因子的常用对数 log10(gamma_0)。
+  log10_gamma_min: {init: 1.631, prior: [0.0, 4.0], label: 'minimum Lorentz factor', unit: ''}  # 最小电子洛伦兹因子的常用对数 log10(gamma_min)。
+  log10_gamma_max: {init: 7.295, prior: [4.0, 8.5], label: 'maximum Lorentz factor', unit: ''}  # 最大电子洛伦兹因子的常用对数 log10(gamma_max)。
+  delta_D:         {init: 29.005, prior: [5.0, 70.0], label: 'Doppler factor', unit: ''}  # 辐射区多普勒因子，无量纲。
+  log10_B:         {init: -0.584, prior: [-4.0, 1.0], label: 'magnetic field', unit: 'G'}  # 辐射区磁场的常用对数 log10[B/G]，线性磁场 B 的单位为 G。
+  log10_R:         {init: 16.7, prior: [14.0, 20.0], label: 'emission region radius', unit: 'cm'}  # 辐射区半径的常用对数 log10[R/cm]，线性半径 R 的单位为 cm。
+  delta_comp:      {init: 0.0, prior: [-0.9, 0.9], label: 'S21 completeness residual amplitude', unit: ''} # EBL 完备性修正幅度，无量纲；tau_eff=(1+delta_comp)*tau（另乘 tau_scale）。
+
+output:  # 9. 输出路径、图形及派生量处理设置。
+  # 输出目录：相对启动命令所在目录；无需再加 --out。
+  directory: 'results/FL16Y_J0159_yaml_visual'  # 输出目录；相对路径以启动目录为起点；命令行 --out 可临时覆盖。
+  corner_plot: true  # 是否绘制后验参数角图。
+  sed_plot: true  # 是否绘制 SED 拟合图。
+  supplementary_files: false  # false 不生成以下 7 类附加文件；true 恢复完整输出。
+  # 关闭：tau_transmission.csv、chi2_contributions.csv、corner_parameters.csv、sed_fit_statistics.csv。
+  # 关闭：联合角图 PNG、SED 角图 PNG、SED 拟合图 PNG；保留相应 PDF 及四张关系图 PNG。
+  posterior_band: false  # 是否绘制 SED 后验不确定度带。
+  band_samples: 50  # 计算后验带时抽取的后验样本数。
+  energy_points_plot: 300  # 绘制 SED 模型曲线时的能量网格点数。
+  energy_points_peak: 800  # 搜索能谱峰值时的能量网格点数。
+  derived_chunk_size: 256  # 计算派生物理量时每批处理的后验样本数。

@@ -1,0 +1,465 @@
+{
+  "cosmoebl.io": {
+    "summary": {
+      "zh": "提供数据读取、下载和运行记录接口。",
+      "en": "Data loading, downloading and run-provenance interfaces."
+    }
+  },
+  "cosmoebl.io.fetch": {
+    "summary": {
+      "zh": "下载观测星表并检查文件校验和。",
+      "en": "Download observational catalogues and verify file checksums."
+    }
+  },
+  "cosmoebl.io.fetch.RemoteFile": {
+    "summary": {
+      "zh": "定义观测数据文件的来源、下载地址和校验值。",
+      "en": "Describe an observational file's source, URL and checksum."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "sha256": {
+        "zh": "预期的 SHA-256 校验值。",
+        "en": "Expected SHA-256 checksum.",
+        "unit": "—"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "url": {
+        "zh": "数据下载地址。",
+        "en": "Download URL.",
+        "unit": "—"
+      },
+      "size_bytes": {
+        "zh": "文件大小或分块读取大小。",
+        "en": "File size or read-chunk size.",
+        "unit": "byte"
+      },
+      "note": {
+        "zh": "附加说明。",
+        "en": "Additional note.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.io.fetch.RemoteFile.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.RemoteFile.sha256": {
+    "summary": {
+      "zh": "预期的 SHA-256 校验值。",
+      "en": "Expected SHA-256 checksum."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.RemoteFile.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.RemoteFile.url": {
+    "summary": {
+      "zh": "数据下载地址。",
+      "en": "Download URL."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.RemoteFile.size_bytes": {
+    "summary": {
+      "zh": "文件大小或分块读取大小。",
+      "en": "File size or read-chunk size."
+    },
+    "unit": "byte"
+  },
+  "cosmoebl.io.fetch.RemoteFile.note": {
+    "summary": {
+      "zh": "附加说明。",
+      "en": "Additional note."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.RemoteFile.fetchable": {
+    "summary": {
+      "zh": "是否提供可下载地址。",
+      "en": "Whether a download URL is available."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.CATALOGUES": {
+    "summary": {
+      "en": "Observational input files and their expected SHA-256 checksums.",
+      "zh": "每个观测输入文件，及其预期的 SHA-256。"
+    }
+  },
+  "cosmoebl.io.fetch.Downloader": {
+    "summary": {
+      "zh": "接收下载地址和目标路径的回调类型。",
+      "en": "Callback type accepting a download URL and destination path."
+    }
+  },
+  "cosmoebl.io.fetch.FetchResult": {
+    "summary": {
+      "en": "Download or verification status for one file.",
+      "zh": "单个文件的处理结果。"
+    },
+    "parameters": {
+      "file": {
+        "zh": "远程文件描述对象。",
+        "en": "Remote-file descriptor.",
+        "unit": "—"
+      },
+      "status": {
+        "zh": "任务状态标签。",
+        "en": "Task-status label.",
+        "unit": "—"
+      },
+      "detail": {
+        "zh": "任务状态的简短说明。",
+        "en": "Short explanation of the task status.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.io.fetch.FetchResult.file": {
+    "summary": {
+      "zh": "远程文件描述对象。",
+      "en": "Remote-file descriptor."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.FetchResult.status": {
+    "summary": {
+      "zh": "任务状态标签。",
+      "en": "Task-status label."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.FetchResult.detail": {
+    "summary": {
+      "zh": "任务状态的简短说明。",
+      "en": "Short explanation of the task status."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.FetchResult.ok": {
+    "summary": {
+      "zh": "文件获取或校验是否成功。",
+      "en": "Whether retrieval or verification succeeded."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.fetch.sha256_of": {
+    "summary": {
+      "zh": "分块读取文件并计算 SHA-256 校验值。",
+      "en": "Read a file in chunks and compute its SHA-256 checksum."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "chunk_size": {
+        "zh": "文件大小或分块读取大小。",
+        "en": "File size or read-chunk size.",
+        "unit": "byte"
+      }
+    },
+    "returns": {
+      "name": "digest",
+      "zh": "文件的 SHA-256 十六进制校验值。",
+      "en": "Hexadecimal SHA-256 checksum of the file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.io.fetch.sha256_manifest_lines": {
+    "summary": {
+      "en": "Return the catalogue in ``sha256sum`` format, sorted by name with one line per file.",
+      "zh": "``sha256sum`` 格式的星表清单，每个文件一行，按名称排序。"
+    },
+    "parameters": {},
+    "returns": {
+      "name": "lines",
+      "zh": "参考数据校验清单的各行。",
+      "en": "Lines of the reference-data checksum manifest.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.io.fetch.fetch_catalogues": {
+    "summary": {
+      "en": "Download files with available URLs, verify file checksums and report the status of the remaining files.",
+      "zh": "下载有 URL 的文件，校验全部文件，报告其余文件。"
+    },
+    "parameters": {
+      "destination": {
+        "zh": "保存下载文件的目录。",
+        "en": "Directory for downloaded files.",
+        "unit": "—"
+      },
+      "only": {
+        "zh": "仅下载指定文件名；None 下载全部可获取文件。",
+        "en": "Restrict downloads to these names; None selects all fetchable files.",
+        "unit": "—"
+      },
+      "force": {
+        "zh": "是否覆盖已有文件。",
+        "en": "Whether to replace existing files.",
+        "unit": "—"
+      },
+      "downloader": {
+        "zh": "自定义下载回调，接收 URL 和目标路径。",
+        "en": "Custom download callable accepting a URL and destination path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "results",
+      "zh": "每个选中文件的下载或校验结果。",
+      "en": "Download or verification results for each selected file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.io.provenance": {
+    "summary": {
+      "zh": "收集并保存运行环境与输入记录。",
+      "en": "Collect and save the run environment and input-data provenance."
+    }
+  },
+  "cosmoebl.io.provenance.run_provenance": {
+    "summary": {
+      "zh": "收集软件版本、运行环境和附加元数据。",
+      "en": "Collect software versions, run environment and extra metadata."
+    },
+    "parameters": {
+      "extra": {
+        "zh": "写入运行记录的附加键值。",
+        "en": "Extra key-value entries for run provenance.",
+        "unit": "per field"
+      }
+    },
+    "returns": {
+      "name": "record",
+      "zh": "环境、版本、时间及附加信息构成的运行记录。",
+      "en": "Run record containing environment, version, time and extra fields.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.io.provenance.write_provenance": {
+    "summary": {
+      "en": "Write the record as JSON.",
+      "zh": "把记录写成 JSON。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "extra": {
+        "zh": "写入运行记录的附加键值。",
+        "en": "Extra key-value entries for run provenance.",
+        "unit": "per field"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "写入的 JSON 运行记录路径。",
+      "en": "Path to the written JSON provenance file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.io.tables": {
+    "summary": {
+      "zh": "读取并校验软件包自带的 S21 表格。",
+      "en": "Load and verify packaged S21 tables."
+    }
+  },
+  "cosmoebl.io.tables.TableChecksumError": {
+    "summary": {
+      "en": "A packaged table does not match the checksum recorded at extraction.",
+      "zh": "随包提供的表与提取时记录的校验和不符。"
+    },
+    "parameters": {}
+  },
+  "cosmoebl.io.tables.S21Table": {
+    "summary": {
+      "en": "An S21 table containing a shared grid, central values and their 1-sigma errors.",
+      "zh": "一张 S21 表：共享的网格，加上中心值及其 1-sigma 误差。"
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "central": {
+        "zh": "表格中央值或 1σ 误差，形状为 (波长数, 红移数)，单位由 unit 指定。",
+        "en": "Central values or one-sigma errors, shaped (wavelength, redshift); units are specified by unit.",
+        "unit": "unit field"
+      },
+      "sigma": {
+        "zh": "表格中央值或 1σ 误差，形状为 (波长数, 红移数)，单位由 unit 指定。",
+        "en": "Central values or one-sigma errors, shaped (wavelength, redshift); units are specified by unit.",
+        "unit": "unit field"
+      },
+      "unit": {
+        "zh": "数值采用的单位名称。",
+        "en": "Unit label for the numerical values.",
+        "unit": "—"
+      },
+      "description": {
+        "zh": "简短说明文本。",
+        "en": "Short description.",
+        "unit": "—"
+      },
+      "citation": {
+        "zh": "数据引用文献。",
+        "en": "Data citation.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.io.tables.S21Table.wavelength_um": {
+    "summary": {
+      "zh": "波长网格。",
+      "en": "Wavelength grid."
+    },
+    "unit": "μm"
+  },
+  "cosmoebl.io.tables.S21Table.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.io.tables.S21Table.central": {
+    "summary": {
+      "zh": "表格中央值或 1σ 误差，形状为 (波长数, 红移数)，单位由 unit 指定。",
+      "en": "Central values or one-sigma errors, shaped (wavelength, redshift); units are specified by unit."
+    },
+    "unit": "unit field"
+  },
+  "cosmoebl.io.tables.S21Table.sigma": {
+    "summary": {
+      "zh": "表格中央值或 1σ 误差，形状为 (波长数, 红移数)，单位由 unit 指定。",
+      "en": "Central values or one-sigma errors, shaped (wavelength, redshift); units are specified by unit."
+    },
+    "unit": "unit field"
+  },
+  "cosmoebl.io.tables.S21Table.unit": {
+    "summary": {
+      "zh": "数值采用的单位名称。",
+      "en": "Unit label for the numerical values."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.tables.S21Table.description": {
+    "summary": {
+      "zh": "简短说明文本。",
+      "en": "Short description."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.tables.S21Table.citation": {
+    "summary": {
+      "zh": "数据引用文献。",
+      "en": "Data citation."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.io.tables.S21Table.shape": {
+    "summary": {
+      "zh": "表格的 (波长数, 红移数)。",
+      "en": "Table shape (wavelength, redshift)."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.io.tables.S21Table.n_invalid_sigma": {
+    "summary": {
+      "zh": "统计误差表中负值及非有限值的数量。",
+      "en": "Count negative or non-finite uncertainty-table entries."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "count",
+      "zh": "负值或非有限误差元素数。",
+      "en": "Number of negative or non-finite uncertainty entries.",
+      "unit": "count"
+    }
+  },
+  "cosmoebl.io.tables.load_luminosity_density": {
+    "summary": {
+      "zh": "加载 S21 光度密度及其误差表。",
+      "en": "Load S21 luminosity-density and uncertainty tables."
+    },
+    "parameters": {
+      "verify": {
+        "zh": "是否核对打包数据的 SHA-256 校验值。",
+        "en": "Whether to verify the packaged data SHA-256 checksum.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "table",
+      "zh": "S21 光度密度中央值和 1σ 误差表。",
+      "en": "S21 central luminosity-density and one-sigma uncertainty tables.",
+      "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+    }
+  },
+  "cosmoebl.io.tables.load_official_ebl": {
+    "summary": {
+      "zh": "加载 S21 官方 EBL 强度及其误差表。",
+      "en": "Load official S21 EBL intensity and uncertainty tables."
+    },
+    "parameters": {
+      "verify": {
+        "zh": "是否核对打包数据的 SHA-256 校验值。",
+        "en": "Whether to verify the packaged data SHA-256 checksum.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "table",
+      "zh": "S21 官方 EBL 强度及误差表。",
+      "en": "Official S21 EBL intensity and uncertainty tables.",
+      "unit": "nW m⁻² sr⁻¹"
+    }
+  },
+  "cosmoebl.io.bundled": {
+    "summary": {
+      "zh": "定位并校验软件随附的观测星表。",
+      "en": "Locate and verify observational catalogues bundled with the package."
+    }
+  },
+  "cosmoebl.io.bundled.default_catalogue_directory": {
+    "summary": {
+      "zh": "将随附星表解压到用户缓存并校验，返回可用目录；无需下载。",
+      "en": "Extract bundled catalogues into the user cache, verify their checksums and return the directory without downloading."
+    },
+    "returns": {
+      "name": "directory",
+      "zh": "已校验星表所在的用户缓存目录。",
+      "en": "User-cache directory containing the verified catalogues.",
+      "unit": "—"
+    }
+  }
+}

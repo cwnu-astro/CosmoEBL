@@ -1,0 +1,485 @@
+{
+  "cosmoebl.pipeline.sed_prepare": {
+    "summary": {
+      "zh": "将单源原始 SED 整理为拟合表和诊断图。",
+      "en": "Convert one raw SED dataset into a table for fitting and diagnostic plots."
+    }
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult": {
+    "summary": {
+      "zh": "保存生成文件的路径和数据点计数。",
+      "en": "Store output paths and data-point counts."
+    },
+    "parameters": {
+      "source_name": {
+        "zh": "天体名称。",
+        "en": "Source name.",
+        "unit": "—"
+      },
+      "input_csv": {
+        "zh": "原始 CSV 的绝对路径。",
+        "en": "Absolute path to the input CSV.",
+        "unit": "—"
+      },
+      "fit_csv": {
+        "zh": "输出拟合 CSV 的绝对路径。",
+        "en": "Absolute path to the output fit CSV.",
+        "unit": "—"
+      },
+      "raw_plot": {
+        "zh": "原始 SED 图的绝对路径；未绘图时为 None。",
+        "en": "Absolute path to the raw SED plot; None when plotting is disabled.",
+        "unit": "—"
+      },
+      "fit_plot": {
+        "zh": "处理后 SED 图的绝对路径；未绘图时为 None。",
+        "en": "Absolute path to the prepared SED plot; None when plotting is disabled.",
+        "unit": "—"
+      },
+      "raw_rows": {
+        "zh": "输入表中的记录数。",
+        "en": "Number of input rows.",
+        "unit": "count"
+      },
+      "raw_plot_points": {
+        "zh": "符合原始图绘制条件的点数。",
+        "en": "Number of points eligible for the raw plot.",
+        "unit": "count"
+      },
+      "fit_rows": {
+        "zh": "输出表中的记录数。",
+        "en": "Number of output rows.",
+        "unit": "count"
+      },
+      "detections": {
+        "zh": "输出表中的测量点数。",
+        "en": "Number of output measurements.",
+        "unit": "count"
+      },
+      "upper_limits": {
+        "zh": "输出表中的上限数。",
+        "en": "Number of output upper limits.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.source_name": {
+    "summary": {
+      "zh": "天体名称。",
+      "en": "Source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.input_csv": {
+    "summary": {
+      "zh": "原始 CSV 的绝对路径。",
+      "en": "Absolute path to the input CSV."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.fit_csv": {
+    "summary": {
+      "zh": "输出拟合 CSV 的绝对路径。",
+      "en": "Absolute path to the output fit CSV."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.raw_plot": {
+    "summary": {
+      "zh": "原始 SED 图的绝对路径；未绘图时为 None。",
+      "en": "Absolute path to the raw SED plot; None when plotting is disabled."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.fit_plot": {
+    "summary": {
+      "zh": "处理后 SED 图的绝对路径；未绘图时为 None。",
+      "en": "Absolute path to the prepared SED plot; None when plotting is disabled."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.raw_rows": {
+    "summary": {
+      "zh": "输入表中的记录数。",
+      "en": "Number of input rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.raw_plot_points": {
+    "summary": {
+      "zh": "符合原始图绘制条件的点数。",
+      "en": "Number of points eligible for the raw plot."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.fit_rows": {
+    "summary": {
+      "zh": "输出表中的记录数。",
+      "en": "Number of output rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.detections": {
+    "summary": {
+      "zh": "输出表中的测量点数。",
+      "en": "Number of output measurements."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.upper_limits": {
+    "summary": {
+      "zh": "输出表中的上限数。",
+      "en": "Number of output upper limits."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.sed_prepare.SedPreparationResult.files": {
+    "summary": {
+      "zh": "按 CSV、原始图、处理后图的顺序返回已生成文件的路径。",
+      "en": "Return the generated file paths in this order: CSV table, raw SED plot, prepared SED plot."
+    }
+  },
+  "cosmoebl.pipeline.sed_prepare.prepare_sed": {
+    "summary": {
+      "zh": "整理单个原始 SED CSV，按需生成两张诊断图；不执行模型拟合。",
+      "en": "Process one raw SED CSV file and optionally generate two diagnostic plots. This function does not fit a model."
+    },
+    "parameters": {
+      "input_csv": {
+        "zh": "待处理的单个本地 CSV 文件。",
+        "en": "Path to one local raw CSV file.",
+        "unit": "—"
+      },
+      "source_name": {
+        "zh": "天体名称；None 时使用输入文件的父目录名称。",
+        "en": "Source name; None uses the input parent-directory name.",
+        "unit": "—"
+      },
+      "output_directory": {
+        "zh": "输出目录；None 时保存到输入文件所在目录。",
+        "en": "Output directory; None writes beside the input file.",
+        "unit": "—"
+      },
+      "overwrite": {
+        "zh": "是否替换已有输出；不会替换输入文件。",
+        "en": "Whether to replace existing outputs; the input file is never replaced.",
+        "unit": "—"
+      },
+      "plots": {
+        "zh": "是否生成原始和处理后 SED 图。",
+        "en": "Whether to generate raw and prepared SED plots.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "输出文件的绝对路径及输入、绘图和筛选后的点数。",
+      "en": "Absolute output paths and counts of input, plotted and selected data points.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.io.sed_preparation": {
+    "summary": {
+      "zh": "读取、检查并筛选单源 SED 数据。",
+      "en": "Read, validate and select a single-source SED."
+    }
+  },
+  "cosmoebl.io.sed_preparation.H_EV_S": {
+    "summary": {
+      "zh": "频率到能量换算所用的普朗克常数。",
+      "en": "Planck constant used to convert frequency to energy."
+    },
+    "unit": "eV s"
+  },
+  "cosmoebl.io.sed_preparation.E_GAMMA_THRESHOLD": {
+    "summary": {
+      "zh": "启用最新参考年份筛选的能量阈值。",
+      "en": "Energy threshold for selecting the latest reference year."
+    },
+    "unit": "eV"
+  },
+  "cosmoebl.io.sed_preparation.MIN_ABS_ERR": {
+    "summary": {
+      "zh": "测量误差的绝对下限。",
+      "en": "Absolute measurement-error floor."
+    },
+    "unit": "erg cm⁻² s⁻¹"
+  },
+  "cosmoebl.io.sed_preparation.REL_ERR_FLOOR": {
+    "summary": {
+      "zh": "测量误差相对于流量的下限。",
+      "en": "Measurement-error floor relative to flux."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.io.sed_preparation.extract_year": {
+    "summary": {
+      "zh": "提取参考文本中最后一个年份；缺失时返回 2000。",
+      "en": "Extract the last year in a reference string; return 2000 when absent."
+    },
+    "parameters": {
+      "ref_str": {
+        "zh": "参考文献文本或缺失值。",
+        "en": "Reference text or a missing value.",
+        "unit": "—",
+        "type": "str | None"
+      }
+    },
+    "returns": {
+      "name": "year",
+      "zh": "参考年份。",
+      "en": "Reference year.",
+      "unit": "year",
+      "type": "int"
+    }
+  },
+  "cosmoebl.io.sed_preparation.to_bool_upper": {
+    "summary": {
+      "zh": "将 true、1、yes、y 和 ul 标记转换为上限布尔值，忽略大小写。",
+      "en": "Convert true, 1, yes, y and ul markers to upper-limit booleans, ignoring case."
+    },
+    "parameters": {
+      "series": {
+        "zh": "待转换的上限标记列。",
+        "en": "Upper-limit marker column.",
+        "unit": "—",
+        "type": "pandas.Series"
+      }
+    },
+    "returns": {
+      "name": "is_upper",
+      "zh": "与输入索引对应的上限布尔列。",
+      "en": "Boolean series indicating upper limits, aligned with the input index.",
+      "unit": "—",
+      "type": "pandas.Series"
+    }
+  },
+  "cosmoebl.io.sed_preparation.standardize_column_names": {
+    "summary": {
+      "zh": "去除列名首尾空白，并将已知别名统一为标准列名。",
+      "en": "Strip column-name whitespace and map known aliases to canonical names."
+    },
+    "parameters": {
+      "df": {
+        "zh": "SED 数据表。",
+        "en": "SED data table.",
+        "unit": "per column",
+        "type": "pandas.DataFrame"
+      }
+    },
+    "returns": {
+      "name": "frame",
+      "zh": "列名统一后的数据表。",
+      "en": "Table with standardised column names.",
+      "unit": "per column",
+      "type": "pandas.DataFrame"
+    }
+  },
+  "cosmoebl.io.sed_preparation.clean_measurement_errors": {
+    "summary": {
+      "zh": "对测量误差应用相对和绝对下限。",
+      "en": "Apply relative and absolute floors to measurement errors."
+    },
+    "parameters": {
+      "flux": {
+        "zh": "νFν 流量。",
+        "en": "νFν flux.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "array-like"
+      },
+      "err": {
+        "zh": "输入测量误差；缺失或非正值在此函数中用误差下限替换。",
+        "en": "Input measurement errors; this function replaces missing or nonpositive values with the error floor.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "array-like"
+      }
+    },
+    "returns": {
+      "name": "errors",
+      "zh": "应用下限后的测量误差。",
+      "en": "Measurement errors after applying the floor.",
+      "unit": "erg cm⁻² s⁻¹",
+      "type": "numpy.ndarray"
+    }
+  },
+  "cosmoebl.io.sed_preparation.weighted_mean_with_scatter": {
+    "summary": {
+      "zh": "计算反方差加权流量，并将均值误差与组内散布合并后应用误差下限。",
+      "en": "Compute inverse-variance weighted flux and combine formal error with within-group scatter before applying the error floor."
+    },
+    "parameters": {
+      "flux": {
+        "zh": "νFν 流量。",
+        "en": "νFν flux.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "array-like"
+      },
+      "err": {
+        "zh": "输入测量误差；缺失或非正值在此函数中用误差下限替换。",
+        "en": "Input measurement errors; this function replaces missing or nonpositive values with the error floor.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "array-like"
+      }
+    },
+    "returns": {
+      "name": "flux_error",
+      "zh": "加权平均流量及合并误差；无有效测量时均为 NaN。",
+      "en": "Weighted mean flux and combined error. Both are NaN if no valid measurements remain.",
+      "unit": "erg cm⁻² s⁻¹",
+      "type": "tuple[float, float]"
+    }
+  },
+  "cosmoebl.io.sed_preparation.make_output_row": {
+    "summary": {
+      "zh": "复制代表记录并填写处理后的 SED 字段；上限误差记为零。",
+      "en": "Copy a representative record and fill in the processed SED fields. Set the error to zero for upper limits."
+    },
+    "parameters": {
+      "template_row": {
+        "zh": "提供附加字段的代表记录。",
+        "en": "Representative record supplying additional fields.",
+        "unit": "per field",
+        "type": "dict"
+      },
+      "freq": {
+        "zh": "观测频率。",
+        "en": "Observed frequency.",
+        "unit": "Hz",
+        "type": "float"
+      },
+      "flux": {
+        "zh": "处理后的流量或上限。",
+        "en": "Processed flux or upper limit.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "float"
+      },
+      "err_flux": {
+        "zh": "处理后的测量误差。",
+        "en": "Processed measurement error.",
+        "unit": "erg cm⁻² s⁻¹",
+        "type": "float"
+      },
+      "catalog": {
+        "zh": "原星表名称或合并标记。",
+        "en": "Original catalogue name or combination label.",
+        "unit": "—",
+        "type": "str"
+      },
+      "reference": {
+        "zh": "原参考文献或合并标记。",
+        "en": "Original reference or combination label.",
+        "unit": "—",
+        "type": "str"
+      },
+      "year": {
+        "zh": "参考年份或合并记录的年份标记。",
+        "en": "Reference year or year marker for a combined record.",
+        "unit": "year",
+        "type": "int | float"
+      },
+      "is_upper": {
+        "zh": "该记录是否为上限。",
+        "en": "Whether the record is an upper limit.",
+        "unit": "—",
+        "type": "bool"
+      },
+      "n_averaged": {
+        "zh": "参与合并的测量点数或候选上限数。",
+        "en": "Number of combined measurements or candidate upper limits.",
+        "unit": "count",
+        "type": "int"
+      }
+    },
+    "returns": {
+      "name": "row",
+      "zh": "保留附加字段的输出记录。",
+      "en": "Output record retaining additional fields.",
+      "unit": "per field",
+      "type": "dict"
+    }
+  },
+  "cosmoebl.io.sed_preparation.is_upper_from_columns": {
+    "summary": {
+      "zh": "根据 UL 标记、is_upper 列或非正误差识别上限；缺失误差本身不判为上限。",
+      "en": "Identify upper limits from UL flags, is_upper markers or nonpositive errors. A missing error alone does not indicate an upper limit."
+    },
+    "parameters": {
+      "df": {
+        "zh": "SED 数据表。",
+        "en": "SED data table.",
+        "unit": "per column",
+        "type": "pandas.DataFrame"
+      }
+    },
+    "returns": {
+      "name": "is_upper",
+      "zh": "逐行上限布尔标记。",
+      "en": "Per-row upper-limit booleans.",
+      "unit": "—",
+      "type": "pandas.Series"
+    }
+  },
+  "cosmoebl.io.sed_preparation.read_input": {
+    "summary": {
+      "zh": "读取 UTF-8 或 GBK CSV，统一列名并检查频率、流量和误差列。",
+      "en": "Read a UTF-8 or GBK CSV, normalise column names and check frequency, flux and error columns."
+    },
+    "parameters": {
+      "input_path": {
+        "zh": "原始 SED CSV 路径。",
+        "en": "Raw SED CSV path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "frame",
+      "zh": "数值列已转换的输入表；无法转换的数值为 NaN。",
+      "en": "Input table with converted numeric columns; invalid numeric cells become NaN.",
+      "unit": "per column"
+    }
+  },
+  "cosmoebl.io.sed_preparation.select_fit_data": {
+    "summary": {
+      "zh": "按能量和参考年份筛选同频率数据，合并测量点并分别保留最大上限。",
+      "en": "Select same-frequency data by energy and reference year, combine measurements and separately retain the largest upper limit."
+    },
+    "parameters": {
+      "raw": {
+        "zh": "read_input 返回的原始表；此函数不修改输入。",
+        "en": "Raw table returned by read_input; the input is not modified.",
+        "unit": "per column"
+      },
+      "source_name": {
+        "zh": "天体名称。",
+        "en": "Source name.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "frame",
+      "zh": "按频率排序的拟合输入表。",
+      "en": "Fit input table sorted by frequency.",
+      "unit": "per column"
+    }
+  },
+  "cosmoebl.io.sed_preparation.plot_frame": {
+    "summary": {
+      "zh": "选取频率和流量为有限正数、误差为有限非负数的记录，并将频率列改名为 freq。",
+      "en": "Keep rows with finite, positive frequency and flux values and finite, nonnegative errors. Rename the frequency column to freq."
+    },
+    "parameters": {
+      "frame": {
+        "zh": "SED 数据表。",
+        "en": "SED data table.",
+        "unit": "per column",
+        "type": "pandas.DataFrame"
+      }
+    },
+    "returns": {
+      "name": "frame",
+      "zh": "符合绘图条件的数据表。",
+      "en": "Table containing rows eligible for plotting.",
+      "unit": "per column"
+    }
+  }
+}

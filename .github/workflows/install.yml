@@ -1,0 +1,94 @@
+name: install
+
+# Follows the website's installation page (site/src/content/docs/install.mdx)
+# on each platform a new user might have, from an empty environment to a first
+# legacy-fit run. ci.yml installs [dev] on Linux and Windows only; this is the
+# only job that sees macOS, conda, or the plain [all] install the page tells
+# people to use.
+#
+# It is not run on every push: a private repository's Actions minutes are
+# billed 2x on Windows and 10x on macOS, and one run here is six jobs of
+# install plus a ~3 min fit. It runs when what it checks changes, monthly to
+# catch a dependency release that breaks the install, and on demand.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 1 * *"
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - configs/legacy_fit.yaml
+      - examples/FL16Y_J0159/**
+      - site/src/content/docs/install.mdx
+      - site/src/content/docs/zh-cn/install.mdx
+      - .github/install-smoke/**
+      - .github/workflows/install.yml
+
+jobs:
+  install:
+    name: ${{ matrix.os }} / ${{ matrix.method }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        method: [venv, conda]
+    defaults:
+      run:
+        # -l so conda activation from setup-miniconda applies to every step.
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Option B on the page: a python.org-style interpreter and a venv.
+      - if: matrix.method == 'venv'
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # By the interpreter's path, as the page's `python3.12 -m venv` names a
+      # version: on macOS the login shell puts Homebrew first, and a bare
+      # `python` there is 3.14, which agnpy does not install on (2026-11-10).
+      - if: matrix.method == 'venv'
+        name: Create and activate the venv
+        run: |
+          "${{ steps.python.outputs.python-path }}" -m venv .venv
+          if [ -f .venv/Scripts/activate ]; then bin=.venv/Scripts; else bin=.venv/bin; fi
+          "$bin/python" -c "import sys; assert sys.version_info[:2] == (3, 12), sys.version"
+          # Not GITHUB_PATH: macOS's login shell runs path_helper, which moves
+          # Homebrew back in front of it. Each step below puts this first itself.
+          echo "VENV_BIN=$PWD/$bin" >> "$GITHUB_ENV"
+
+      # Option A on the page: conda create -n cosmo_env python=3.12 pip
+      - if: matrix.method == 'conda'
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          python-version: "3.12"
+          activate-environment: cosmo_env
+
+      - name: Install (page section 2)
+        run: |
+          if [ -n "${VENV_BIN:-}" ]; then export PATH="$VENV_BIN:$PATH"; fi
+          python -c "import sys; print(sys.executable, sys.version); assert sys.version_info[:2] == (3, 12)"
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[all]"
+
+      - name: Verify (page section 3)
+        run: |
+          if [ -n "${VENV_BIN:-}" ]; then export PATH="$VENV_BIN:$PATH"; fi
+          python -m pip check
+          python -c "import cosmoebl; print(cosmoebl.__version__)"
+          cosmoebl --help
+          python -c "import agnpy, astropy, emcee, pandas, matplotlib; print('CosmoEBL dependencies OK')"
+
+      # The page's own example takes ~7 min; this is the same command on a
+      # configuration that keeps every stage but shrinks the chain and grid.
+      - name: Run (page section 4)
+        run: |
+          if [ -n "${VENV_BIN:-}" ]; then export PATH="$VENV_BIN:$PATH"; fi
+          cosmoebl legacy-fit --config configs/legacy_fit.yaml --print-config > /dev/null
+          cosmoebl legacy-fit --config .github/install-smoke/legacy_fit_smoke.yaml --no-visualize
+          ls install-smoke-run
+          test -s "install-smoke-run/FL16Y J0159.5+1046_joint_quick_results.txt"

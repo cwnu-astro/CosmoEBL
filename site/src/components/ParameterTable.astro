@@ -1,0 +1,144 @@
+---
+/**
+ * A table of fitted parameters, or of the sampler presets, on the Modules page
+ * and in the manual.
+ *
+ * The numbers (unit, prior interval, start value, sampler shape) come from
+ * src/generated/parameters.json, which scripts/prebuild.py reads out of the
+ * configuration `cosmoebl legacy-fit` runs with. What a reader needs beyond
+ * the numbers, the symbol and a line of meaning in each language, is here.
+ * The two sets of names must match exactly: a parameter added, renamed or
+ * removed in the configuration fails the build instead of printing a blank row.
+ */
+import katex from 'katex';
+
+type Section = 'cosmology' | 'nuisance' | 'ssc' | 'ebl';
+interface Props {
+  /** Which parameters to list, or the sampler presets. */
+  show: Section | 'all' | 'profiles';
+  lang: 'en' | 'zh-CN';
+}
+interface Parameter {
+  name: string;
+  section: Section;
+  unit: string;
+  lower: number;
+  upper: number;
+  initial: number;
+}
+interface Generated {
+  parameters: Parameter[];
+  profiles: Record<string, { walkers: number; burn_in: number; steps: number; thin: number }>;
+}
+
+const { show, lang } = Astro.props;
+const zh = lang === 'zh-CN';
+
+const files = import.meta.glob<Generated>('../generated/parameters.json', { eager: true, import: 'default' });
+const generated = Object.values(files)[0];
+if (!generated) {
+  throw new Error('src/generated/parameters.json is missing: run `npm run prebuild` (scripts/prebuild.py) first.');
+}
+
+/** Symbol (TeX) and meaning of every fitted parameter, in the chain's order. */
+const GLOSSES: Record<string, { tex: string; en: string; zh: string }> = {
+  t0: { tex: 't_0', en: 'present cosmic age', zh: '当前宇宙年龄' },
+  H0: { tex: 'H_0', en: 'Hubble constant', zh: '哈勃常数' },
+  q0: { tex: 'q_0', en: 'present deceleration parameter', zh: '当前减速参数' },
+  MB: { tex: 'M_B', en: 'absolute magnitude of Type Ia supernovae (Pantheon+)', zh: 'Ia 型超新星绝对星等（Pantheon+）' },
+  delta: { tex: '\\delta', en: 'intrinsic scatter of the quasar relation', zh: '类星体关系的内禀散布' },
+  beta: { tex: '\\beta', en: 'intercept of the quasar relation', zh: '类星体关系的截距' },
+  gamma: { tex: '\\gamma', en: 'slope of the quasar relation', zh: '类星体关系的斜率' },
+  alpha: { tex: '\\alpha', en: 'redshift evolution, the α ln(5 + z) term', zh: '红移演化项 α ln(5 + z) 的系数' },
+  log10_k: { tex: '\\log_{10} k', en: 'normalisation of the electron distribution (cm⁻³)', zh: '电子能谱归一化（cm⁻³）' },
+  s: { tex: 's', en: 'electron index below the break', zh: '转折点以下的电子谱指数' },
+  r: { tex: 'r', en: 'spectral curvature above the break', zh: '转折点以上的谱曲率' },
+  log10_gamma_0: { tex: '\\log_{10} \\gamma_0', en: 'break Lorentz factor', zh: '转折洛伦兹因子' },
+  log10_gamma_min: { tex: '\\log_{10} \\gamma_{\\min}', en: 'minimum electron Lorentz factor', zh: '电子洛伦兹因子下限' },
+  log10_gamma_max: { tex: '\\log_{10} \\gamma_{\\max}', en: 'maximum electron Lorentz factor', zh: '电子洛伦兹因子上限' },
+  delta_D: { tex: '\\delta_D', en: 'Doppler factor; the bulk Lorentz factor Γ is set equal to it', zh: '多普勒因子；整体洛伦兹因子 Γ 取同值' },
+  log10_B: { tex: '\\log_{10} B', en: 'magnetic field', zh: '磁场强度' },
+  log10_R: { tex: '\\log_{10} R_b', en: 'radius of the emission region', zh: '辐射区半径' },
+  delta_comp: { tex: '\\delta_{\\rm comp}', en: 'correction to the S21 optical depth: τ becomes (1 + δcomp) τ', zh: 'S21 光深修正：τ 变为 (1 + δcomp) τ' },
+};
+
+const names = generated.parameters.map((p) => p.name);
+const mismatch = [...names.filter((n) => !(n in GLOSSES)), ...Object.keys(GLOSSES).filter((n) => !names.includes(n))];
+if (mismatch.length > 0) {
+  throw new Error(
+    `ParameterTable.astro: the configuration and GLOSSES disagree on ${mismatch.join(', ')}. ` +
+      'Every fitted parameter needs one gloss, and nothing else belongs there.',
+  );
+}
+
+const math = (tex: string) => katex.renderToString(tex, { output: 'htmlAndMathml', throwOnError: true });
+/** A number as the configuration holds it, with a typographic minus. */
+const number = (value: number) => String(value).replace('-', '−');
+/** `km s^-1 Mpc^-1` -> `km s⁻¹ Mpc⁻¹`. */
+const unit = (text: string) =>
+  text ? text.replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²').replace(/\^-3/g, '⁻³') : '—';
+
+const rows = show === 'profiles' ? [] : generated.parameters.filter((p) => show === 'all' || p.section === show);
+const header = zh
+  ? ['参数', '符号', '含义', '单位', '先验区间', '默认初值']
+  : ['Parameter', 'Symbol', 'Meaning', 'Unit', 'Prior interval', 'Default initial value'];
+const profileHeader = zh
+  ? ['档位', '游走者数', '预热步数', '正式采样步数', '样本保留间隔']
+  : ['Profile', 'Walkers', 'Burn-in steps', 'Production steps', 'Thinning'];
+---
+
+{
+  show === 'profiles' ? (
+    <table class="ce-params">
+      <thead>
+        <tr>{profileHeader.map((cell) => <th>{cell}</th>)}</tr>
+      </thead>
+      <tbody>
+        {Object.entries(generated.profiles).map(([profile, preset]) => (
+          <tr>
+            <td><code>{profile}</code></td>
+            <td>{preset.walkers}</td>
+            <td>{preset.burn_in}</td>
+            <td>{preset.steps}</td>
+            <td>{preset.thin}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <table class="ce-params">
+      <thead>
+        <tr>{header.map((cell) => <th>{cell}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((p) => (
+          <tr>
+            <td><code>{p.name}</code></td>
+            <td set:html={math(GLOSSES[p.name].tex)} />
+            <td>{zh ? GLOSSES[p.name].zh : GLOSSES[p.name].en}</td>
+            <td class="ce-params__unit">{unit(p.unit)}</td>
+            <td class="ce-params__num">[{number(p.lower)}, {number(p.upper)}]</td>
+            <td class="ce-params__num">{number(p.initial)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+<style>
+  .ce-params {
+    width: 100%;
+    font-size: var(--sl-text-sm);
+  }
+  .ce-params td {
+    vertical-align: baseline;
+  }
+  .ce-params__num,
+  .ce-params__unit {
+    white-space: nowrap;
+  }
+  .ce-params__num {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

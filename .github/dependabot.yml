@@ -1,0 +1,19 @@
+# Keep the GitHub Actions we pin (checkout, setup-python, upload-artifact,
+# pypi-publish) on supported major versions. One grouped PR a month.
+#
+# Python dependencies are deliberately NOT here. The runtime floors in
+# pyproject.toml are measured by the minimum-versions CI job and raised on
+# purpose (agnpy's upper bound guards an internal-API override), and the
+# dev lock file is regenerated when the suite is re-validated -- neither is
+# something an automatic bump should touch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

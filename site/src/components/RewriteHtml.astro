@@ -1,0 +1,13 @@
+---
+/**
+ * Renders its children to HTML and passes that through `rewrite` before it is
+ * written out. The rewriting happens at build time; the browser receives only
+ * the result.
+ */
+interface Props {
+  rewrite: (html: string) => string;
+}
+const html = await Astro.slots.render('default');
+---
+
+<Fragment set:html={Astro.props.rewrite(html)} />

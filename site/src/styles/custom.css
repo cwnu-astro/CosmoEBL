@@ -1,0 +1,324 @@
+/* CosmoEBL site theme: "an instrument on a bench".
+ *
+ * Colour comes from how the physics is actually observed. TeV gamma rays are
+ * detected through the blue Cherenkov flash they cause in the atmosphere, so
+ * the one working colour of the site, used for links, actions and the live
+ * curve, is a Cherenkov blue-cyan. The light they are absorbed by, the
+ * extragalactic background, peaks in the optical and infrared; it appears
+ * only where the EBL itself does, as an amber uncertainty band and the odd
+ * badge. Everything else is ink on cool paper by day and a graphite night
+ * sky after dark, tinted towards the same cyan so the page reads as one
+ * material.
+ *
+ * Type: STIX Two Text for headings, the family scientific journals and
+ * mathematics renderers share, so headings and formulas are cut from the same
+ * stone; Atkinson Hyperlegible Next for running text and interface, chosen
+ * for readers who meet dense symbol-heavy English as a second language;
+ * Source Code Pro for code. All self-hosted: Google Fonts is not reachable
+ * from mainland China.
+ */
+
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource/stix-two-text/400.css';
+@import '@fontsource/stix-two-text/400-italic.css';
+@import '@fontsource/stix-two-text/600.css';
+@import '@fontsource/stix-two-text/700.css';
+@import '@fontsource-variable/source-code-pro';
+@import 'katex/dist/katex.min.css';
+
+/* ---- tokens: dark (Starlight's default scheme) --------------------------- */
+:root {
+  --sl-font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --sl-font-mono: 'Source Code Pro Variable', 'Source Code Pro', ui-monospace, 'Cascadia Mono',
+    Consolas, monospace;
+  --ce-font-display: 'STIX Two Text', 'Noto Serif SC', 'Songti SC', 'STIX Two Math', Georgia,
+    serif;
+
+  --sl-color-accent-low: #10303c;
+  --sl-color-accent: #4ec3e0;
+  --sl-color-accent-high: #bfe9f3;
+  --sl-color-white: #e8f0f4;
+  --sl-color-gray-1: #d3dfe6;
+  --sl-color-gray-2: #a9bac5;
+  --sl-color-gray-3: #778c9a;
+  --sl-color-gray-4: #465a68;
+  --sl-color-gray-5: #283945;
+  --sl-color-gray-6: #142029;
+  --sl-color-black: #0c141b;
+
+  --ce-accent: #4ec3e0;
+  --ce-accent-soft: rgb(78 195 224 / 0.16);
+  --ce-amber: #e3a94b;
+  --ce-amber-soft: rgb(227 169 75 / 0.22);
+  --ce-ink: #e8f0f4;
+  --ce-grid: rgb(211 223 230 / 0.09);
+  --ce-plot-bg: #0f1a22;
+  --ce-radius: 6px;
+}
+
+/* ---- tokens: light --------------------------------------------------------- */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dcf0f5;
+  --sl-color-accent: #0f6e8c;
+  --sl-color-accent-high: #08404f;
+  --sl-color-white: #14212b;
+  --sl-color-gray-1: #223140;
+  --sl-color-gray-2: #3a4b5b;
+  --sl-color-gray-3: #5d7080;
+  --sl-color-gray-4: #8c9dab;
+  --sl-color-gray-5: #c6d2da;
+  --sl-color-gray-6: #eaf0f3;
+  --sl-color-gray-7: #f3f7f9;
+  --sl-color-black: #f9fbfc;
+
+  --ce-accent: #0f6e8c;
+  --ce-accent-soft: rgb(15 110 140 / 0.12);
+  --ce-amber: #b8791e;
+  --ce-amber-soft: rgb(184 121 30 / 0.16);
+  --ce-ink: #14212b;
+  --ce-grid: rgb(20 33 43 / 0.08);
+  --ce-plot-bg: #ffffff;
+}
+
+/* ---- type -------------------------------------------------------------------- */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1[data-page-title],
+.ce-display {
+  font-family: var(--ce-font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.sl-markdown-content h2 {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+
+/* Inline step headings wrap the border across their text when split over lines. */
+.sl-markdown-content:has([data-roadmap]) h2:is(#constraints, #cosmology, #emission, #ebl, #joint-fit) {
+  border-top: 0;
+}
+
+/* Chinese headings: sans, not serif, and no synthetic italics anywhere. */
+:root[lang='zh-CN'] .sl-markdown-content :is(h1, h2, h3, h4),
+:root[lang='zh-CN'] h1[data-page-title],
+:root[lang='zh-CN'] .ce-display {
+  font-family: 'STIX Two Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans CJK SC', var(--sl-font);
+  letter-spacing: 0;
+}
+:root[lang='zh-CN'] em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.sl-markdown-content {
+  line-height: 1.65;
+}
+.sl-markdown-content :is(p, li, td) {
+  font-variant-numeric: tabular-nums;
+}
+.sl-markdown-content code:not(pre code) {
+  font-size: 0.9em;
+  border-radius: 4px;
+}
+
+/* Small uppercase labels used in the hero, the instrument and the feature list. */
+.ce-eyebrow {
+  font-family: var(--sl-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+/* ---- buttons: instrument-square, not pill ---------------------------------------- */
+.sl-link-button,
+.ce-btn {
+  border-radius: var(--ce-radius) !important;
+}
+/* The instruments' own buttons (the calculator, the home page's SED lab). */
+.ce-btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid transparent;
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black);
+  cursor: pointer;
+}
+.ce-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.ce-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.ce-btn:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+.ce-btn--quiet {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-gray-5);
+}
+
+/* ---- tables ------------------------------------------------------------------- */
+.sl-markdown-content table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- asides: a note in the working colour --------------------------------------- */
+/* Starlight colours a note with its blue, hue 234, an indigo next to the one
+ * working colour this scheme has; the other aside kinds keep their signal colours. */
+.starlight-aside--note {
+  --sl-color-asides-text-accent: var(--sl-color-accent-high);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background-color: var(--sl-color-accent-low);
+}
+
+/* ---- KaTeX -------------------------------------------------------------------- */
+/* Keep the direct KaTeX dependency aligned with rehype-katex: its HTML and
+ * this imported stylesheet must share the script-sizing class names.
+ * KaTeX sizes first-level scripts at 0.7em and nested scripts at 0.5em;
+ * only the surrounding formula's base size is overridden here. */
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* ---- link lists with hairline rules instead of cards ------------------------------ */
+.ce-links {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3rem;
+}
+@media (max-width: 48rem) {
+  .ce-links {
+    grid-template-columns: 1fr;
+  }
+}
+.ce-links li {
+  margin: 0;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+.ce-links a {
+  font-family: var(--ce-font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ce-links a::after {
+  content: ' →';
+  color: var(--sl-color-gray-4);
+}
+.ce-links span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  color: var(--sl-color-gray-2);
+}
+.sl-markdown-content .ce-status {
+  font-size: 0.95rem;
+  color: var(--sl-color-gray-2);
+}
+
+/* ---- home page: goals, significance and applications side by side ---------------- */
+.ce-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 2.5rem;
+  margin-top: 1.5rem;
+}
+.ce-pillars.ce-pillars-two {
+  grid-template-columns: 1fr 1.5fr;
+}
+@media (max-width: 64rem) {
+  .ce-pillars,
+  .ce-pillars.ce-pillars-two {
+    grid-template-columns: 1fr;
+    row-gap: 1.75rem;
+  }
+}
+/* The section after the pillars starts with an h2 whose rule Starlight's
+   heading wrapper keeps from pushing it down; the space goes on the section. */
+.sl-markdown-content .ce-pillars + .ce-web-only {
+  margin-top: 2.5rem;
+}
+.sl-markdown-content .ce-pillars > section {
+  margin-top: 0;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ce-accent);
+}
+.sl-markdown-content .ce-pillars h2 {
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.35rem;
+  border-top: 0;
+}
+.ce-pillars :is(ol, ul) {
+  padding-inline-start: 1.1rem;
+}
+.ce-pillars li {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+}
+.ce-pillars li strong {
+  color: var(--sl-color-white);
+}
+.ce-pillars li + li {
+  margin-top: 0.6rem;
+}
+
+/* What an online test is for: one statement before the instrument. */
+.ce-purpose {
+  max-width: 52rem;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 3px solid var(--ce-accent);
+  color: var(--sl-color-gray-2);
+}
+.ce-purpose p {
+  margin: 0.25rem 0;
+}
+.ce-purpose strong {
+  color: var(--sl-color-white);
+}
+
+/* ---- print: the PDF manual is these pages, printed (scripts/manual-pdf.mjs) --------- */
+@media print {
+  .ce-web-only {
+    display: none !important;
+  }
+  .sl-markdown-content h2 {
+    break-after: avoid;
+  }
+  .sl-markdown-content :is(pre, table, .katex-display, figure) {
+    break-inside: avoid;
+  }
+}
+
+/* ---- reduced motion ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

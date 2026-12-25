@@ -1,0 +1,193 @@
+---
+title: CosmoEBL Modelling Workflow
+description: The CosmoEBL modelling workflow, from observations and cosmological constraints through EBL calculations to joint fitting.
+---
+
+import Roadmap from '../../components/Roadmap.astro';
+
+The CosmoEBL workflow connects observations, cosmological constraints, emission modelling, EBL calculations and joint fitting. The diagram below shows how these parts work together. The [API reference](/api/cosmoebl/) describes the classes and functions used at each step.
+
+## Workflow diagram \{#roadmap\}
+
+<Roadmap lang="en" />
+
+The five steps below explain how observations enter the model, how cosmology affects emission and absorption, and how the parameters are inferred together. **The same cosmological parameters determine both the luminosity distance and EBL propagation.** These steps describe the dependencies within one model evaluation. During joint fitting, the parameters are updated together; cosmology is not fixed before a separate SED fit.
+
+`legacy-fit` accepts `model: PAge` or `model: LCDM` at the top level of the configuration. The diagram shows the PAge workflow. Selecting LCDM replaces the PAge parameters with $H_0$ and $\Omega_{\mathrm{m},0}$. Distances, EBL recalibration and opacity then use the same ΛCDM background. LCDM neglects radiation and assumes spatial flatness, $\Omega_{\Lambda} = 1 - \Omega_{\mathrm{m}}$. In the equations below, “model” denotes the selected cosmology.
+
+## Step 1: Constrain cosmology with three observational probes \{#constraints\}
+
+Combine $H(z)$ measurements, Pantheon+ Type Ia supernovae and the quasar X-ray–UV luminosity relation to constrain the cosmic age $t_0$, Hubble constant $H_0$ and deceleration parameter $q_0$. Here, all three parameters describe the present Universe. $H(z)$ directly constrains the expansion rate, while supernovae and quasars provide complementary distance information. The model retains the covariance of correlated measurements. The supernova absolute magnitude, quasar relation coefficients and intrinsic scatter are inferred together with the cosmological parameters.
+
+**Key implementation modules**
+
+- [cosmology.page](/api/cosmoebl/cosmology/page/): `PageCosmology` constructs the PAge expansion history from $t_0,H_0,q_0$.
+
+With LCDM, the same probes constrain $H_0$ and $\Omega_m$, with $H(z)=H_0\sqrt{\Omega_m(1+z)^3+1-\Omega_m}$. The five supernova/quasar nuisance parameters, nine SSC parameters and EBL correction keep the same definitions.
+
+- [cosmology.lcdm](/api/cosmoebl/cosmology/lcdm/): `FlatLambdaCDM` is the general background used by the EBL engine; `s21_fiducial` is the fixed reference of the S21 tables, distinct from the LCDM being sampled.
+- [legacy_compat.lcdm](/api/cosmoebl/legacy_compat/lcdm/): `FlatLCDM` preserves the reference-fit distance grid and Pantheon redshift convention; `LcdmOpacity` recalculates opacity in the active background.
+- [legacy_compat.config](/api/cosmoebl/legacy_compat/config/) and [parameters](/api/cosmoebl/legacy_compat/parameters/): read `model` and resolve parameter order, initial values and priors; see the [complete YAML example](/tutorials/#example-config).
+
+```python
+from cosmoebl.legacy_compat import LegacyFitConfig
+from cosmoebl.legacy_compat.parameters import parameter_names, load_legacy_priors
+
+config = LegacyFitConfig(model="LCDM")
+names = parameter_names("LCDM")  # H0, Om0, ...; 17 parameters
+priors = load_legacy_priors(model="LCDM")
+print(config.to_yaml())
+```
+
+## Step 2: Compute luminosity distances and comoving volumes \{#cosmology\}
+
+For a spatially flat background, $H^{\rm model}(z)$ determines the radial comoving distance, luminosity distance and full-sky comoving volume of redshift bin $b$:
+
+$$
+D_C(z)=c\int_0^z\frac{dz'}{H^{\rm model}(z')},\qquad D_L(z)=(1+z)D_C(z),
+$$
+
+$$
+\Delta V_{C,b}=\frac{4\pi}{3}\left[D_C^3(z_{b,\rm high})-D_C^3(z_{b,\rm low})\right].
+$$
+
+$D_L$ converts source emission into observed flux. The distances and volumes also enter the recalibration of the S21 comoving luminosity density. The expansion history determines the time scale used in the EBL evolution and optical-depth integrals.
+
+**Key implementation modules**
+
+- [cosmology.page](/api/cosmoebl/cosmology/page/): `hubble_parameter` and `comoving_distance` compute the expansion rate and comoving distance.
+- [cosmology.base](/api/cosmoebl/cosmology/base/): `luminosity_distance`, `comoving_shell_volume` and `abs_dt_dz` supply distances, bin volumes and the propagation time factor.
+
+## Step 3: Construct the intrinsic one-zone SED \{#emission\}
+
+The electrons follow an **LPPL** distribution, which joins a low-energy power law to a high-energy log-parabola. In the comoving frame of the emitting region, $N(\gamma)$ is the electron number density per unit Lorentz factor:
+
+$$
+N(\gamma)=\begin{cases}
+N_0\left(\dfrac{\gamma}{\gamma_0}\right)^{-s}, & \gamma_{\min}\leq\gamma\leq\gamma_0,\\[4pt]
+N_0\left(\dfrac{\gamma}{\gamma_0}\right)^{-s-r\log_{10}(\gamma/\gamma_0)}, & \gamma_0<\gamma\leq\gamma_{\max}.
+\end{cases}
+$$
+
+$N_0$ is the normalisation (cm⁻³), $\gamma_0$ the transition Lorentz factor, $s$ the low-energy index and $r$ the high-energy curvature. The bounds $\gamma_{\min}$ and $\gamma_{\max}$ limit the electron energies. Both branches meet at $\gamma_0$, with $N(\gamma_0)=N_0$; the distribution is zero outside the bounds. $r>0$ steepens the high-energy spectrum, while $r=0$ gives a single power law.
+
+In the software, $N(\gamma)=n_e(\gamma)$ and $N_0=k$. Configuration keys `log10_k` and `log10_gamma_0` specify base-10 logarithms; `s` and `r` are supplied directly. Together with the electron distribution, the magnetic field $B$, Doppler factor $\delta_D$ and radius $R_b$ determine the emission. The same electrons radiate synchrotron photons and scatter those photons to produce SSC:
+
+$$
+F_{\rm int}(E)=F_{\rm syn}(E)+F_{\rm SSC}(E).
+$$
+
+$E$ is the observer-frame photon energy and $F(E)$ the SED energy flux. “Intrinsic” means before EBL absorption; synchrotron self-absorption is already included in the synchrotron component.
+
+**Key implementation modules**
+
+- [sed.electron](/api/cosmoebl/sed/electron/): `LogParabolicPowerLaw` implements LPPL and its synchrotron self-absorption integrand.
+- [sed.model](/api/cosmoebl/sed/model/): `SscParameters` holds the parameters, `build_blob` constructs the emitting region and `intrinsic_sed` calls agnpy for the intrinsic Syn+SSC spectrum.
+
+## Step 4: Recalibrate S21 and calculate EBL absorption \{#ebl\}
+
+The recalibration retains the S21 sample and completeness corrections, while adjusting luminosities and volumes in each redshift bin. The superscript $\rm fid$ denotes the S21 reference cosmology, and $z_b$ is the bin centre:
+
+$$
+S_b=\left[\frac{D_L^{\rm model}(z_b)}{D_L^{\rm fid}(z_b)}\right]^2
+\frac{\Delta V_{C,b}^{\rm fid}}{\Delta V_{C,b}^{\rm model}},
+\qquad j_\nu^{\rm model}=S_bj_\nu^{\rm fid},\quad
+\sigma_{j_\nu}^{\rm model}=S_b\sigma_{j_\nu}^{\rm fid}.
+$$
+
+The squared distance ratio corrects the luminosity, and the volume ratio corrects the density normalisation. Integrating over redshift gives the EBL intensity. This is converted to photon number density and used to compute the optical depth for $\gamma\gamma$ pair production:
+
+$$
+j_\nu^{\rm model}\longrightarrow I_\lambda\longrightarrow n_{\rm EBL}(\epsilon,z)
+\longrightarrow\tau_{\gamma\gamma}(E,z_s),
+$$
+
+$$
+F_{\rm model}(E)=F_{\rm int}(E)\exp[-\tau_{\rm eff}(E)],\qquad
+\tau_{\rm eff}=(1+\delta_{\rm comp})\tau_{\gamma\gamma}.
+$$
+
+Here, $z_s$ is the source redshift, and $\epsilon$ is the local EBL photon energy. Setting $\delta_{\rm comp}=0$ retains the baseline optical depth. This parameter adjusts extragalactic absorption without changing the source emission mechanism. These equations assume `opacity.tau_scale: 1`. Any additional scale factor also multiplies the effective optical depth and its uncertainty.
+
+**Key implementation modules**
+
+- [io.tables](/api/cosmoebl/io/tables/) and [cosmology.lcdm](/api/cosmoebl/cosmology/lcdm/): load S21 tables and provide the reference cosmology through `s21_fiducial`.
+- [ebl.luminosity_density](/api/cosmoebl/ebl/luminosity_density/): `rescaling_factors` and `rescale_to_cosmology` perform the geometric recalibration.
+- [ebl.spectrum](/api/cosmoebl/ebl/spectrum/), [ebl.photon_field](/api/cosmoebl/ebl/photon_field/) and [ebl.opacity](/api/cosmoebl/ebl/opacity/): compute intensity, photon number density and optical depth in sequence.
+- [sed.model](/api/cosmoebl/sed/model/): `apply_attenuation` applies the effective optical depth to the intrinsic spectrum.
+
+## Step 5: Propagate uncertainties and fit jointly with MCMC \{#joint-fit\}
+
+Use first-order error propagation with the intrinsic spectrum held fixed. The SED measurement errors and propagated S21 errors are assumed to be independent. The optical-depth uncertainty $\sigma_\tau$ contributes to the total SED variance:
+
+$$
+\sigma_{\tau,\rm eff}=|1+\delta_{\rm comp}|\sigma_\tau,\qquad
+v_i=\sigma_{{\rm obs},i}^2+F_{{\rm model},i}^2\sigma_{\tau,\rm eff,i}^2,
+$$
+
+$$
+\ln\mathcal L_{\rm SED}=-\frac12\sum_i\left[
+\frac{(F_i^{\rm obs}-F_{{\rm model},i})^2}{v_i}+\ln(2\pi v_i)\right].
+$$
+
+The sum includes only the detections used in the fit. The current implementation displays upper limits but does not fit them. Both the SED and quasar variances depend on model parameters, so their likelihood normalisation terms must be retained.
+
+<details>
+<summary>Full Gaussian likelihoods for the four probes</summary>
+
+Below, $\ln$ is the natural logarithm, $\log_{10}$ the base-10 logarithm, and residuals are observed minus predicted values.
+
+**H(z)**: the reference dataset has 17 independent points and 15 correlated points. For the latter, $\Delta\mathbf H$ is the residual vector and $C_H$ its covariance.
+
+$$
+\chi_H^2=\sum_{i=1}^{17}\frac{[H_i^{\rm obs}-H^{\rm model}(z_i)]^2}{\sigma_{H,i}^2}
++\Delta\mathbf H^{\mathsf T}C_H^{-1}\Delta\mathbf H,
+$$
+
+$$
+\ln\mathcal L_H=-\frac12\left[\chi_H^2+\sum_{i=1}^{17}\ln(2\pi\sigma_{H,i}^2)+\ln\det(2\pi C_H)\right].
+$$
+
+**Supernovae**: $\mu_i^{\rm obs}=m_{B,i}^{\rm corr}-M_B$, $\mu_i^{\rm th}=5\log_{10}[D_L(z_i)/{\rm Mpc}]+25$ and $\Delta\boldsymbol\mu=\boldsymbol\mu^{\rm obs}-\boldsymbol\mu^{\rm th}$. $C_{\rm SN}$ includes statistical and systematic covariance.
+
+$$
+\ln\mathcal L_{\rm SN}=-\frac12\left[\Delta\boldsymbol\mu^{\mathsf T}C_{\rm SN}^{-1}\Delta\boldsymbol\mu+\ln\det(2\pi C_{\rm SN})\right].
+$$
+
+For supernovae, the software uses $z_{\rm HD}$ for the comoving distance and $1+z_{\rm HEL}$ for the luminosity-distance prefactor. The fixed covariances of $H(z)$ and supernovae make their normalisation terms constant; the sampling implementation uses $-\chi^2/2$.
+
+**Quasars**: predict the X-ray flux from the UV flux and redshift:
+
+$$
+\begin{aligned}
+\log_{10}F_{X,i}^{\rm th}={}&\beta+\gamma\log_{10}F_{{\rm UV},i}+\alpha\ln(5+z_i)\\
+&+(\gamma-1)\log_{10}[4\pi D_L^2(z_i)],\\
+\Delta_{Q,i}={}&\log_{10}F_{X,i}^{\rm obs}-\log_{10}F_{X,i}^{\rm th},\\
+v_{Q,i}={}&\delta_{\rm QSO}^2+\sigma_{\log F_X,i}^2+\gamma^2\sigma_{\log F_{\rm UV},i}^2.
+\end{aligned}
+$$
+
+$$
+\ln\mathcal L_{\rm QSO}=-\frac12\sum_i\left[\frac{\Delta_{Q,i}^2}{v_{Q,i}}+\ln(2\pi v_{Q,i})\right].
+$$
+
+Here $\gamma$ is the quasar relation slope, not an electron Lorentz factor. The intrinsic scatter $\delta_{\rm QSO}$ corresponds to configuration key `delta`. $D_L$ is in cm; fluxes retain the input catalogue's units. The full **SED** likelihood is the expression above containing $\ln(2\pi v_i)$.
+
+</details>
+
+Assuming the four probes are conditionally independent given the full parameter vector $\Theta$, the joint likelihood and posterior are
+
+$$
+\mathcal L_{\rm joint}=\mathcal L_H\mathcal L_{\rm SN}\mathcal L_{\rm QSO}\mathcal L_{\rm SED},
+\qquad
+\ln P(\Theta\mid d)=\sum_X\ln\mathcal L_X+\ln\pi(\Theta)+\mathrm{const}.
+$$
+
+Here, $d$ is the combined dataset, and $\pi(\Theta)$ is the prior. MCMC samples the cosmological, emission and absorption parameters jointly, rejecting points outside the prior or physical bounds. Interpret posterior distributions and credible intervals together with the convergence diagnostics.
+
+**Key implementation modules**
+
+- [ebl.uncertainty](/api/cosmoebl/ebl/uncertainty/): `optical_depth_with_uncertainty` propagates S21 input errors to optical depth.
+- [likelihood.hz](/api/cosmoebl/likelihood/hz/), [likelihood.sn](/api/cosmoebl/likelihood/sn/), [likelihood.qso](/api/cosmoebl/likelihood/qso/) and [likelihood.sed](/api/cosmoebl/likelihood/sed/): implement the four likelihoods; `JointLikelihood` in [likelihood.base](/api/cosmoebl/likelihood/base/) sums their contributions.
+- [inference.priors](/api/cosmoebl/inference/priors/) and [inference.sampler](/api/cosmoebl/inference/sampler/): `PriorSet` manages priors; `PosteriorSampler` constructs the posterior and calls emcee.
+- [inference.convergence](/api/cosmoebl/inference/convergence/) and [pipeline.single](/api/cosmoebl/pipeline/single/): check autocorrelation times, effective sample sizes and split $\widehat R$, and organise the modular single-source fit.

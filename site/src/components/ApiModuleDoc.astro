@@ -1,0 +1,57 @@
+---
+/**
+ * The package docstring supplies its ordered module guide. Omit the generator's
+ * duplicate alphabetical list and show the software version directly there;
+ * keep automatic API rendering elsewhere.
+ */
+import type { ComponentProps } from 'astro/types';
+import { DocstringSections, ModuleDoc, ObjectDoc } from 'starlight-pydocs/components';
+import { PACKAGE_VERSION } from '../lib/version';
+
+type Props = ComponentProps<typeof ModuleDoc>;
+const { doc, scope, labels, headingLevel = 2 } = Astro.props;
+// The site's API pages put a module's own headings at level 2; the PDF manual,
+// under a heading of its own for each module, one level lower.
+const VersionHeading = `h${headingLevel}` as 'h2';
+const zh = Astro.locals.starlightRoute.lang === 'zh-CN';
+const version = doc.members.find((member) => member.path === 'cosmoebl.__version__');
+// Show both supported cosmologies; keep base classes and fixed references folded.
+const supportNames = new Set(['FlatCosmology', 's21_fiducial', 'base']);
+const supportMembers = doc.members.filter((member) => supportNames.has(member.name));
+const coreDoc = {
+  ...doc,
+  members: doc.members.filter((member) => !supportNames.has(member.name)),
+  groups: doc.groups.map((group) => ({
+    ...group,
+    members: group.members.filter((member) => !supportNames.has(member.name)),
+  })).filter((group) => group.members.length > 0),
+};
+const supportDoc = {
+  ...doc,
+  docstring: undefined,
+  members: supportMembers,
+  groups: doc.groups.map((group) => ({
+    ...group,
+    members: group.members.filter((member) => supportNames.has(member.name)),
+  })).filter((group) => group.members.length > 0),
+};
+---
+
+{
+  doc.path === 'cosmoebl' ? (
+    <div class="pyd-module" data-pydocs-kind="module" data-pydocs-path={doc.path}>
+      <DocstringSections doc={doc} scope={scope} labels={labels} />
+      <VersionHeading id="current-software-version">{zh ? '当前软件版本' : 'Current software version'}</VersionHeading>
+      <p><code>{PACKAGE_VERSION}</code></p>
+      {version && <ObjectDoc doc={version} scope={scope} labels={labels} headingLevel={headingLevel + 1} />}
+    </div>
+  ) : doc.path === 'cosmoebl.cosmology' ? (
+    <>
+      <ModuleDoc {...Astro.props} doc={coreDoc} />
+      <details>
+        <summary>{zh ? '基础与参考实现' : 'Base and reference implementations'}</summary>
+        <ModuleDoc {...Astro.props} doc={supportDoc} />
+      </details>
+    </>
+  ) : <ModuleDoc {...Astro.props} />
+}

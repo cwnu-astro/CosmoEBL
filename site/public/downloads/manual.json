@@ -1,0 +1,13 @@
+{
+  "fingerprint": "7dfe5e60b4d095e8c6fee9ea6aad38433636867f20b33fad6105ec1bec66c210",
+  "source": "User-supplied bilingual PDF manuals",
+  "pdfSha256": {
+    "CosmoEBL-User-Manual-en.pdf": "24cc36459a281e4851e87e874108dad8c322c9bd5577bef2f204119f8f409e8f",
+    "CosmoEBL-User-Manual-zh.pdf": "a90db991f68158c6f88e659d0514f1f7537191bcb6cfabec9d21dd9ac07ac20b"
+  },
+  "sourceFiles": {
+    "CosmoEBL-User-Manual-en.pdf": "CosmoEBL-User-Manual-en.pdf",
+    "CosmoEBL-User-Manual-zh.pdf": "CosmoEBL-User-Manual-zh.pdf"
+  },
+  "updatedAt": "2026-12-01T06:18:19.990907+00:00"
+}

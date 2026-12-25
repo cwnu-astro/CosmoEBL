@@ -1,0 +1,355 @@
+---
+title: 配置参数及结果说明
+description: CosmoEBL 配置参数的含义、默认值、类型和取值范围，以及输出结果与七张诊断图的读法。
+---
+
+import '../../../styles/tutorials.css';
+import '../../../styles/configuration.css';
+
+<div class="ce-tutorial ce-configuration">
+
+## 1. 配置参数速查 \{#configuration\}
+
+以下各表按配置项分组，说明其作用、默认值、数据类型和取值范围。
+
+### model \{#model\}
+
+| 配置项 | 含义、默认值、类型及取值 |
+| --- | --- |
+| `model` | 含义：宇宙学模型：PAge 使用 t0、H0、q0 三个参数；LCDM 为平直 ΛCDM，使用 H0、Om0 两个参数。<br /> 默认：PAge<br /> 类型：字符串<br /> 取值：PAge 或 LCDM（不区分大小写，也接受 ΛCDM） |
+
+### profile \{#profile\}
+
+| 配置项 |  |
+| --- | --- |
+| `profile` | 含义：运行档位：quick 用于检查流程，science 用于正式采样。配置文件中手动填写的采样和网格设置优先生效。<br /> 默认：quick<br /> 类型：字符串<br /> 取值：quick 或 science |
+
+### background \{#background\}
+
+| 配置项 |  |
+| --- | --- |
+| `background` | 含义：是否后台运行。true 时启动独立进程并返回终端，关闭终端不会中断拟合。后台模式不打开调参窗口，即使启用 visualization.enabled 或 `--visualize` 也不例外。日志写入 output.directory 下的 legacy_fit_console.log，进程编号保存为 legacy_fit.pid。<br /> 默认：false<br /> 类型：布尔值<br /> 取值：true 或 false |
+
+### source \{#source\}
+
+| 配置项 |  |
+| --- | --- |
+| `name` | 含义：源名称，用于输出文件命名。<br /> 默认：FL16Y J0159.5+1046<br /> 类型：字符串<br /> 取值：自定义源名称，避免包含文件路径分隔符 |
+| `redshift` | 含义：源的红移 z。<br /> 默认：1.6772<br /> 类型：浮点数<br /> 取值：大于 0 |
+| `class` | 含义：源类别，可省略；不参与拟合。<br /> 默认：BL Lac<br /> 类型：字符串<br /> 取值：自定义类别名称，如 BL Lac |
+
+### data \{#data\}
+
+| 配置项 |  |
+| --- | --- |
+| `sed` | 含义：SED 观测文件（CSV）。freq. 为频率（Hz）；flux、err_flux 为能量流量及误差（erg cm⁻² s⁻¹）；is_upper 标记上限。<br /> 默认：null（自动使用随软件提供的 FL16Y 示例 SED）<br /> 类型：路径字符串或 null<br /> 取值：已有 SED CSV 路径或 null |
+| `root` | 含义：数据主目录。填写后，以该目录为起点解析相对路径；省略或设为 null 时，从启动目录查找 SED 文件，星表使用默认数据。<br /> 默认：null<br /> 类型：路径字符串或 null<br /> 取值：已有数据目录或 null |
+| `hz` | 含义：H(z) 膨胀率观测文件，Excel 格式。<br /> 默认：Hz_data_32points.xlsx<br /> 类型：路径字符串<br /> 取值：已有 Excel 文件路径 |
+| `systematics` | 含义：H(z) 的系统误差及数据点之间的误差关联文件。<br /> 默认：data_MM20.dat<br /> 类型：路径字符串<br /> 取值：已有系统误差数据文件路径 |
+| `sn` | 含义：Pantheon+ 超新星观测文件。<br /> 默认：Pantheon+SH0ES.dat<br /> 类型：路径字符串<br /> 取值：已有超新星数据文件路径 |
+| `sn_covariance` | 含义：超新星观测的协方差矩阵，包含各点误差及点间关联；行列顺序须与 sn 中的数据一致。<br /> 默认：Pantheon+SH0ES_STAT+SYS.cov<br /> 类型：路径字符串<br /> 取值：与 sn 配套的协方差文件路径 |
+| `quasar` | 含义：类星体紫外与 X 射线观测文件，CSV 格式。<br /> 默认：quasar_lusso2020_real.csv<br /> 类型：路径字符串<br /> 取值：已有类星体 CSV 文件路径 |
+
+### sampler \{#sampler\}
+
+| 配置项 |  |
+| --- | --- |
+| `walkers` | 含义：同时探索参数空间的游走者数量；PAge 要求大于 36，LCDM 要求大于 34。<br /> 默认：quick 为 38；science 为 64<br /> 类型：整数<br /> 取值：PAge 大于 36；LCDM 大于 34 |
+| `burn_in` | 含义：每个游走者的预热步数；这部分样本不用于最终统计。<br /> 默认：quick 为 2；science 为 800<br /> 类型：整数<br /> 取值：≥ 0 |
+| `steps` | 含义：每个游走者的正式采样步数。<br /> 默认：quick 为 4；science 为 2000<br /> 类型：整数<br /> 取值：≥ 1 |
+| `thin` | 含义：样本保留间隔；例如 2 表示每两步保留一个样本。<br /> 默认：quick 为 2；science 为 5<br /> 类型：整数<br /> 取值：≥ 1；应不大于 steps，避免取不到样本 |
+| `seed` | 含义：随机数种子；固定后便于重复同样的初始化和采样。<br /> 默认：42<br /> 类型：整数<br /> 取值：0 至 4294967295（含端点） |
+| `processes` | 含义：并行进程数；1 表示不并行。<br /> 默认：1<br /> 类型：整数<br /> 取值：≥ 1 |
+
+### prefit \{#prefit\}
+
+| 配置项 |  |
+| --- | --- |
+| `enabled` | 含义：是否在采样前自动优化 SED 初值；还需 runs 大于 0。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `runs` | 含义：自动优化的轮数；0 表示跳过，不影响窗口中的拟合按钮。<br /> 默认：3<br /> 类型：整数<br /> 取值：≥ 0 |
+| `maxiter` | 含义：每轮优化的最大迭代次数，也适用于窗口内的拟合。<br /> 默认：800<br /> 类型：整数<br /> 取值：≥ 1 |
+| `maxfev` | 含义：每轮优化中目标函数的最大计算次数，也适用于窗口内的拟合。<br /> 默认：2500<br /> 类型：整数<br /> 取值：≥ 1 |
+| `adaptive` | 含义：是否根据待优化参数的数量，自动调整 Nelder–Mead 算法系数。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `xatol` | 含义：优化器判断参数收敛的绝对容差，按归一化坐标计算；数值越小，收敛要求越严格。<br /> 默认：0.001<br /> 类型：浮点数<br /> 取值：正常使用取大于 0 的有限值 |
+| `fatol` | 含义：优化器判断目标函数收敛的绝对容差；目标函数为 −2 ln P，P 为后验概率密度。<br /> 默认：0.01<br /> 类型：浮点数<br /> 取值：正常使用取大于 0 的有限值 |
+| `walker_trials` | 含义：初值无效时，随机寻找有效采样起点的最多尝试次数。<br /> 默认：quick 为 50；science 为 200<br /> 类型：整数<br /> 取值：≥ 1 |
+
+### visualization \{#visualization\}
+
+| 配置项 |  |
+| --- | --- |
+| `enabled` | 含义：是否打开交互窗口。background 为 true 时不打开窗口；其他情况下，命令行 `--visualize` 或 `--no-visualize` 的设置优先生效。<br /> 默认：false<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `parameters` | 含义：窗口中显示和优化的参数，按列表顺序排列；未列出的参数在窗口优化阶段保持初值。<br /> 默认：九个辐射参数及 delta_comp，顺序见下文<br /> 类型：字符串列表<br /> 取值：从当前模型的 18（PAge）或 17（LCDM）个参数中选择，也可用 cosmology 展开宇宙学参数；至少 1 项，不重复 |
+| `save_file` | 含义：保存初值的 YAML 文件名，存入 output.directory；下次可用 `--config` 加载。<br /> 默认：visual_initial_parameters.yaml<br /> 类型：路径字符串<br /> 取值：输出目录内的非空相对文件名；不能用绝对路径或 `..` |
+
+### opacity \{#opacity\}
+
+| 配置项 |  |
+| --- | --- |
+| `accuracy` | 含义：积分精度档位：quick、standard 或 science。配置文件中手动填写的网格设置优先生效。<br /> 默认：随 profile 选择 quick 或 science<br /> 类型：字符串<br /> 取值：quick、standard 或 science |
+| `engine` | 含义：计算程序：packaged 为当前移植版，legacy 为原参考版。<br /> 默认：packaged<br /> 类型：字符串<br /> 取值：packaged 或 legacy |
+| `redshift_step` | 含义：红移网格的间隔；越小，网格越密。<br /> 默认：quick 为 0.08；science 为 0.02<br /> 类型：浮点数<br /> 取值：大于 0 |
+| `integration_points` | 含义：EBL 积分使用的网格点数。<br /> 默认：quick 为 140；science 为 600<br /> 类型：整数<br /> 取值：≥ 2 |
+| `mu_points` | 含义：光子碰撞角积分的取样点数，按角度余弦 μ 取样。<br /> 默认：quick 为 12；science 为 24<br /> 类型：整数<br /> 取值：≥ 4 |
+| `min_energy_tev` | 含义：开始计算吸收的最低能量，单位 TeV；更低能量的光深设为 0。<br /> 默认：0.001<br /> 类型：浮点数<br /> 取值：正常使用取大于 0 的有限值 |
+| `tau_scale` | 含义：光深的整体倍数；1 表示不调整。<br /> 默认：1<br /> 类型：浮点数<br /> 取值：物理上取 ≥ 0；0 表示无 EBL 衰减 |
+| `attenuation` | 含义：是否计入 EBL 对源辐射的吸收。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `cache_size` | 含义：缓存光深结果的最大条数，用于减少重复计算。<br /> 默认：16<br /> 类型：整数<br /> 取值：≥ 1 |
+| `uncertainty.propagate` | 含义：是否把光深的不确定性计入 SED 的拟合误差。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `uncertainty.mode` | 含义：在每个宇宙学参数点重新计算光深的误差响应。<br /> 默认：`exact_linear_response`<br /> 类型：字符串<br /> 设置：`exact_linear_response` |
+
+### sed \{#sed\}
+
+| 配置项 |  |
+| --- | --- |
+| `synchrotron_self_absorption` | 含义：是否计入同步自吸收，即源内电子对同步辐射的吸收。true 开启，false 关闭；主要影响低频谱。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+
+### parameters \{#parameters\}
+
+每个拟合参数均可设置以下五个配置项。其中，init、prior 和 scatter 与该参数使用相同的数值坐标和单位。
+
+| 配置项 |  |
+| --- | --- |
+| `init` | 含义：拟合起始值，须在 prior 范围内。<br /> 默认：各参数默认初值见下表<br /> 类型：浮点数<br /> 取值：有限数值，位于所设 prior 内；采样起点应避开端点 |
+| `prior` | 含义：允许的取值范围，写为 [下限, 上限]；区间内采用均匀先验。<br /> 默认：各参数默认先验见下表<br /> 类型：两个浮点数的列表<br /> 取值：[下限, 上限]，两端为有限数且下限 &lt; 上限 |
+| `scatter` | 含义：采样起点在初值周围的散布，不是后验误差。对于九个辐射参数，省略本项或设为 null 且已设置 prior 时，程序会根据先验宽度自动设置；其余参数沿用内置值。<br /> 默认：省略，由程序设置<br /> 类型：浮点数或 null<br /> 取值：有限正数或 null；null 表示按内置规则设置 |
+| `label` | 含义：参数的说明名称。<br /> 默认：该参数内置的英文说明名称<br /> 类型：字符串<br /> 取值：自定义说明文字；仅改变标签 |
+| `unit` | 含义：参数单位的文字说明，不会自动换算数值；空字符串沿用原显示。<br /> 默认：t0 为 Gyr；H0 为 km s⁻¹ Mpc⁻¹；log10_B 为 G；log10_R 为 cm；其余为空字符串<br /> 类型：字符串<br /> 取值：单位文字或空字符串；不改变物理单位或数值 |
+
+PAge+SED+EBL 有 18 个联合参数，LCDM+SED+EBL 有 17 个。下表合并列出两种模型；t0、q0 仅用于 PAge，Om0 仅用于 LCDM。
+
+表中 `init` 和 `prior` 为默认初值及先验范围；`unit` 说明参数的单位或对数取值所用的单位约定。
+
+| 参数 | 物理含义及默认取值 |
+| --- | --- |
+| `t0` | 含义：当前宇宙年龄，仅用于 PAge。<br /> 类型：浮点数<br /> `init`：13.72<br /> `unit`：Gyr（十亿年）<br /> `prior`：(11.5, 15.5) |
+| `H0` | 含义：当前宇宙膨胀率，即哈勃常数。<br /> 类型：浮点数<br /> `init`：69.1（PAge）；70.0（LCDM）<br /> `unit`：km s⁻¹ Mpc⁻¹<br /> `prior`：(50, 90) |
+| `q0` | 含义：当前减速参数，仅用于 PAge；负值表示加速膨胀。<br /> 类型：浮点数<br /> `init`：-0.471<br /> `unit`：无量纲<br /> `prior`：(-1.2, 0.5) |
+| `Om0` | 含义：当前物质密度占比，仅用于 LCDM。<br /> 类型：浮点数<br /> `init`：0.3<br /> `unit`：无量纲<br /> `prior`：(0.1, 0.9) |
+| `MB` | 含义：Ia 型超新星的绝对星等，用于确定距离尺度。<br /> 类型：浮点数<br /> `init`：-19.377<br /> `unit`：mag<br /> `prior`：(-20.2, -18.6) |
+| `delta` | 含义：类星体关系的内禀散布，即观测误差之外的散布。<br /> 类型：浮点数<br /> `init`：0.2248<br /> `unit`：dex（以 10 为底的对数单位）<br /> `prior`：(0.01, 0.5) |
+| `beta` | 含义：类星体 X 射线与紫外对数光度关系的截距，决定关系线的整体位置。<br /> 类型：浮点数<br /> `init`：7.68<br /> `unit`：无量纲（采用代码中的对数光度约定）<br /> `prior`：(4, 15) |
+| `gamma` | 含义：类星体光度关系的斜率，决定关系线的倾斜程度；不是电子洛伦兹因子。<br /> 类型：浮点数<br /> `init`：0.579<br /> `unit`：无量纲<br /> `prior`：(0.4, 0.8) |
+| `alpha` | 含义：控制类星体光度关系随红移的变化，对应 α ln(5+z) 项。<br /> 类型：浮点数<br /> `init`：0.672<br /> `unit`：无量纲<br /> `prior`：(-1, 3) |
+| `log10_k` | 含义：电子能谱归一化 k 的常用对数（以 10 为底）；k 控制电子分布的整体幅度。<br /> 类型：浮点数<br /> `init`：-5.885<br /> `unit`：无量纲（k 以 cm⁻³ 为单位取数值）<br /> `prior`：[-14, 4] |
+| `s` | 含义：LPPL 电子能谱低能段的幂律指数，控制低能谱的陡峭程度。<br /> 类型：浮点数<br /> `init`：2.558<br /> `unit`：无量纲<br /> `prior`：[1, 4] |
+| `r` | 含义：LPPL 电子能谱高能段的曲率，控制高能谱的弯曲程度。<br /> 类型：浮点数<br /> `init`：0.645<br /> `unit`：无量纲<br /> `prior`：[0.01, 2]；还须满足 r &gt; 0 |
+| `log10_gamma_0` | 含义：转折电子洛伦兹因子 γ₀ 的常用对数（以 10 为底）；γ₀ 标记电子谱形的转折位置。<br /> 类型：浮点数<br /> `init`：4.253<br /> `unit`：无量纲<br /> `prior`：[2, 7]；还须满足 γ<sub>min</sub> &lt; γ₀ &lt; γ<sub>max</sub> |
+| `log10_gamma_min` | 含义：最小电子洛伦兹因子的常用对数（以 10 为底），用于设置电子能量下限。<br /> 类型：浮点数<br /> `init`：1.631<br /> `unit`：无量纲<br /> `prior`：[0, 4]；还须满足 γ<sub>min</sub> &lt; γ₀ &lt; γ<sub>max</sub> |
+| `log10_gamma_max` | 含义：最大电子洛伦兹因子的常用对数（以 10 为底），用于设置电子能量上限。<br /> 类型：浮点数<br /> `init`：7.295<br /> `unit`：无量纲<br /> `prior`：[4, 8.5]；还须满足 γ<sub>min</sub> &lt; γ₀ &lt; γ<sub>max</sub> |
+| `delta_D` | 含义：多普勒因子，描述辐射区运动引起的频率变化和增亮。<br /> 类型：浮点数<br /> `init`：29.005<br /> `unit`：无量纲<br /> `prior`：[5, 70]；计算喷流功率时还须大于 1 |
+| `log10_B` | 含义：磁场强度 B 的常用对数（以 10 为底）。<br /> 类型：浮点数<br /> `init`：-0.584<br /> `unit`：无量纲（B 以 G 为单位取数值）<br /> `prior`：[-4, 1] |
+| `log10_R` | 含义：辐射区半径 R 的常用对数（以 10 为底）。<br /> 类型：浮点数<br /> `init`：16.7<br /> `unit`：无量纲（R 以 cm 为单位取数值）<br /> `prior`：[14, 19] |
+| `delta_comp` | 含义：EBL 吸收修正量；0 不调整，正值增强、负值减弱吸收。有效光深为 `tau_scale` × (1 + `delta_comp`) × τ。<br /> 类型：浮点数<br /> `init`：0<br /> `unit`：无量纲<br /> `prior`：[-0.9, 0.9]；还须满足 `delta_comp` &gt; −1 |
+
+### output \{#output\}
+
+| 配置项 |  |
+| --- | --- |
+| `directory` | 含义：输出文件夹；相对路径从启动目录查找，命令行 `--out` 的设置优先。<br /> 默认：legacy_fit_output<br /> 类型：路径字符串<br /> 取值：可写目录的绝对或相对路径；不存在时创建<br /> 本例：results/FL16Y_J0159_yaml_visual |
+| `corner_plot` | 含义：是否生成联合参数角图和 SED 参数角图。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `sed_plot` | 含义：是否生成 SED 拟合图。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `supplementary_files` | 含义：是否输出补充文件。false 时省略补充 CSV 和重复的 PNG；保留综合统计表、PDF 及四张关系图 PNG。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `energy_points_plot` | 含义：绘制 SED 曲线所用的能量网格点数。<br /> 默认：quick 为 300；science 为 800<br /> 类型：整数<br /> 取值：配置允许 ≥ 1；绘制曲线至少应取 2 |
+| `energy_points_peak` | 含义：搜索能谱峰值所用的能量网格点数。<br /> 默认：quick 为 800；science 为 1500<br /> 类型：整数<br /> 取值：配置允许 ≥ 1；搜索峰值至少应取 2 |
+| `derived_chunk_size` | 含义：计算派生物理量时，每批处理的样本数。<br /> 默认：256<br /> 类型：整数<br /> 取值：≥ 1 |
+
+## 2. 结果说明 \{#outputs\}
+
+以下介绍输出目录中的文本和表格文件。文件名中的 `Source_Name` 是 `source.name` 指定的源名称，`quick` 是运行档位标签。
+
+### 配置与日志文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `legacy_fit_config.yaml` | 本次启动配置的完整副本，用于复现设置；不代表最佳拟合参数。 |
+| `visual_initial_parameters.yaml` | 窗口保存的配置和初值，可用于下次运行。 |
+| `legacy_fit_overrides.json` | 传给拟合程序的内部设置，用于排查配置是否正确传递。 |
+| `legacy_fit_console.log` | 运行记录，包括初始化、采样进度、警告和错误。 |
+| `Source_Name_joint_quick_results.txt` | 结果总览，包括运行设置、接受率、MAP 点统计量、参数和派生量。 |
+
+### 采样链
+
+文件：`Source_Name_joint_quick_chain.csv`
+
+该文件记录正式采样阶段保留的参数样本及其对数后验概率密度（`log_probability`）。
+
+各参数列的含义与单位见前文[参数说明](#parameters)；`log_probability` 为该组参数的对数后验概率密度，即对数似然与对数先验之和。
+
+### 拟合参数结果
+
+文件：`Source_Name_joint_quick_fit_parameter_summary.csv`
+
+该文件为拟合参数汇总文件，记录各参数的估计值及其不确定性区间。
+
+| 列名 | 含义与读法 |
+| --- | --- |
+| `parameter` | 本行参数或派生量的名称。 |
+| `status` | sampled：参与采样；fixed：固定不变；derived_physical_quantity：由拟合参数计算的派生量。 |
+| `p16` | 第 16 百分位数，与 p84 一起给出中间约 68% 的样本范围。 |
+| `median` | 中位数，即第 50 百分位数，表示结果的中心位置。 |
+| `p84` | 第 84 百分位数，为上述约 68% 区间的上界。 |
+| `err_minus` | 中位数到下界的距离：median − p16。 |
+| `err_plus` | 中位数到上界的距离：p84 − median。 |
+| `MAP` | 保留样本中，联合后验密度最高的那组参数值；派生量也在该组参数处计算。 |
+
+### 派生物理量 \{#derived-quantities\}
+
+| 派生量名称 | 含义与作用 |
+| --- | --- |
+| `U_B` | 单位体积内的磁场能量，erg cm⁻³；U<sub>B</sub> = B²/(8π)。 |
+| `U_e` | 单位体积内的辐射电子能量，erg cm⁻³；由电子能谱积分得到。 |
+| `U_e_over_U_B` | 电子与磁场能量密度之比 U<sub>e</sub>/U<sub>B</sub>；大于 1 表示电子项较高，小于 1 表示磁场项较高。 |
+| `n_e_total` | γ<sub>min</sub> 至 γ<sub>max</sub> 范围内的辐射电子总数密度，cm⁻³。 |
+| `U_p` | 冷质子能量密度，erg cm⁻³；假定每个辐射电子对应一个冷质子。 |
+| `P_B` | 磁场携带的单侧喷流功率，erg s⁻¹。 |
+| `P_e` | 辐射电子携带的单侧喷流功率，erg s⁻¹。 |
+| `P_p` | 冷质子携带的单侧喷流功率，erg s⁻¹；取决于所假定的质子数量。 |
+| `P_jet` | 总单侧喷流功率，erg s⁻¹；P<sub>jet</sub> = P<sub>B</sub> + P<sub>e</sub> + P<sub>p</sub>，未另加辐射功率。 |
+
+### 综合统计表 \{#fit-statistics\}
+
+文件：`Source_Name_joint_quick_fit_statistics_all.csv`
+
+该表为综合统计表，记录在同一联合最大后验（MAP）点计算的整体及各类数据的拟合统计量。
+
+| scope | 数据范围 | PAge 参数数 | LCDM 参数数 |
+| --- | --- | --- | --- |
+| `joint_total` | 全部联合数据 | 18 | 17 |
+| `SED_only` | 九个辐射参数及 delta_comp | 10 | 10 |
+| `Hz_only` | 宇宙学参数 | 3 | 2 |
+| `SNe_only` | 宇宙学参数及 MB | 4 | 3 |
+| `QSO_only` | 宇宙学参数及 delta、beta、gamma、alpha | 7 | 6 |
+
+| 列 | 含义 |
+| --- | --- |
+| `N_data` | 参与本组似然计算的数据点数。 |
+| `N_free_parameters` | 本组统计计入的参数个数 k。 |
+| `degrees_of_freedom` | 自由度，即 N_data − N_free_parameters。 |
+| `chi_square_MAP` | MAP 点的残差卡方，衡量模型与数据的偏差。 |
+| `reduced_chi_square_MAP` | 约化卡方，即 chi_square_MAP / (N − k)。 |
+| `chi_square_SED_gt10GeV_MAP` | 观测能量大于 10 GeV 的 SED 探测点卡方，使用拟合中的总误差。仅填在 SED_only 行；没有高能探测点时留空。 |
+| `log_likelihood_MAP` | MAP 点的自然对数似然 ln L。 |
+| `log10_likelihood_MAP` | MAP 点以 10 为底的对数似然 log₁₀L。 |
+| `likelihood_MAP` | MAP 点的似然值 L；数值过小时可能存为 0，建议优先查看对数似然。 |
+| `minus2_log_likelihood_MAP` | 自然对数似然乘以 −2，即 −2 ln L。 |
+| `AIC_MAP` | 信息准则 AIC = 2k − 2 ln L。 |
+| `AICc_MAP` | 小样本修正 AICc = AIC + 2k(k+1)/(N−k−1)。 |
+| `BIC_MAP` | 信息准则 BIC = k ln N − 2 ln L。 |
+| `AIC_chi2_only_MAP` | 仅用残差卡方计算的辅助指标：χ² + 2k。 |
+| `BIC_chi2_only_MAP` | 仅用残差卡方计算的辅助指标：χ² + k ln N。 |
+| `normalization_term_MAP` | −2 ln L − χ²，即残差卡方之外的似然归一化项。 |
+| `log_probability_MAP` | 对数似然加对数先验。联合行含全部先验，SED 行含 delta_comp 先验；三组观测的区间先验在允许范围内贡献为 0。 |
+
+## 3. 生成图片的作用与读法 \{#figures\}
+
+以下展示上述配置文件在 PAge 模型、`quick` 模式下生成的七张结果图，用于说明各图的内容与读法。文件名中的 `Source_Name` 表示拟合目标的源名。
+
+### 图 1 H(z) 拟合与残差 \{#figure-1\}
+
+文件：`Source_Name_joint_quick_01_Hz_fit.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/hz-fit-406f9150.png" target="_blank" rel="noopener"><img src="/images/configuration/hz-fit-406f9150.png" alt="H(z) 拟合与残差" loading="lazy" width="2259" height="1813" /></a>
+<figcaption><a href="/images/configuration/hz-fit-406f9150.png" target="_blank" rel="noopener">查看 PNG 原图</a></figcaption>
+</figure>
+
+**作用：** 检查 PAge 模型能否描述不同红移处的宇宙膨胀率。
+
+**图中内容：** 横轴为红移 z，纵轴为 H(z)，单位 km s⁻¹ Mpc⁻¹。两组点分别对应独立误差和相关误差数据。绿色曲线使用后验中位参数；下方 ΔH 为观测值减模型值。
+
+**怎么看：** 检查曲线是否符合数据趋势、残差是否围绕零分布。若残差在一段红移范围内持续偏正或偏负，可能存在系统偏差。拟合程度还需结合 Hz_only 行的统计量判断。
+
+### 图 2 超新星哈勃图 \{#figure-2\}
+
+文件：`Source_Name_joint_quick_02_SN_mu_fit.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sn-fit.png" target="_blank" rel="noopener"><img src="/images/configuration/sn-fit.png" alt="超新星哈勃图" loading="lazy" width="2221" height="1813" /></a>
+<figcaption><a href="/images/configuration/sn-fit.png" target="_blank" rel="noopener">查看 PNG 原图</a></figcaption>
+</figure>
+
+**作用：** 检查 PAge 光度距离预测是否与 Ia 型超新星亮度随红移的变化相符。
+
+**图中内容：** 横轴为红移 z，纵轴为距离模数 μ（mag）。观测 μ 为校正视星等减去中位 M<sub>B</sub>；黑线使用 PAge 中位参数。下方 Δμ 为观测值减模型值。
+
+**怎么看：** 检查残差是否围绕零分布，以及是否随红移呈现系统变化。误差棒未完整体现数据点之间的误差关联。
+
+### 图 3 类星体 X 射线流量预测与观测 \{#figure-3\}
+
+文件：`Source_Name_joint_quick_03_quasar_logFX_pred_vs_obs.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/quasar-flux.png" target="_blank" rel="noopener"><img src="/images/configuration/quasar-flux.png" alt="类星体 X 射线流量预测与观测" loading="lazy" width="1871" height="1812" /></a>
+<figcaption><a href="/images/configuration/quasar-flux.png" target="_blank" rel="noopener">查看 PNG 原图</a></figcaption>
+</figure>
+
+**作用：** 直接检查类星体关系对 X 射线流量的预测能力。
+
+**图中内容：** 横轴为预测 log₁₀F<sub>X</sub>，纵轴为观测 log₁₀F<sub>X</sub>，虚线表示两者相等。预测由中位参数、紫外流量、红移和 PAge 距离计算；误差棒表示流量测量误差的影响。
+
+**怎么看：** 点在虚线上方表示预测偏低，下方表示预测偏高。整体偏离或呈弯曲趋势，可能提示系统偏差。由于存在内禀散布，数据点不必全部落在虚线上。
+
+### 图 4 类星体光度关系与残差 \{#figure-4\}
+
+文件：`Source_Name_joint_quick_04_quasar_luminosity_relation_3d_1sigma_2sigma.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/quasar-luminosity.png" target="_blank" rel="noopener"><img src="/images/configuration/quasar-luminosity.png" alt="类星体光度关系与残差" loading="lazy" width="2062" height="1928" /></a>
+<figcaption><a href="/images/configuration/quasar-luminosity.png" target="_blank" rel="noopener">查看 PNG 原图</a></figcaption>
+</figure>
+
+**作用：** 检查扣除红移演化项后，X 射线与紫外光度是否符合拟合关系。
+
+**图中内容：** 横轴为 log₁₀L<sub>UV</sub>，纵轴为 log₁₀L′<sub>X</sub> = log₁₀L<sub>X</sub> − α ln(5+z)。黑线为 β + γ log₁₀L<sub>UV</sub>，阴影由 β、γ 的样本生成；下方为残差。光度和演化修正使用中位参数，误差棒只计入流量测量误差。
+
+深色阴影（1σ）表示拟合曲线的约 68% 可信区间，浅色阴影（2σ）表示约 95% 可信区间，分别取后验曲线的第 16–84 和 2.5–97.5 百分位数；它们反映拟合关系的不确定性，并非观测点的分布范围。
+
+**怎么看：** gamma 控制斜率，beta 控制截距。若残差随光度呈现系统变化，说明直线关系可能不足以描述数据。
+
+### 图 5 联合参数角图 \{#figure-5\}
+
+文件：`Source_Name_joint_quick_corner.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/joint-corner.pdf" target="_blank" rel="noopener"><img src="/images/configuration/joint-corner.svg" alt="18 个联合参数的角图" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/joint-corner.pdf" target="_blank" rel="noopener">查看 PDF 原图</a></figcaption>
+</figure>
+
+**作用：** 查看 18 个拟合参数的可能范围，以及它们之间的相关性。
+
+**图中内容：** 对角线展示单个参数的分布，下三角展示成对参数的分布；内外等高线包含约 68% 和 95% 的联合概率。参数名称与采样链一致，log10 参数仍用对数坐标。
+
+**怎么看：** 分布较宽表示约束较弱；等高线细长且倾斜表示参数相互补偿；多个峰可能对应多种解；分布贴近先验边界时，应检查先验范围。
+
+### 图 6 SED 辐射参数角图 \{#figure-6\}
+
+文件：`Source_Name_joint_quick_sed_corner.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sed-corner.pdf" target="_blank" rel="noopener"><img src="/images/configuration/sed-corner.svg" alt="九个 SED 辐射参数的角图" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/sed-corner.pdf" target="_blank" rel="noopener">查看 PDF 原图</a></figcaption>
+</figure>
+
+**作用：** 集中查看九个辐射参数的范围及相互补偿关系。
+
+**图中内容：** 从同一联合后验中取 $\log_{10} k$、$s$、$r$、$\log_{10}\gamma_0$、$\log_{10}\gamma_{\min}$、$\log_{10}\gamma_{\max}$、$\delta_D$、$\log_{10} B$、$\log_{10} R_b$。读法与联合角图相同，不包含宇宙学、类星体参数及 $\delta_{\mathrm{comp}}$。
+
+**怎么看：** 参考[图 5](#figure-5)。
+
+### 图 7 多波段 SED 与 EBL 吸收 \{#figure-7\}
+
+文件：`Source_Name_joint_sed_ebl_plot_quick.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sed-ebl.pdf" target="_blank" rel="noopener"><img src="/images/configuration/sed-ebl.svg" alt="多波段 SED 与 EBL 吸收" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/sed-ebl.pdf" target="_blank" rel="noopener">查看 PDF 原图</a></figcaption>
+</figure>
+
+**作用：** 检查模型与多波段 SED 是否相符，并识别受吸收影响的能段。
+
+**图中内容：** 横轴为观测光子能量 E（eV），纵轴为 νF<sub>ν</sub>（erg cm⁻² s⁻¹），均用对数坐标。点及误差棒为探测数据，倒三角为上限。黑实线为联合 MAP 点的吸收后模型，灰虚线为未计入同步自吸收（SSA）和 EBL 吸收的本征谱。
+
+**怎么看：** 低能峰主要来自 Syn，高能峰主要来自 SSC。检查模型是否符合测量点。
+
+</div>

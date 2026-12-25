@@ -1,0 +1,339 @@
+cosmoebl.sed:
+  en: |-
+    One-zone synchrotron + SSC forward modelling of blazar SEDs with agnpy (the ``sed`` extra).
+
+    The only subpackage that imports ``agnpy`` and ``astropy``. Install with the
+    ``sed`` extra.
+  zh: |-
+    用 agnpy 对耀变体 SED 做单区同步辐射 + SSC 正向建模（``sed`` 可选依赖）。
+
+    唯一导入 ``agnpy`` 和 ``astropy`` 的子包。安装时需带上 ``sed`` 可选依赖。
+cosmoebl.sed.derived:
+  en: |-
+    Energy densities and jet powers implied by a fitted emission region.
+
+    These are what an SED fit is usually for. The spectral parameters themselves
+    are hard to compare between sources; the energetics are not.
+
+        U_B = B^2 / (8 pi)
+        U_e = m_e c^2 integral gamma n_e(gamma) dgamma
+        n_e = integral n_e(gamma) dgamma
+        U_p = m_p c^2 n_e * (protons per electron)
+        P_i = pi R_b^2 Gamma^2 beta c U_i
+
+    with ``Gamma = delta_D`` and ``R_b`` taken straight from the fitted parameter,
+    matching `cosmoebl.sed.model.build_blob`.
+
+    Two things are worth saying out loud rather than leaving in the algebra.
+
+    The proton term is an assumption, not a measurement. A leptonic SED constrains
+    electrons; the protons are invisible to it. One cold proton per radiating
+    electron is the usual convention and is what ``protons_per_electron`` defaults
+    to, but it frequently dominates ``P_jet``, so a jet power quoted from a
+    leptonic fit is a statement about that assumption as much as about the source.
+    It is a named argument here so that it can be varied rather than buried.
+
+    The electron density comes from the distribution object itself. The original
+    code carried a second, independent implementation of the same log-parabolic
+    form for this calculation, which is exactly the kind of duplicate that drifts
+    without anything failing.
+  zh: |-
+    由拟合出的辐射区推出的能量密度与喷流功率。
+
+    SED 拟合通常就是为了这些量。谱参数本身很难在不同源之间比较；能量学量则不然。
+
+        U_B = B^2 / (8 pi)
+        U_e = m_e c^2 integral gamma n_e(gamma) dgamma
+        n_e = integral n_e(gamma) dgamma
+        U_p = m_p c^2 n_e * (protons per electron)
+        P_i = pi R_b^2 Gamma^2 beta c U_i
+
+    其中 ``Gamma = delta_D``，``R_b`` 直接取自拟合参数，
+    与 `cosmoebl.sed.model.build_blob` 一致。
+
+    有两点值得明说，而不是留在代数式里。
+
+    质子项是一个假设，不是测量。轻子模型的 SED 约束的是电子；质子对它不可见。
+    每个辐射电子配一个冷质子是通常的约定，也是 ``protons_per_electron`` 的默认值，
+    但质子项常常在 ``P_jet`` 中占主导，因此由轻子模型拟合给出的喷流功率，
+    既是关于源的陈述，也同样是关于这个假设的陈述。
+    这里把它设为具名参数，是为了能改变它，而不是把它埋起来。
+
+    电子数密度直接取自分布对象本身。原始代码为这项计算另带了一份
+    同一对数抛物线形式的独立实现，而这恰恰是那种会悄悄漂移、却没有任何东西报错的重复。
+cosmoebl.sed.derived.DEFAULT_N_INTEGRATION:
+  en: |-
+    Logarithmic nodes across the electron Lorentz-factor range.
+
+    Trapezoid on a log grid converges as 1/n^2. Against a 2e6-node reference at
+    the SSC initial values in `configs/priors.yaml`:
+
+        n =    400   U_e 3.6e-04   n_e 8.1e-04   P_jet 7.8e-04
+        n =   1500   U_e 2.5e-05   n_e 5.7e-05   P_jet 5.5e-05
+        n =  20000   U_e 1.4e-07   n_e 3.2e-07   P_jet 3.1e-07
+
+    1500 is the value the research code used; at 6e-5 it is orders of magnitude
+    below the parameter uncertainties these numbers carry, so it is kept.
+  zh: |-
+    覆盖电子洛伦兹因子范围的对数节点数。
+
+    对数网格上的梯形积分按 1/n^2 收敛。以 2e6 个节点的结果为参照，
+    在 `configs/priors.yaml` 中的 SSC 初值处：
+
+        n =    400   U_e 3.6e-04   n_e 8.1e-04   P_jet 7.8e-04
+        n =   1500   U_e 2.5e-05   n_e 5.7e-05   P_jet 5.5e-05
+        n =  20000   U_e 1.4e-07   n_e 3.2e-07   P_jet 3.1e-07
+
+    1500 是原始研究代码使用的值；其误差为 6e-5，比这些量所带的参数不确定度
+    低几个数量级，因此保留。
+cosmoebl.sed.derived.JetEnergetics:
+  en: Energy densities in erg cm^-3 and one-sided jet powers in erg s^-1.
+  zh: 能量密度，单位 erg cm^-3；单侧喷流功率，单位 erg s^-1。
+cosmoebl.sed.derived.JetEnergetics.as_legacy_dict:
+  en: The same numbers under the original pipeline's column names.
+  zh: 同样的数值，采用原始流程的列名。
+cosmoebl.sed.derived.jet_energetics:
+  en: |-
+    Derive the energetics of one fitted emission region.
+
+    Raises
+    ------
+    ValueError
+        If ``delta_D <= 1``, where the bulk speed is not relativistic and
+        ``beta = sqrt(1 - 1/Gamma^2)`` has no meaning as a jet velocity.
+  zh: |-
+    推出一个拟合辐射区的能量学量。
+
+    异常
+    ------
+    ValueError
+        当 ``delta_D <= 1`` 时抛出：此时整体运动速度不是相对论性的，
+        ``beta = sqrt(1 - 1/Gamma^2)`` 作为喷流速度没有意义。
+cosmoebl.sed.electron:
+  en: |-
+    The log-parabolic power-law electron distribution.
+
+    Below a break Lorentz factor the distribution is a power law; above it the
+    index grows logarithmically, which is what a spectrum shaped by acceleration
+    plus cooling or energy diffusion looks like:
+
+        n(gamma) = k (gamma/gamma_0)^-s                               gamma <= gamma_0
+        n(gamma) = k (gamma/gamma_0)^-[s + r log10(gamma/gamma_0)]    gamma >  gamma_0
+
+    between ``gamma_min`` and ``gamma_max``, and zero outside.
+
+    The curvature ``r`` is the physical parameter and the one that gets sampled.
+    agnpy's ``BrokenPowerLaw`` signature nevertheless demands a slot called
+    ``p2``, so this class carries ``p2 = 1 + r`` purely to satisfy that plumbing.
+    It is never an independent degree of freedom, and `r` is the attribute
+    to read.
+
+    Why the SSA integrand is overridden
+    -----------------------------------
+    Synchrotron self-absorption needs ``gamma^2 d[n(gamma)/gamma^2]/dgamma``, and
+    agnpy's ``BrokenPowerLaw`` supplies one derived from a broken *power law*.
+    Inheriting it would silently treat the curved branch as a power law of index
+    ``p2``, giving a wrong absorption coefficient with no error anywhere. The
+    analytic form for this distribution follows from
+
+        d ln n / d ln gamma = -s - 2 r log10(gamma/gamma_0)
+
+    -- note the factor of two, which comes from differentiating an exponent that
+    is itself logarithmic in gamma, and is the easiest thing here to get wrong.
+  zh: |-
+    对数抛物线型幂律电子分布。
+
+    在折断洛伦兹因子以下，分布是幂律；在其以上，谱指数按对数增长，
+    这正是由加速加上冷却或能量扩散塑造出的谱的样子：
+
+        n(gamma) = k (gamma/gamma_0)^-s                               gamma <= gamma_0
+        n(gamma) = k (gamma/gamma_0)^-[s + r log10(gamma/gamma_0)]    gamma >  gamma_0
+
+    范围在 ``gamma_min`` 与 ``gamma_max`` 之间，范围外为零。
+
+    曲率 ``r`` 才是物理参数，也是被采样的那个。但 agnpy 的 ``BrokenPowerLaw``
+    签名要求一个名为 ``p2`` 的位置，所以本类带着 ``p2 = 1 + r``，纯粹是为了满足这套接口。
+    它从来不是独立的自由度，应读取的属性是 `r`。
+
+    为什么要重写 SSA 被积函数
+    ------------------------------
+    同步自吸收需要 ``gamma^2 d[n(gamma)/gamma^2]/dgamma``，而 agnpy 的
+    ``BrokenPowerLaw`` 提供的版本是从折断*幂律*推出的。继承它就会悄无声息地
+    把弯曲的那一支当作指数为 ``p2`` 的幂律处理，给出错误的吸收系数，且任何地方都不报错。
+    这个分布的解析形式由下式得出
+
+        d ln n / d ln gamma = -s - 2 r log10(gamma/gamma_0)
+
+    ——注意其中的因子 2，它来自对一个本身就是 gamma 的对数的指数求导，
+    也是这里最容易弄错的地方。
+cosmoebl.sed.electron.LogParabolicPowerLaw:
+  en: |-
+    Power law below ``gamma_0``, log-parabola above it.
+
+    Constructed exactly like agnpy's ``BrokenPowerLaw``, with ``p2`` carrying
+    ``1 + r``. Prefer `from_curvature`, which takes ``r`` directly and
+    makes that convention explicit at the call site.
+  zh: |-
+    ``gamma_0`` 以下为幂律，以上为对数抛物线。
+
+    构造方式与 agnpy 的 ``BrokenPowerLaw`` 完全相同，由 ``p2`` 承载 ``1 + r``。
+    推荐使用 `from_curvature`，它直接接受 ``r``，并在调用处把这一约定写明。
+cosmoebl.sed.electron.LogParabolicPowerLaw.from_curvature:
+  en: Build from the physical curvature ``r`` rather than agnpy's ``p2``.
+  zh: 从物理曲率 ``r`` 而非 agnpy 的 ``p2`` 构造。
+cosmoebl.sed.electron.LogParabolicPowerLaw.r:
+  en: The high-energy curvature. ``p2`` is storage; this is the physics.
+  zh: 高能端的曲率。``p2`` 只是存储；这个才是物理量。
+cosmoebl.sed.electron.LogParabolicPowerLaw.evaluate_SSA_integrand:
+  en: |-
+    ``gamma^2 d[n/gamma^2]/dgamma``, which equals ``-(s + 2) n / gamma``.
+
+    The local index ``-d ln n / d ln gamma`` is ``s`` below the break and
+    ``s + 2 r log10(gamma/gamma_0)`` above it.
+  zh: |-
+    ``gamma^2 d[n/gamma^2]/dgamma``，等于 ``-(s + 2) n / gamma``。
+
+    局部谱指数 ``-d ln n / d ln gamma`` 在转折点以下为 ``s``，以上为 ``s + 2 r log10(gamma/gamma_0)``。
+cosmoebl.sed.electron.LogParabolicPowerLaw.SSA_integrand:
+  en: Instance wrapper, called by agnpy's Synchrotron when ``ssa=True``.
+  zh: 实例包装方法，在 ``ssa=True`` 时由 agnpy 的 Synchrotron 调用。
+cosmoebl.sed.model:
+  en: |-
+    The one-zone synchrotron + SSC forward model: one region, one electron population, the whole SED.
+
+    A single spherical region of radius ``R_b``, moving with Doppler factor
+    ``delta_D``, holding a magnetic field ``B`` and the electron distribution of
+    `cosmoebl.sed.electron`. The electrons radiate synchrotron photons, and
+    inverse-Compton scatter those same photons up to gamma-ray energies. One
+    electron population and one region account for the whole double-humped
+    spectral energy distribution.
+
+    Where the cosmology enters
+    --------------------------
+    Only through the luminosity distance: ``F = L / (4 pi D_L^2)``. That single
+    number is what couples the background expansion history to every inferred jet
+    parameter, and it is why the distance has to be an argument rather than a
+    default.
+
+    agnpy asks astropy for that distance, and astropy wants a cosmology object.
+    Rather than attaching a method to `PageCosmology` --
+    which the original script did, and which would drag astropy into a layer that
+    is meant to need only numpy and scipy -- the adapter here wraps any
+    `Cosmology` in the shape astropy expects.
+  zh: |-
+    单区同步辐射 + SSC 正向模型：一个区域、一个电子群，给出整个 SED。
+
+    一个半径为 ``R_b`` 的球形区域，以多普勒因子 ``delta_D`` 运动，内有磁场 ``B``
+    和 `cosmoebl.sed.electron` 的电子分布。电子发出同步辐射光子，
+    又把这些光子逆康普顿散射到伽马射线能段。一个电子群、一个区域，
+    就解释了整个双峰的谱能量分布。
+
+    宇宙学在哪里进入
+    --------------------
+    只通过光度距离：``F = L / (4 pi D_L^2)``。正是这一个数，
+    把背景膨胀历史与每一个推断出的喷流参数耦合起来，
+    这也是距离必须作为参数传入、而不能取默认值的原因。
+
+    agnpy 向 astropy 要这个距离，而 astropy 要的是一个宇宙学对象。
+    这里没有给 `PageCosmology` 附加一个方法（原始脚本正是这么做的，
+    而那会把 astropy 拖进一个本应只需要 numpy 和 scipy 的层），
+    而是用这里的适配器把任意 `Cosmology` 包装成 astropy 期望的形式。
+cosmoebl.sed.model.SSC_PARAMETER_NAMES:
+  en: |-
+    The nine sampled emission-region parameters, in the order the legacy vector used.
+
+    Everything downstream reads this rather than repeating the list.
+  zh: |-
+    被采样的九个辐射区参数，顺序与原始代码的参数向量一致。
+
+    下游一律读取这个列表，而不是各自重复一遍。
+cosmoebl.sed.model.SscParameters:
+  en: |-
+    One point in the nine-dimensional emission-region parameter space.
+
+    Log-sampled quantities keep their ``log10_`` names so a reader can never
+    mistake which space a number lives in; ``k`` is in cm^-3, ``B`` in gauss
+    and ``R`` in cm once exponentiated.
+  zh: |-
+    九维辐射区参数空间中的一个点。
+
+    按对数采样的量保留带 ``log10_`` 的名字，这样读者绝不会弄错一个数处在哪个空间；
+    取指数后，``k`` 的单位是 cm^-3，``B`` 是高斯，``R`` 是 cm。
+cosmoebl.sed.model.SscParameters.validate:
+  en: Reject combinations that are not a distribution at all.
+  zh: 拒绝根本构不成分布的参数组合。
+cosmoebl.sed.model.AstropyCosmologyAdapter:
+  en: |-
+    Presents a `Cosmology` the way astropy wants.
+
+    ``astropy.coordinates.Distance(z=..., cosmology=...)`` needs an object with
+    ``luminosity_distance`` returning a Quantity. This supplies exactly that
+    and nothing else, so the cosmology layer stays free of astropy.
+  zh: |-
+    把一个 `Cosmology` 呈现为 astropy 需要的样子。
+
+    ``astropy.coordinates.Distance(z=..., cosmology=...)`` 需要一个带
+    ``luminosity_distance`` 方法、返回 Quantity 的对象。本类恰好只提供这一点，
+    别无其他，因此宇宙学层可以不依赖 astropy。
+cosmoebl.sed.model.build_blob:
+  en: |-
+    Assemble the agnpy emission region.
+
+    ``Gamma`` is set equal to ``delta_D``, following the original analysis:
+    the bulk Lorentz factor is not separately constrained by a single-epoch
+    SED, and tying them removes a degenerate direction rather than adding
+    information. ``R_b`` is sampled independently -- no variability-time or
+    causality relation is imposed on it.
+  zh: |-
+    组装 agnpy 辐射区。
+
+    按原始分析的做法，``Gamma`` 取为等于 ``delta_D``：单历元 SED 无法单独约束
+    整体洛伦兹因子，把二者绑在一起是去掉一个简并方向，而不是增加信息。
+    ``R_b`` 独立采样——不对它施加任何变光时标或因果性关系。
+cosmoebl.sed.model.intrinsic_sed:
+  en: |-
+    ``nu F_nu`` in erg cm^-2 s^-1 before any extragalactic absorption.
+
+    ``ssa`` controls synchrotron self-absorption, which is a *source-internal*
+    radiative-transfer effect and belongs here; gamma-gamma absorption on the
+    EBL happens in transit and is applied afterwards by
+    `apply_attenuation`.
+
+    Turning ``ssa`` off is a diagnostic, not a modelling choice -- it produces
+    the optically thin spectrum the region would emit if it were transparent
+    at low frequency.
+  zh: |-
+    未经任何河外吸收的 ``nu F_nu``，单位 erg cm^-2 s^-1。
+
+    ``ssa`` 控制同步自吸收，这是*源内部*的辐射转移效应，应放在这里；
+    EBL 上的 γγ 吸收发生在传播途中，之后由 `apply_attenuation` 施加。
+
+    关闭 ``ssa`` 是一种诊断手段，不是建模选择——它给出的是该区域
+    假如在低频透明时会发出的光学薄谱。
+cosmoebl.sed.model.apply_attenuation:
+  en: |-
+    Attenuate an intrinsic spectrum by ``exp(-(1 + delta_comp) tau)``.
+
+    ``delta_comp`` is the free amplitude on the S21 optical depth: zero takes
+    the published prediction as it stands, negative means the data prefer less
+    absorption than it predicts.
+
+    The lever this parameter has is enormous where tau is large. At z ~ 1.68
+    the ported chain gives tau(1 TeV) ~ 20, so delta_comp = -0.767 raises the
+    predicted flux there by a factor of ~7e5. Any inference on it needs to be
+    read with that in mind.
+  zh: |-
+    用 ``exp(-(1 + delta_comp) tau)`` 衰减内禀谱。
+
+    ``delta_comp`` 是 S21 光深上的自由幅度：取零即原样采用已发表的预测，
+    取负值表示数据偏好的吸收比它预测的少。
+
+    在 tau 大的地方，这个参数的杠杆作用极大。在 z ~ 1.68 处，移植后的链给出
+    tau(1 TeV) ~ 20，因此 delta_comp = -0.767 会把那里的预测流量提高约 7e5 倍。
+    对它的任何推断都需要结合这一点来解读。
+cosmoebl.sed.electron.LogParabolicPowerLaw.gamma_0:
+  en: LPPL transition Lorentz factor in the paper's notation.
+  zh: 按论文记号定义的 LPPL 转折洛伦兹因子。
+cosmoebl.sed.electron.LogParabolicPowerLaw.s:
+  en: Low-energy electron index, stored in agnpy's compatibility slot.
+  zh: 低能电子谱指数，存储于兼容 agnpy 的字段中。

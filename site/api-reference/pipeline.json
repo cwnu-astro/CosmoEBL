@@ -1,0 +1,696 @@
+{
+  "cosmoebl.pipeline": {
+    "summary": {
+      "zh": "提供单源、批量及命令行拟合入口。",
+      "en": "Single-source, batch and command-line fitting entry points."
+    }
+  },
+  "cosmoebl.pipeline.single": {
+    "summary": {
+      "zh": "按配置执行单源联合拟合。",
+      "en": "Run a configured joint fit for one source."
+    }
+  },
+  "cosmoebl.pipeline.single.FitConfiguration": {
+    "summary": {
+      "zh": "保存单源或批量拟合所用的分析方案。",
+      "en": "Store an analysis scheme for single-source or batch fitting."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "description": {
+        "zh": "简短说明文本。",
+        "en": "Short description.",
+        "unit": "—"
+      },
+      "sample_cosmology": {
+        "zh": "是否采样 PAge 宇宙学参数。",
+        "en": "Whether to sample the PAge cosmological parameters.",
+        "unit": "—"
+      },
+      "likelihoods": {
+        "zh": "启用的似然项名称。",
+        "en": "Names of enabled likelihood terms.",
+        "unit": "—"
+      },
+      "fixed_cosmology": {
+        "zh": "固定背景的参数字典。",
+        "en": "Parameter mapping for a fixed cosmological background.",
+        "unit": "per parameter"
+      },
+      "opacity_backend": {
+        "zh": "光深后端名称。",
+        "en": "Opacity-backend name.",
+        "unit": "—"
+      },
+      "accuracy": {
+        "zh": "精度档位：quick、standard 或 science。",
+        "en": "Accuracy preset: quick, standard or science.",
+        "unit": "—"
+      },
+      "synchrotron_self_absorption": {
+        "zh": "是否计入同步自吸收。",
+        "en": "Whether to include synchrotron self-absorption.",
+        "unit": "—"
+      },
+      "priors_path": {
+        "zh": "先验配置文件路径。",
+        "en": "Prior-configuration path.",
+        "unit": "—"
+      },
+      "legacy_compatibility": {
+        "zh": "是否启用参考分析兼容设置。",
+        "en": "Whether to enable reference-analysis compatibility settings.",
+        "unit": "—"
+      },
+      "legacy_settings": {
+        "zh": "预拟合或参考运行的设置对象。",
+        "en": "Prefit or reference-run settings object.",
+        "unit": "—"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.description": {
+    "summary": {
+      "zh": "简短说明文本。",
+      "en": "Short description."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.sample_cosmology": {
+    "summary": {
+      "zh": "是否采样 PAge 宇宙学参数。",
+      "en": "Whether to sample the PAge cosmological parameters."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.likelihoods": {
+    "summary": {
+      "zh": "启用的似然项名称。",
+      "en": "Names of enabled likelihood terms."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.fixed_cosmology": {
+    "summary": {
+      "zh": "固定背景的参数字典。",
+      "en": "Parameter mapping for a fixed cosmological background."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.opacity_backend": {
+    "summary": {
+      "zh": "光深后端名称。",
+      "en": "Opacity-backend name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.accuracy": {
+    "summary": {
+      "zh": "精度档位：quick、standard 或 science。",
+      "en": "Accuracy preset: quick, standard or science."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.synchrotron_self_absorption": {
+    "summary": {
+      "zh": "是否计入同步自吸收。",
+      "en": "Whether to include synchrotron self-absorption."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.priors_path": {
+    "summary": {
+      "zh": "先验配置文件路径。",
+      "en": "Prior-configuration path."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.legacy_compatibility": {
+    "summary": {
+      "zh": "是否启用参考分析兼容设置。",
+      "en": "Whether to enable reference-analysis compatibility settings."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.legacy_settings": {
+    "summary": {
+      "zh": "预拟合或参考运行的设置对象。",
+      "en": "Prefit or reference-run settings object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitConfiguration.sampled_parameters": {
+    "summary": {
+      "zh": "参与采样的参数名称。",
+      "en": "Names of sampled parameters."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.load_configuration": {
+    "summary": {
+      "en": "Read a scheme file such as ``configs/scheme_a.yaml``.",
+      "zh": "读取一个方案文件，例如 ``configs/scheme_a.yaml``。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "configuration",
+      "zh": "已解析的分析方案配置。",
+      "en": "Parsed analysis-scheme configuration.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.pipeline.single.FitResult": {
+    "summary": {
+      "zh": "保存单源拟合结果及输出状态。",
+      "en": "Store a single-source fit result and output status."
+    },
+    "parameters": {
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "samples": {
+        "zh": "后验采样结果。",
+        "en": "Posterior-sampling result.",
+        "unit": "—"
+      },
+      "chain_path": {
+        "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+        "en": "Path to the log, configuration, chain, provenance or parameter table.",
+        "unit": "—"
+      },
+      "provenance_path": {
+        "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+        "en": "Path to the log, configuration, chain, provenance or parameter table.",
+        "unit": "—"
+      },
+      "table_path": {
+        "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+        "en": "Path to the log, configuration, chain, provenance or parameter table.",
+        "unit": "—"
+      },
+      "refusal": {
+        "zh": "未输出参数表的原因；None 表示无拒绝。",
+        "en": "Reason a parameter table could not be produced. None means it was not refused.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.pipeline.single.FitResult.source_name": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.directory": {
+    "summary": {
+      "zh": "输出目录。",
+      "en": "Output directory."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.samples": {
+    "summary": {
+      "zh": "后验采样结果。",
+      "en": "Posterior-sampling result."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.chain_path": {
+    "summary": {
+      "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+      "en": "Path to the log, configuration, chain, provenance or parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.provenance_path": {
+    "summary": {
+      "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+      "en": "Path to the log, configuration, chain, provenance or parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.table_path": {
+    "summary": {
+      "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+      "en": "Path to the log, configuration, chain, provenance or parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.refusal": {
+    "summary": {
+      "zh": "未输出参数表的原因；None 表示无拒绝。",
+      "en": "Reason a parameter table could not be produced. None means it was not refused."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.FitResult.publication_safe": {
+    "summary": {
+      "zh": "当前结果或档位是否允许输出正式参数表。",
+      "en": "Whether the current result or profile permits a formal parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.single.fit_source": {
+    "summary": {
+      "en": "Run one source through the configured scheme and write the outputs.",
+      "zh": "用配置的方案运行一个源，并写出输出。"
+    },
+    "parameters": {
+      "configuration": {
+        "zh": "拟合配置对象。",
+        "en": "Fit configuration object.",
+        "unit": "—"
+      },
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "sed_path": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "采样档位名称或 SamplingProfile 对象。",
+        "en": "Sampling-profile name or SamplingProfile instance.",
+        "unit": "—"
+      },
+      "output_directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "emulator_path": {
+        "zh": "已保存光深模拟器的文件路径。",
+        "en": "Path to a saved opacity emulator.",
+        "unit": "—"
+      },
+      "progress": {
+        "zh": "是否显示计算进度。",
+        "en": "Whether to display progress.",
+        "unit": "—"
+      },
+      "search_from": {
+        "zh": "数据搜索的起始目录。",
+        "en": "Starting directory for data-file lookup.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "单源拟合结果、文件路径及参数表拒绝原因。",
+      "en": "Single-source fit result, output paths and any reason a parameter table could not be produced.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.pipeline.batch": {
+    "summary": {
+      "zh": "读取源星表并批量运行拟合。",
+      "en": "Load a source catalogue and run batch fits."
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchEntry": {
+    "summary": {
+      "en": "One row of a source catalogue.",
+      "zh": "源星表中的一行。"
+    },
+    "parameters": {
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "sed_path": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchEntry.source_name": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchEntry.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.pipeline.batch.BatchEntry.sed_path": {
+    "summary": {
+      "zh": "SED 数据文件路径。",
+      "en": "SED data-file path."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchEntry.safe_name": {
+    "summary": {
+      "zh": "适合用作目录名的源名称。",
+      "en": "Source name suitable for use as a directory name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome": {
+    "summary": {
+      "en": "Fit status and outputs for one source.",
+      "zh": "单个源的处理结果。"
+    },
+    "parameters": {
+      "entry": {
+        "zh": "批处理星表中单个源的记录。",
+        "en": "Batch-catalogue entry for one source.",
+        "unit": "—"
+      },
+      "status": {
+        "zh": "任务状态标签。",
+        "en": "Task-status label.",
+        "unit": "—"
+      },
+      "directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "detail": {
+        "zh": "任务状态的简短说明。",
+        "en": "Short explanation of the task status.",
+        "unit": "—"
+      },
+      "elapsed_seconds": {
+        "zh": "运行耗时。",
+        "en": "Elapsed run time.",
+        "unit": "s"
+      }
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.entry": {
+    "summary": {
+      "zh": "批处理星表中单个源的记录。",
+      "en": "Batch-catalogue entry for one source."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.status": {
+    "summary": {
+      "zh": "任务状态标签。",
+      "en": "Task-status label."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.directory": {
+    "summary": {
+      "zh": "输出目录。",
+      "en": "Output directory."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.detail": {
+    "summary": {
+      "zh": "任务状态的简短说明。",
+      "en": "Short explanation of the task status."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.elapsed_seconds": {
+    "summary": {
+      "zh": "运行耗时。",
+      "en": "Elapsed run time."
+    },
+    "unit": "s"
+  },
+  "cosmoebl.pipeline.batch.BatchOutcome.produced_a_table": {
+    "summary": {
+      "zh": "是否成功输出参数表。",
+      "en": "Whether a parameter table was produced."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchSummary": {
+    "summary": {
+      "en": "Store a `BatchOutcome` for each source in a batch run, count results by status and export them to CSV.",
+      "zh": "一次批处理运行中每个源的 `BatchOutcome`，附按状态的计数与 CSV 导出。"
+    },
+    "parameters": {
+      "outcomes": {
+        "zh": "各源的批处理结果。",
+        "en": "Batch outcomes for all sources.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchSummary.outcomes": {
+    "summary": {
+      "zh": "各源的批处理结果。",
+      "en": "Batch outcomes for all sources."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.pipeline.batch.BatchSummary.count": {
+    "summary": {
+      "zh": "统计指定状态的源数。",
+      "en": "Count sources with the specified status."
+    },
+    "parameters": {
+      "status": {
+        "zh": "任务状态标签。",
+        "en": "Task-status label.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "count",
+      "zh": "具有指定状态的源数量。",
+      "en": "Number of sources with the requested status.",
+      "unit": "count"
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchSummary.n_tables": {
+    "summary": {
+      "zh": "成功输出的参数表数量。",
+      "en": "Number of parameter tables produced."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.pipeline.batch.BatchSummary.to_csv": {
+    "summary": {
+      "zh": "将批处理结果写入 CSV 文件。",
+      "en": "Write batch outcomes to a CSV file."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "写入的批处理汇总 CSV 路径。",
+      "en": "Path to the written batch-summary CSV.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.pipeline.batch.BatchSummary.report": {
+    "summary": {
+      "zh": "返回运行结果摘要。",
+      "en": "Return a run-result summary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "运行结果摘要文本。",
+      "en": "Run-result summary text.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.pipeline.batch.load_catalogue": {
+    "summary": {
+      "en": "Read the source catalogue and locate the SED file for each source.",
+      "zh": "读取源列表，并找到每个源的 SED 文件。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "sed_root": {
+        "zh": "各源 SED 文件所在目录。",
+        "en": "Root directory containing source SED files.",
+        "unit": "—"
+      },
+      "name_column": {
+        "zh": "星表中源名称列或红移列的列名。",
+        "en": "Catalogue column name for source names or redshifts.",
+        "unit": "—"
+      },
+      "redshift_column": {
+        "zh": "星表中源名称列或红移列的列名。",
+        "en": "Catalogue column name for source names or redshifts.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "entries",
+      "zh": "按星表顺序排列的源名称、红移和 SED 路径。",
+      "en": "Source names, redshifts and SED paths in catalogue order.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.pipeline.batch.fit_catalogue": {
+    "summary": {
+      "zh": "逐源执行拟合并汇总运行状态与输出文件。",
+      "en": "Fit catalogue sources and summarise run status and output files."
+    },
+    "parameters": {
+      "configuration": {
+        "zh": "拟合配置对象。",
+        "en": "Fit configuration object.",
+        "unit": "—"
+      },
+      "entries": {
+        "zh": "待拟合的源星表记录。",
+        "en": "Source-catalogue entries to fit.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "采样档位名称或 SamplingProfile 对象。",
+        "en": "Sampling-profile name or SamplingProfile instance.",
+        "unit": "—"
+      },
+      "output_root": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "emulator_path": {
+        "zh": "已保存光深模拟器的文件路径。",
+        "en": "Path to a saved opacity emulator.",
+        "unit": "—"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "skip_existing": {
+        "zh": "是否跳过已完成并保存结果的源。",
+        "en": "Whether to skip sources with completed saved results.",
+        "unit": "—"
+      },
+      "progress": {
+        "zh": "是否显示计算进度。",
+        "en": "Whether to display progress.",
+        "unit": "—"
+      },
+      "workers": {
+        "zh": "并行工作进程数。",
+        "en": "Number of worker processes.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "summary",
+      "zh": "各源拟合状态和输出信息的汇总。",
+      "en": "Fit status and output information for all sources.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.pipeline.cli": {
+    "summary": {
+      "zh": "解析并执行 cosmoebl 命令行任务。",
+      "en": "Parse and execute cosmoebl command-line tasks."
+    }
+  },
+  "cosmoebl.pipeline.cli.build_parser": {
+    "summary": {
+      "zh": "构建命令行参数解析器。",
+      "en": "Build the command-line argument parser."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "parser",
+      "zh": "cosmoebl 命令行解析器。",
+      "en": "cosmoebl command-line parser.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.pipeline.cli.main": {
+    "summary": {
+      "zh": "执行命令行任务并返回退出码。",
+      "en": "Execute a command-line task and return its exit code."
+    },
+    "parameters": {
+      "argv": {
+        "zh": "命令行参数；None 使用当前进程参数。",
+        "en": "Command-line arguments; None uses the process arguments.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "status",
+      "zh": "命令退出码，零表示成功。",
+      "en": "Command exit code; zero indicates success.",
+      "unit": "—"
+    }
+  }
+}

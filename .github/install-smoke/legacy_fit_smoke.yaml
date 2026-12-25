@@ -1,0 +1,22 @@
+# Smallest legacy-fit run that still goes through every stage a new user's
+# first run does: bundled catalogues, agnpy, the exact opacity, emcee and the
+# plots. Used by .github/workflows/install.yml; the numbers mean nothing.
+model: PAge
+profile: quick
+data:
+  sed: 'examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv'
+sampler:
+  walkers: 38
+  burn_in: 1
+  steps: 2
+  thin: 1
+prefit:
+  runs: 0
+opacity:
+  redshift_step: 0.2
+  integration_points: 40
+  mu_points: 4
+visualization:
+  enabled: false
+output:
+  directory: 'install-smoke-run'

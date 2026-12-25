@@ -1,0 +1,87 @@
+---
+title: CosmoEBL
+description: 'CosmoEBL models BL Lac SEDs, PAge or flat ΛCDM cosmological distances and EBL gamma-ray absorption together, with the S21 EBL recalibrated to the cosmology being fitted.'
+template: splash
+head:
+  - tag: title
+    content: 'CosmoEBL: self-consistent joint modelling of cosmological distances, BL Lac SEDs and EBL absorption'
+hero:
+  title: 'CosmoEBL: self-consistent joint modelling of cosmological distances, BL Lac SEDs and EBL absorption'
+  tagline: CosmoEBL is a Python scientific computing tool for the joint analysis of cosmological distances, BL Lac emission and extragalactic background light (EBL) absorption. It integrates PAge or flat ΛCDM cosmology, one-zone synchrotron (Syn) and synchrotron self-Compton (SSC) emission, and EBL absorption within a unified modelling workflow. This workflow enables the study of the multiwavelength spectral energy distributions (SEDs) of BL Lac objects.
+  actions:
+    - text: Modules and roadmap
+      link: /modules/
+      icon: right-arrow
+    - text: API reference
+      link: /api/cosmoebl/
+      variant: minimal
+      icon: open-book
+---
+
+import SscLab from '../../components/SscLab.astro';
+import Citation from '../../components/Citation.astro';
+import { FUNDING } from '../../../project.mjs';
+
+<div class="ce-pillars ce-pillars-two">
+<section>
+
+## 1.1 Science goals \{#goals\}
+
+- **Joint constraints on cosmological and emission parameters.** Combine cosmological observations with multiwavelength BL Lac SEDs to jointly constrain cosmological and source emission parameters. Assess how luminosity-distance uncertainty affects estimates of emission-model parameters and derived jet quantities, together with their uncertainties.
+- **Testing EBL absorption.** Use high-energy observations of high-redshift BL Lacs to constrain the effective γγ optical depth and assess the consistency of predicted EBL absorption with observations.
+
+</section>
+<section>
+
+## 1.2 Scientific significance and applications \{#significance\}
+
+- **Incorporating distance uncertainty into jet physics.** The luminosity distance connects the observed flux of a BL Lac to its intrinsic luminosity. Uncertainty in this distance can propagate to emission-region parameters and derived jet quantities. Joint modelling helps assess how the luminosity distance and its uncertainty affect estimates of these quantities and the precision of their constraints.
+- **Jointly testing EBL absorption and intrinsic emission models.** Differences between the model and BL Lac SED data above 10 GeV may reflect limitations in EBL absorption predictions or the intrinsic Syn+SSC emission model. For the selected cosmology, CosmoEBL uses the S21 optical depth $\tau_{\rm S21}$ as a baseline and applies the correction $\tau_{\rm eff}=(1+\delta_{\rm comp})\tau_{\rm S21}$. The jointly fitted $\delta_{\rm comp}$ shows whether the data favour stronger or weaker absorption than this baseline. Its value gives the fractional change in effective optical depth. This helps assess how well the model predictions agree with high-energy observations.
+
+</section>
+</div>
+
+{/* The interactive test is shown on screen only; the citation below also appears in the PDF manual. */}
+<div class="ce-web-only">
+
+## Online test \{#online-test\}
+
+This example runs in your browser and requires no local installation. Use it to explore how the model responds to example inputs. It demonstrates the software and does not present research results.
+
+### SED fit of an example BL Lac \{#sed-fit\}
+
+<div class="ce-purpose">
+
+This example uses FL16Y J0018.5+2947 (redshift $z=2.05387$). Select PAge or flat ΛCDM, then adjust the intrinsic emission and EBL absorption parameters to compare the model with the observed SED. The plot, parameters and diagnostics correspond to the interactive initialisation window opened by `cosmoebl legacy-fit --visualize`. The online fit keeps the selected cosmology fixed and optimises the ten SED parameters.
+
+</div>
+
+<SscLab lang="en" />
+
+</div>
+
+<span id="citation"></span>
+
+## 1.3 Citing CosmoEBL \{#cite\}
+
+<Citation form="sentence" lang="en" />
+
+<Citation form="bibtex" lang="en" />
+
+CosmoEBL recomputes the EBL model of [Saldaña-López et al. (2021)](https://doi.org/10.1093/mnras/stab2393) within the PAge parameterisation of [Huang (2020)](https://doi.org/10.3847/2041-8213/ab8011). It fits SEDs using [agnpy](https://doi.org/10.1051/0004-6361/202142000) (Nigro et al. 2022) and [emcee](https://doi.org/10.1086/670067) (Foreman-Mackey et al. 2013). Please also cite these works when using CosmoEBL in your research.
+
+## 1.4 Author contributions \{#author-contributions\}
+
+The current **0.1.0 version** of CosmoEBL was jointly developed by Yunchuan Xiang and Hao Chen. Yunchuan Xiang independently conceived the research and carried out the theoretical derivations. Hui Li contributed to tutorial video production, manuscript polishing and scientific discussions. The other authors contributed to scientific discussions related to the manuscript.
+
+## 1.5 Acknowledgements \{#acknowledgements\}
+
+<p>{FUNDING.en}</p>
+
+CosmoEBL is written in Python and uses [NumPy (Harris et al. 2020)](https://doi.org/10.1038/s41586-020-2649-2) for array operations. [SciPy (Virtanen et al. 2020)](https://doi.org/10.1038/s41592-019-0686-2) provides numerical integration, interpolation, optimisation and statistical routines. [Astropy (Astropy Collaboration et al. 2022)](https://doi.org/10.3847/1538-4357/ac7c74) supplies tools for physical units and cosmology. [agnpy (Nigro et al. 2022)](https://doi.org/10.1051/0004-6361/202142000) computes synchrotron and synchrotron self-Compton emission, while [emcee (Foreman-Mackey et al. 2013)](https://doi.org/10.1086/670067) performs Markov chain Monte Carlo sampling. [Matplotlib (Hunter 2007)](https://doi.org/10.1109/MCSE.2007.55) generates plots and supports the interactive parameter interface.
+
+CosmoEBL uses [pandas (McKinney 2010)](https://doi.org/10.25080/Majora-92bf1922-00a) to read, organise and export tabular data. It uses [openpyxl](https://openpyxl.readthedocs.io/en/stable/) to read and write Excel workbooks, and [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation) to read and write YAML configurations.
+
+## 1.6 Licence and contact \{#licence\}
+
+CosmoEBL is distributed under the [BSD 3-Clause licence](/license/) (<a href="/downloads/LICENSE.txt" download="LICENSE">download LICENSE</a>). The developers can be contacted at [xiangyunchuan@cwnu.edu.cn](mailto:xiangyunchuan@cwnu.edu.cn) or [xiang_yunchuan@yeah.net](mailto:xiang_yunchuan@yeah.net).

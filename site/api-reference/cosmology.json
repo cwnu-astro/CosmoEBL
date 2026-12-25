@@ -1,0 +1,554 @@
+{
+  "cosmoebl.cosmology": {
+    "summary": {
+      "en": "PAge and flat ΛCDM cosmologies with a shared interface.",
+      "zh": "PAge 与平直 ΛCDM 背景及统一宇宙学接口。"
+    }
+  },
+  "cosmoebl.cosmology.page": {
+    "summary": {
+      "zh": "计算 PAge 膨胀历史与宇宙学距离。",
+      "en": "PAge expansion history and cosmological distances."
+    }
+  },
+  "cosmoebl.cosmology.page.DEFAULT_N_TIME_LOOKUP": {
+    "summary": {
+      "en": "Number of lookup nodes used to invert a(x) = 1/(1+z).",
+      "zh": "用于对 a(x) = 1/(1+z) 求逆的节点数。"
+    }
+  },
+  "cosmoebl.cosmology.page.DEFAULT_Z_MAX": {
+    "summary": {
+      "en": "Maximum redshift covered by the tabulated background.",
+      "zh": "背景制表所到的最高红移。"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology": {
+    "summary": {
+      "en": "A PAge background specified by ``(t0, H0, q0)``.",
+      "zh": "由 ``(t0, H0, q0)`` 指定的 PAge 背景。"
+    },
+    "parameters": {
+      "t0_gyr": {
+        "zh": "当前宇宙年龄。",
+        "en": "Present cosmic age.",
+        "unit": "Gyr"
+      },
+      "h0": {
+        "zh": "当前哈勃常数。",
+        "en": "Present Hubble constant.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "q0": {
+        "zh": "当前减速参数。",
+        "en": "Present deceleration parameter.",
+        "unit": "1"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "n_time_lookup": {
+        "zh": "时间反演查找表的节点数。",
+        "en": "Number of lookup nodes used to invert the time–redshift relation.",
+        "unit": "count"
+      },
+      "n_distance_grid": {
+        "zh": "距离积分查找表的节点数。",
+        "en": "Number of nodes in the distance lookup table.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.t0_gyr": {
+    "summary": {
+      "zh": "当前宇宙年龄。",
+      "en": "Present cosmic age."
+    },
+    "unit": "Gyr"
+  },
+  "cosmoebl.cosmology.page.PageCosmology.h0": {
+    "summary": {
+      "zh": "当前哈勃常数。",
+      "en": "Present Hubble constant."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.cosmology.page.PageCosmology.q0": {
+    "summary": {
+      "zh": "当前减速参数。",
+      "en": "Present deceleration parameter."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.cosmology.page.PageCosmology.z_max": {
+    "summary": {
+      "zh": "计算或插值所覆盖的最高红移。",
+      "en": "Maximum redshift covered by the calculation or interpolation."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.cosmology.page.PageCosmology.p_age": {
+    "summary": {
+      "en": "``H0 * t0``, dimensionless.",
+      "zh": "``H0 * t0``，无量纲。"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.eta": {
+    "summary": {
+      "en": "``1 - (3/2) p_age^2 (1 + q0)``.",
+      "zh": "``1 - (3/2) p_age^2 (1 + q0)``。"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.scale_factor": {
+    "summary": {
+      "zh": "计算给定相对宇宙时间处的尺度因子。",
+      "en": "Evaluate the scale factor at the given relative cosmic time."
+    },
+    "parameters": {
+      "x": {
+        "zh": "宇宙时间与当前年龄之比 t/t₀。",
+        "en": "Cosmic time divided by the present age, t/t₀.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "a",
+      "zh": "尺度因子，以当前值为 1。",
+      "en": "Scale factor normalised to one today.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.hubble_ratio": {
+    "summary": {
+      "zh": "计算给定相对宇宙时间处的 H/H₀。",
+      "en": "Evaluate H/H₀ at the given relative cosmic time."
+    },
+    "parameters": {
+      "x": {
+        "zh": "宇宙时间与当前年龄之比 t/t₀。",
+        "en": "Cosmic time divided by the present age, t/t₀.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "ratio",
+      "zh": "H/H₀。",
+      "en": "H/H₀.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.time_fraction": {
+    "summary": {
+      "zh": "将红移转换为相对宇宙时间 t/t₀。",
+      "en": "Convert redshift to relative cosmic time t/t₀."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "fraction",
+      "zh": "t/t₀，与输入红移同形状。",
+      "en": "Relative cosmic time t/t₀ at each input redshift.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.hubble_parameter": {
+    "summary": {
+      "zh": "计算给定红移处的哈勃参数。",
+      "en": "Evaluate the Hubble parameter at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "hubble",
+      "zh": "哈勃参数，与输入红移同形状。",
+      "en": "Hubble parameter at each input redshift.",
+      "unit": "km s⁻¹ Mpc⁻¹"
+    }
+  },
+  "cosmoebl.cosmology.page.PageCosmology.comoving_distance": {
+    "summary": {
+      "zh": "计算视线方向的共动距离。",
+      "en": "Evaluate the comoving distance along the line of sight."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "共动距离，与输入红移同形状。",
+      "en": "Comoving distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.lcdm": {
+    "summary": {
+      "zh": "提供平直 ΛCDM 和 S21 参考背景。",
+      "en": "Flat ΛCDM and the S21 reference background."
+    }
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM": {
+    "summary": {
+      "en": "Flat ΛCDM cosmology with matter and a cosmological constant, neglecting radiation.",
+      "zh": "含物质与宇宙学常数、不含辐射的平直 ΛCDM。"
+    },
+    "parameters": {
+      "h0": {
+        "zh": "当前哈勃常数。",
+        "en": "Present Hubble constant.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "omega_m": {
+        "zh": "当前物质密度参数。",
+        "en": "Present matter density parameter.",
+        "unit": "1"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "n_distance_grid": {
+        "zh": "距离积分查找表的节点数。",
+        "en": "Number of nodes in the distance lookup table.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM.h0": {
+    "summary": {
+      "zh": "当前哈勃常数。",
+      "en": "Present Hubble constant."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM.omega_m": {
+    "summary": {
+      "zh": "当前物质密度参数。",
+      "en": "Present matter density parameter."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM.z_max": {
+    "summary": {
+      "zh": "计算或插值所覆盖的最高红移。",
+      "en": "Maximum redshift covered by the calculation or interpolation."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM.hubble_parameter": {
+    "summary": {
+      "zh": "计算给定红移处的哈勃参数。",
+      "en": "Evaluate the Hubble parameter at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "hubble",
+      "zh": "哈勃参数，与输入红移同形状。",
+      "en": "Hubble parameter at each input redshift.",
+      "unit": "km s⁻¹ Mpc⁻¹"
+    }
+  },
+  "cosmoebl.cosmology.lcdm.FlatLambdaCDM.comoving_distance": {
+    "summary": {
+      "zh": "计算视线方向的共动距离。",
+      "en": "Evaluate the comoving distance along the line of sight."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "共动距离，与输入红移同形状。",
+      "en": "Comoving distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.lcdm.s21_fiducial": {
+    "summary": {
+      "en": "Reference cosmology used by S21: flat ΛCDM, H0 = 70, Omega_m = 0.3.",
+      "zh": "S21 所采用的宇宙学：平直 ΛCDM，H0 = 70，Omega_m = 0.3。"
+    },
+    "parameters": {
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "n_distance_grid": {
+        "zh": "距离积分查找表的节点数。",
+        "en": "Number of nodes in the distance lookup table.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "cosmology",
+      "zh": "S21 所采用的固定平直 ΛCDM 参考背景。",
+      "en": "Fixed flat ΛCDM reference background used by S21.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.cosmology.base": {
+    "summary": {
+      "zh": "定义宇宙学接口及平直几何的基础实现。",
+      "en": "Common cosmology interface and shared implementation for spatially flat models."
+    }
+  },
+  "cosmoebl.cosmology.base.DEFAULT_N_DISTANCE_GRID": {
+    "summary": {
+      "en": "Nodes for trapezoidal integration in the comoving-distance lookup table, spaced uniformly in sqrt(z).",
+      "zh": "共动距离查找表的梯形积分节点，在 sqrt(z) 上均匀分布。"
+    }
+  },
+  "cosmoebl.cosmology.base.Cosmology": {
+    "summary": {
+      "en": "Interface defining the cosmological quantities required for EBL and optical-depth calculations.",
+      "zh": "EBL 与光深链需要从背景模型取得的全部量。"
+    },
+    "parameters": {}
+  },
+  "cosmoebl.cosmology.base.Cosmology.hubble_parameter": {
+    "summary": {
+      "zh": "计算给定红移处的哈勃参数。",
+      "en": "Evaluate the Hubble parameter at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "hubble",
+      "zh": "哈勃参数，与输入红移同形状。",
+      "en": "Hubble parameter at each input redshift.",
+      "unit": "km s⁻¹ Mpc⁻¹"
+    }
+  },
+  "cosmoebl.cosmology.base.Cosmology.comoving_distance": {
+    "summary": {
+      "zh": "计算视线方向的共动距离。",
+      "en": "Evaluate the comoving distance along the line of sight."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "共动距离，与输入红移同形状。",
+      "en": "Comoving distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.base.Cosmology.luminosity_distance": {
+    "summary": {
+      "zh": "计算光度距离。",
+      "en": "Evaluate the luminosity distance at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "光度距离，与输入红移同形状。",
+      "en": "Luminosity distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.base.Cosmology.abs_dt_dz": {
+    "summary": {
+      "zh": "计算宇宙时间对红移变化率的绝对值。",
+      "en": "Evaluate the absolute value of the derivative of cosmic time with respect to redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "derivative",
+      "zh": "宇宙时间对红移变化率的绝对值。",
+      "en": "Absolute value of the derivative of cosmic time with respect to redshift.",
+      "unit": "s"
+    }
+  },
+  "cosmoebl.cosmology.base.Cosmology.comoving_shell_volume": {
+    "summary": {
+      "zh": "计算两个红移之间的全天共动体积。",
+      "en": "Evaluate the all-sky comoving volume between two redshifts."
+    },
+    "parameters": {
+      "z_low": {
+        "zh": "红移壳层的下边界或上边界。",
+        "en": "Lower or upper redshift-shell boundary.",
+        "unit": "1"
+      },
+      "z_high": {
+        "zh": "红移壳层的下边界或上边界。",
+        "en": "Lower or upper redshift-shell boundary.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "volume",
+      "zh": "红移壳层的全天共动体积。",
+      "en": "All-sky comoving shell volume.",
+      "unit": "Mpc³"
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology": {
+    "summary": {
+      "en": "Base class for spatially flat models.",
+      "zh": "空间平直模型的基类。"
+    },
+    "parameters": {}
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.C_KM_S": {
+    "summary": {
+      "zh": "以 km/s 表示的光速。",
+      "en": "Speed of light in km/s."
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.MPC_KM": {
+    "summary": {
+      "zh": "1 Mpc 对应的千米数。",
+      "en": "Kilometres per megaparsec."
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.hubble_parameter": {
+    "summary": {
+      "zh": "计算给定红移处的哈勃参数。",
+      "en": "Evaluate the Hubble parameter at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "hubble",
+      "zh": "哈勃参数，与输入红移同形状。",
+      "en": "Hubble parameter at each input redshift.",
+      "unit": "km s⁻¹ Mpc⁻¹"
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.comoving_distance": {
+    "summary": {
+      "zh": "计算视线方向的共动距离。",
+      "en": "Evaluate the comoving distance along the line of sight."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "共动距离，与输入红移同形状。",
+      "en": "Comoving distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.luminosity_distance": {
+    "summary": {
+      "zh": "计算光度距离。",
+      "en": "Evaluate the luminosity distance at the requested redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "光度距离，与输入红移同形状。",
+      "en": "Luminosity distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.abs_dt_dz": {
+    "summary": {
+      "zh": "计算宇宙时间对红移变化率的绝对值。",
+      "en": "Evaluate the absolute value of the derivative of cosmic time with respect to redshift."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "derivative",
+      "zh": "宇宙时间对红移变化率的绝对值。",
+      "en": "Absolute value of the derivative of cosmic time with respect to redshift.",
+      "unit": "s"
+    }
+  },
+  "cosmoebl.cosmology.base.FlatCosmology.comoving_shell_volume": {
+    "summary": {
+      "zh": "计算两个红移之间的全天共动体积。",
+      "en": "Evaluate the all-sky comoving volume between two redshifts."
+    },
+    "parameters": {
+      "z_low": {
+        "zh": "红移壳层的下边界或上边界。",
+        "en": "Lower or upper redshift-shell boundary.",
+        "unit": "1"
+      },
+      "z_high": {
+        "zh": "红移壳层的下边界或上边界。",
+        "en": "Lower or upper redshift-shell boundary.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "volume",
+      "zh": "红移壳层的全天共动体积。",
+      "en": "All-sky comoving shell volume.",
+      "unit": "Mpc³"
+    }
+  }
+}

@@ -1,0 +1,756 @@
+{
+  "cosmoebl.sed": {
+    "summary": {
+      "zh": "提供 LPPL 电子分布、同步辐射、SSC 和 EBL 吸收接口。",
+      "en": "LPPL electron distribution, synchrotron, SSC and EBL attenuation interfaces."
+    }
+  },
+  "cosmoebl.sed.derived": {
+    "summary": {
+      "zh": "由辐射区参数计算粒子能量密度和喷流功率。",
+      "en": "Particle energy densities and jet powers from emission-region parameters."
+    }
+  },
+  "cosmoebl.sed.derived.DEFAULT_N_INTEGRATION": {
+    "summary": {
+      "en": "Number of logarithmically spaced nodes across the electron Lorentz-factor range.",
+      "zh": "覆盖电子洛伦兹因子范围的对数节点数。"
+    }
+  },
+  "cosmoebl.sed.derived.JetEnergetics": {
+    "summary": {
+      "en": "Energy densities in erg cm^-3 and jet powers for one side of the jet in erg s^-1.",
+      "zh": "能量密度，单位 erg cm^-3；单侧喷流功率，单位 erg s^-1。"
+    },
+    "parameters": {
+      "magnetic_energy_density": {
+        "zh": "磁场、电子或冷质子的能量密度。",
+        "en": "Magnetic, electron or cold-proton energy density.",
+        "unit": "erg cm⁻³"
+      },
+      "electron_energy_density": {
+        "zh": "磁场、电子或冷质子的能量密度。",
+        "en": "Magnetic, electron or cold-proton energy density.",
+        "unit": "erg cm⁻³"
+      },
+      "proton_energy_density": {
+        "zh": "磁场、电子或冷质子的能量密度。",
+        "en": "Magnetic, electron or cold-proton energy density.",
+        "unit": "erg cm⁻³"
+      },
+      "electron_number_density": {
+        "zh": "积分后的电子数密度。",
+        "en": "Integrated electron number density.",
+        "unit": "cm⁻³"
+      },
+      "equipartition_ratio": {
+        "zh": "电子与磁场能量密度之比 Ue/UB。",
+        "en": "Electron-to-magnetic energy-density ratio Ue/UB.",
+        "unit": "1"
+      },
+      "magnetic_power": {
+        "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+        "en": "Magnetic, electron, cold-proton component or total one-sided jet power.",
+        "unit": "erg s⁻¹"
+      },
+      "electron_power": {
+        "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+        "en": "Magnetic, electron, cold-proton component or total one-sided jet power.",
+        "unit": "erg s⁻¹"
+      },
+      "proton_power": {
+        "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+        "en": "Magnetic, electron, cold-proton component or total one-sided jet power.",
+        "unit": "erg s⁻¹"
+      },
+      "total_power": {
+        "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+        "en": "Magnetic, electron, cold-proton component or total one-sided jet power.",
+        "unit": "erg s⁻¹"
+      }
+    }
+  },
+  "cosmoebl.sed.derived.JetEnergetics.magnetic_energy_density": {
+    "summary": {
+      "zh": "磁场、电子或冷质子的能量密度。",
+      "en": "Magnetic, electron or cold-proton energy density."
+    },
+    "unit": "erg cm⁻³"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.electron_energy_density": {
+    "summary": {
+      "zh": "磁场、电子或冷质子的能量密度。",
+      "en": "Magnetic, electron or cold-proton energy density."
+    },
+    "unit": "erg cm⁻³"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.proton_energy_density": {
+    "summary": {
+      "zh": "磁场、电子或冷质子的能量密度。",
+      "en": "Magnetic, electron or cold-proton energy density."
+    },
+    "unit": "erg cm⁻³"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.electron_number_density": {
+    "summary": {
+      "zh": "积分后的电子数密度。",
+      "en": "Integrated electron number density."
+    },
+    "unit": "cm⁻³"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.equipartition_ratio": {
+    "summary": {
+      "zh": "电子与磁场能量密度之比 Ue/UB。",
+      "en": "Electron-to-magnetic energy-density ratio Ue/UB."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.magnetic_power": {
+    "summary": {
+      "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+      "en": "Magnetic, electron, cold-proton component or total one-sided jet power."
+    },
+    "unit": "erg s⁻¹"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.electron_power": {
+    "summary": {
+      "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+      "en": "Magnetic, electron, cold-proton component or total one-sided jet power."
+    },
+    "unit": "erg s⁻¹"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.proton_power": {
+    "summary": {
+      "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+      "en": "Magnetic, electron, cold-proton component or total one-sided jet power."
+    },
+    "unit": "erg s⁻¹"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.total_power": {
+    "summary": {
+      "zh": "磁场、电子、冷质子分量或总单侧喷流功率。",
+      "en": "Magnetic, electron, cold-proton component or total one-sided jet power."
+    },
+    "unit": "erg s⁻¹"
+  },
+  "cosmoebl.sed.derived.JetEnergetics.LEGACY_KEYS": {
+    "summary": {
+      "zh": "派生量字段与参考分析列名的对应关系。",
+      "en": "Derived fields mapped to reference-analysis column names."
+    }
+  },
+  "cosmoebl.sed.derived.JetEnergetics.as_dict": {
+    "summary": {
+      "zh": "将结果字段转换为字典。",
+      "en": "Convert result fields to a dictionary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "values",
+      "zh": "以字段名为键的派生量字典。",
+      "en": "Derived quantities keyed by field name.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.sed.derived.JetEnergetics.as_legacy_dict": {
+    "summary": {
+      "zh": "使用参考分析的字段名返回派生量字典。",
+      "en": "Return derived values under reference-analysis field names."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "values",
+      "zh": "以 U_B、U_e、P_jet 等参考字段名为键的派生量。",
+      "en": "Derived quantities keyed by reference names such as U_B, U_e and P_jet.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.sed.derived.jet_energetics": {
+    "summary": {
+      "zh": "计算辐射区能量密度、粒子数密度和喷流功率。",
+      "en": "Compute emission-region energy densities, particle density and jet powers."
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "九维辐射区参数 SscParameters；各字段单位见该类。",
+        "en": "Nine emission-region parameters in SscParameters; units are defined by its fields.",
+        "unit": "per field"
+      },
+      "protons_per_electron": {
+        "zh": "每个辐射电子对应的冷质子数。",
+        "en": "Number of cold protons per radiating electron.",
+        "unit": "1"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "energetics",
+      "zh": "能量密度、电子数密度、能量密度比和单侧喷流功率。",
+      "en": "Energy densities, electron number density, equipartition ratio and one-sided jet powers.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.sed.model": {
+    "summary": {
+      "zh": "构造辐射区并计算本征及吸收后的 SED。",
+      "en": "Emission-region construction and intrinsic or attenuated SED evaluation."
+    }
+  },
+  "cosmoebl.sed.model.SSC_PARAMETER_NAMES": {
+    "summary": {
+      "zh": "九个辐射区参数的固定向量顺序。",
+      "en": "Fixed vector order of the nine emission-region parameters."
+    }
+  },
+  "cosmoebl.sed.model.SscParameters": {
+    "summary": {
+      "zh": "保存九个辐射区参数。",
+      "en": "Store the nine emission-region parameters."
+    },
+    "parameters": {
+      "log10_k": {
+        "zh": "电子数密度归一化 k 的十进对数。",
+        "en": "Base-10 logarithm of the electron-density normalisation k.",
+        "unit": "log₁₀(k / cm⁻³)"
+      },
+      "s": {
+        "zh": "电子分布低能段幂律指数。",
+        "en": "Low-energy electron power-law index.",
+        "unit": "1"
+      },
+      "r": {
+        "zh": "电子分布高能段曲率。",
+        "en": "High-energy electron curvature.",
+        "unit": "1"
+      },
+      "log10_gamma_0": {
+        "zh": "转折洛伦兹因子的十进对数。",
+        "en": "Base-10 logarithm of the break Lorentz factor.",
+        "unit": "1"
+      },
+      "log10_gamma_min": {
+        "zh": "最小电子洛伦兹因子的十进对数。",
+        "en": "Base-10 logarithm of the minimum electron Lorentz factor.",
+        "unit": "1"
+      },
+      "log10_gamma_max": {
+        "zh": "最大电子洛伦兹因子的十进对数。",
+        "en": "Base-10 logarithm of the maximum electron Lorentz factor.",
+        "unit": "1"
+      },
+      "delta_D": {
+        "zh": "辐射区多普勒因子。",
+        "en": "Emission-region Doppler factor.",
+        "unit": "1"
+      },
+      "log10_B": {
+        "zh": "磁场强度的十进对数。",
+        "en": "Base-10 logarithm of the magnetic-field strength.",
+        "unit": "log₁₀(B / G)"
+      },
+      "log10_R": {
+        "zh": "辐射区半径的十进对数。",
+        "en": "Base-10 logarithm of the emission-region radius.",
+        "unit": "log₁₀(R / cm)"
+      }
+    }
+  },
+  "cosmoebl.sed.model.SscParameters.log10_k": {
+    "summary": {
+      "zh": "电子数密度归一化 k 的十进对数。",
+      "en": "Base-10 logarithm of the electron-density normalisation k."
+    },
+    "unit": "log₁₀(k / cm⁻³)"
+  },
+  "cosmoebl.sed.model.SscParameters.s": {
+    "summary": {
+      "zh": "电子分布低能段幂律指数。",
+      "en": "Low-energy electron power-law index."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.r": {
+    "summary": {
+      "zh": "电子分布高能段曲率。",
+      "en": "High-energy electron curvature."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.log10_gamma_0": {
+    "summary": {
+      "zh": "转折洛伦兹因子的十进对数。",
+      "en": "Base-10 logarithm of the break Lorentz factor."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.log10_gamma_min": {
+    "summary": {
+      "zh": "最小电子洛伦兹因子的十进对数。",
+      "en": "Base-10 logarithm of the minimum electron Lorentz factor."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.log10_gamma_max": {
+    "summary": {
+      "zh": "最大电子洛伦兹因子的十进对数。",
+      "en": "Base-10 logarithm of the maximum electron Lorentz factor."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.delta_D": {
+    "summary": {
+      "zh": "辐射区多普勒因子。",
+      "en": "Emission-region Doppler factor."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.model.SscParameters.log10_B": {
+    "summary": {
+      "zh": "磁场强度的十进对数。",
+      "en": "Base-10 logarithm of the magnetic-field strength."
+    },
+    "unit": "log₁₀(B / G)"
+  },
+  "cosmoebl.sed.model.SscParameters.log10_R": {
+    "summary": {
+      "zh": "辐射区半径的十进对数。",
+      "en": "Base-10 logarithm of the emission-region radius."
+    },
+    "unit": "log₁₀(R / cm)"
+  },
+  "cosmoebl.sed.model.SscParameters.from_vector": {
+    "summary": {
+      "zh": "从九维参数向量构建辐射区参数对象。",
+      "en": "Construct emission-region parameters from a nine-element vector."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按 SSC_PARAMETER_NAMES 排列的九维辐射区参数向量。",
+        "en": "Nine emission-region parameters ordered by SSC_PARAMETER_NAMES.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "parameters",
+      "zh": "辐射区参数对象。",
+      "en": "Emission-region parameter object.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.sed.model.SscParameters.as_vector": {
+    "summary": {
+      "zh": "按参数定义顺序返回数值向量。",
+      "en": "Return a numerical vector in parameter-definition order."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "theta",
+      "zh": "按 SSC_PARAMETER_NAMES 排列的九维向量。",
+      "en": "Nine-element vector ordered by SSC_PARAMETER_NAMES.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.sed.model.SscParameters.as_dict": {
+    "summary": {
+      "zh": "将结果字段转换为字典。",
+      "en": "Convert result fields to a dictionary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "parameters",
+      "zh": "九个辐射区参数的名称和值。",
+      "en": "Names and values of the nine emission-region parameters.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.sed.model.SscParameters.validate": {
+    "summary": {
+      "zh": "检查参数有限性、多普勒因子和电子能量边界顺序。",
+      "en": "Check that parameters are finite, the Doppler factor is valid and the electron-energy bounds are correctly ordered."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "None",
+      "zh": "检查通过时无返回值；无效参数抛出 ValueError。",
+      "en": "Returns no value on success. Invalid parameters raise ValueError.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.sed.model.AstropyCosmologyAdapter": {
+    "summary": {
+      "zh": "将 Cosmology 的光度距离接口适配为 astropy Quantity。",
+      "en": "Convert luminosity distances from the Cosmology interface to Astropy Quantity values."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.sed.model.AstropyCosmologyAdapter.cosmology": {
+    "summary": {
+      "zh": "实现 Cosmology 接口的背景模型。",
+      "en": "Background model implementing the Cosmology interface."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.sed.model.AstropyCosmologyAdapter.luminosity_distance": {
+    "summary": {
+      "zh": "返回带 astropy 单位的光度距离。",
+      "en": "Return the luminosity distance as an Astropy Quantity."
+    },
+    "parameters": {
+      "z": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "distance",
+      "zh": "光度距离，与输入红移同形状。",
+      "en": "Luminosity distance at each input redshift.",
+      "unit": "Mpc"
+    }
+  },
+  "cosmoebl.sed.model.build_blob": {
+    "summary": {
+      "en": "Construct the emission region used by agnpy.",
+      "zh": "组装 agnpy 辐射区。"
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "九维辐射区参数 SscParameters；各字段单位见该类。",
+        "en": "Nine emission-region parameters in SscParameters; units are defined by its fields.",
+        "unit": "per field"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "blob_kwargs": {
+        "zh": "传递给 agnpy Blob 的额外关键字参数。",
+        "en": "Additional keyword arguments passed to agnpy Blob.",
+        "unit": "per keyword",
+        "type": "Any"
+      }
+    },
+    "returns": {
+      "name": "blob",
+      "zh": "使用给定距离和电子分布的 agnpy 辐射区。",
+      "en": "agnpy emission region using the supplied distance and electron distribution.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.sed.model.intrinsic_sed": {
+    "summary": {
+      "zh": "计算单区同步辐射与 SSC 的本征 SED。",
+      "en": "Evaluate the intrinsic one-zone synchrotron and SSC SED."
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "九维辐射区参数 SscParameters；各字段单位见该类。",
+        "en": "Nine emission-region parameters in SscParameters; units are defined by its fields.",
+        "unit": "per field"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "energy_ev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "eV"
+      },
+      "ssa": {
+        "zh": "是否计入同步自吸收。",
+        "en": "Whether to include synchrotron self-absorption.",
+        "unit": "—"
+      },
+      "return_components": {
+        "zh": "True 时同时返回总谱、同步辐射和 SSC 分量。",
+        "en": "If True, return total, synchrotron and SSC components.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "flux",
+      "zh": "与 energy_ev 同形状的总能流；return_components=True 时为 (总谱, 同步辐射, SSC)。",
+      "en": "Total flux at the input energy_ev values. With return_components=True, returns (total, synchrotron, SSC).",
+      "unit": "erg cm⁻² s⁻¹"
+    }
+  },
+  "cosmoebl.sed.model.apply_attenuation": {
+    "summary": {
+      "zh": "按给定光深和修正参数施加 EBL 吸收。",
+      "en": "Apply EBL attenuation using the supplied optical depth and correction."
+    },
+    "parameters": {
+      "intrinsic": {
+        "zh": "未受 EBL 吸收的本征能流谱；须与 tau 同形状。",
+        "en": "Intrinsic energy-flux spectrum before EBL absorption; must match tau in shape.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "tau": {
+        "zh": "γγ 光深数组。",
+        "en": "Gamma-gamma optical-depth array.",
+        "unit": "1"
+      },
+      "delta_comp": {
+        "zh": "EBL 光深修正参数，要求不小于 −1；零值采用基准光深。",
+        "en": "EBL optical-depth correction, at least −1; zero uses the baseline opacity.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "flux",
+      "zh": "吸收后的能流，与 intrinsic 同形状。",
+      "en": "Attenuated flux, with the same shape as intrinsic.",
+      "unit": "erg cm⁻² s⁻¹"
+    }
+  },
+  "cosmoebl.sed.electron": {
+    "summary": {
+      "zh": "定义 LPPL 电子能谱及同步自吸收积分项。",
+      "en": "LPPL electron spectrum and synchrotron self-absorption integrands."
+    }
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw": {
+    "summary": {
+      "zh": "LPPL 电子分布；推荐通过 from_curvature 构造。",
+      "en": "LPPL electron distribution. Use from_curvature to construct it."
+    },
+    "parameters": {}
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.from_curvature": {
+    "summary": {
+      "zh": "使用曲率 r 构造 LPPL 电子分布。",
+      "en": "Construct an LPPL electron distribution using curvature r."
+    },
+    "parameters": {
+      "k": {
+        "zh": "电子数密度归一化；Quantity 或采用 cm⁻³ 的数值。",
+        "en": "Electron-density normalisation; Quantity or numerical value in cm⁻³.",
+        "unit": "cm⁻³",
+        "type": "Quantity | float"
+      },
+      "s": {
+        "zh": "电子分布低能段幂律指数。",
+        "en": "Low-energy electron power-law index.",
+        "unit": "1",
+        "type": "float"
+      },
+      "r": {
+        "zh": "电子分布高能段曲率。",
+        "en": "High-energy electron curvature.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_0": {
+        "zh": "电子分布转折洛伦兹因子。",
+        "en": "Break electron Lorentz factor.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_min": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_max": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      },
+      "kwargs": {
+        "zh": "传递给 agnpy BrokenPowerLaw 的额外关键字参数。",
+        "en": "Additional keyword arguments passed to agnpy BrokenPowerLaw.",
+        "unit": "per keyword",
+        "type": "Any"
+      }
+    },
+    "returns": {
+      "name": "distribution",
+      "zh": "由物理曲率 r 构造的 LPPL 分布对象。",
+      "en": "LPPL distribution constructed from the physical curvature r.",
+      "unit": "—",
+      "type": "LogParabolicPowerLaw"
+    }
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.r": {
+    "summary": {
+      "zh": "返回高能段曲率 r。",
+      "en": "Return the high-energy curvature r."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.evaluate": {
+    "summary": {
+      "zh": "计算指定洛伦兹因子处的电子数密度。",
+      "en": "Evaluate electron number density at the requested Lorentz factors."
+    },
+    "parameters": {
+      "gamma": {
+        "zh": "电子洛伦兹因子。",
+        "en": "Electron Lorentz factor.",
+        "unit": "1",
+        "type": "ArrayLike"
+      },
+      "k": {
+        "zh": "电子数密度归一化；Quantity 或采用 cm⁻³ 的数值。",
+        "en": "Electron-density normalisation; Quantity or numerical value in cm⁻³.",
+        "unit": "cm⁻³",
+        "type": "Quantity | float"
+      },
+      "s": {
+        "zh": "电子分布低能段幂律指数。",
+        "en": "Low-energy electron power-law index.",
+        "unit": "1",
+        "type": "float"
+      },
+      "p2": {
+        "zh": "兼容 agnpy 的参数槽，取 1 + r。",
+        "en": "agnpy compatibility parameter, equal to 1 + r.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_0": {
+        "zh": "电子分布转折洛伦兹因子。",
+        "en": "Break electron Lorentz factor.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_min": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_max": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      }
+    },
+    "returns": {
+      "name": "density",
+      "zh": "与 gamma 同形状的电子数密度，能量范围外为零。",
+      "en": "Electron number density matching gamma; zero outside the energy bounds.",
+      "unit": "cm⁻³",
+      "type": "Quantity | NDArray"
+    }
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.evaluate_SSA_integrand": {
+    "summary": {
+      "zh": "计算 LPPL 分布的同步自吸收积分项。",
+      "en": "Evaluate the synchrotron self-absorption integrand for the LPPL distribution."
+    },
+    "parameters": {
+      "gamma": {
+        "zh": "电子洛伦兹因子。",
+        "en": "Electron Lorentz factor.",
+        "unit": "1",
+        "type": "ArrayLike"
+      },
+      "k": {
+        "zh": "电子数密度归一化；Quantity 或采用 cm⁻³ 的数值。",
+        "en": "Electron-density normalisation; Quantity or numerical value in cm⁻³.",
+        "unit": "cm⁻³",
+        "type": "Quantity | float"
+      },
+      "s": {
+        "zh": "电子分布低能段幂律指数。",
+        "en": "Low-energy electron power-law index.",
+        "unit": "1",
+        "type": "float"
+      },
+      "p2": {
+        "zh": "兼容 agnpy 的参数槽，取 1 + r。",
+        "en": "agnpy compatibility parameter, equal to 1 + r.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_0": {
+        "zh": "电子分布转折洛伦兹因子。",
+        "en": "Break electron Lorentz factor.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_min": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      },
+      "gamma_max": {
+        "zh": "电子洛伦兹因子的下限或上限。",
+        "en": "Lower or upper electron Lorentz-factor limit.",
+        "unit": "1",
+        "type": "float"
+      }
+    },
+    "returns": {
+      "name": "integrand",
+      "zh": "与 gamma 同形状的自吸收积分项。",
+      "en": "Self-absorption integrand matching gamma.",
+      "unit": "cm⁻³",
+      "type": "Quantity | NDArray"
+    }
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.SSA_integrand": {
+    "summary": {
+      "zh": "用当前分布参数计算同步自吸收积分项。",
+      "en": "Evaluate the self-absorption integrand using this distribution's parameters."
+    },
+    "parameters": {
+      "gamma": {
+        "zh": "电子洛伦兹因子。",
+        "en": "Electron Lorentz factor.",
+        "unit": "1",
+        "type": "ArrayLike"
+      }
+    },
+    "returns": {
+      "name": "integrand",
+      "zh": "与 gamma 同形状的自吸收积分项。",
+      "en": "Self-absorption integrand matching gamma.",
+      "unit": "cm⁻³",
+      "type": "Quantity | NDArray"
+    }
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.gamma_0": {
+    "summary": {
+      "zh": "LPPL 电子能谱的转折洛伦兹因子 γ₀。",
+      "en": "Transition Lorentz factor γ₀ of the LPPL electron distribution."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.sed.electron.LogParabolicPowerLaw.s": {
+    "summary": {
+      "zh": "返回低能段电子谱指数 s。",
+      "en": "Return the low-energy electron index s."
+    },
+    "unit": "1"
+  }
+}

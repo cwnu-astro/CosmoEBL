@@ -1,0 +1,66 @@
+---
+/** Compact API contracts: signature is rendered upstream, followed by a short
+ * summary and naima-style parameter/return definition lists. */
+import type { ComponentProps } from 'astro/types';
+import { DocstringSections } from 'starlight-pydocs/components';
+
+type Props = ComponentProps<typeof DocstringSections>;
+const { doc, scope } = Astro.props;
+const zh = Astro.locals.starlightRoute.lang === 'zh-CN';
+const rendered = scope.rendered.objects[doc.canonicalPath]?.sections ?? {};
+const sections = doc.docstring?.sections ?? [];
+---
+
+{doc.path === 'cosmoebl' ? <DocstringSections {...Astro.props} /> : sections.map((section, index) => {
+  const html = rendered[String(index)];
+  if (section.kind === 'text') return <div class="ce-api-summary" data-api-canonical-path={doc.canonicalPath} set:html={html?.body ?? ''} />;
+  if (section.kind !== 'parameters' && section.kind !== 'returns') return null;
+  const parameters = section.kind === 'parameters';
+  // api_reference.py serialises annotations/defaults as source-derived strings.
+  const entries = Array.isArray(section.value) ? section.value : [];
+  return (
+    <div class="ce-api-fields" data-pydocs-section={section.kind} data-api-canonical-path={doc.canonicalPath}>
+      <p class="ce-api-label">{parameters ? (zh ? '参数' : 'Parameters') : (zh ? '返回值' : 'Returns')}</p>
+      <dl>
+        {entries.map((entry, i) => (
+          <div class="ce-api-field">
+            <dt>
+              <code>{entry.name || (zh ? '结果' : 'result')}</code>
+              {entry.annotation && <span class="ce-api-type"> : {String(entry.annotation)}</span>}
+              {parameters && (
+                entry.value == null
+                  ? <span class="ce-api-required">{entry.name?.startsWith('*') ? (zh ? '可选' : 'optional') : (zh ? '必填' : 'required')}</span>
+                  : <span class="ce-api-default">{zh ? '默认值：' : 'default: '}<code>{String(entry.value)}</code></span>
+              )}
+            </dt>
+            <dd set:html={html?.entries?.[String(i)] ?? ''} />
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+})}
+
+<style>
+  .ce-api-fields {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1rem;
+    margin-block: 1.4rem;
+    font-size: 0.95rem;
+  }
+  .ce-api-label { margin: 0; font-weight: 700; color: var(--sl-color-white); }
+  .ce-api-fields dl { margin: 0; min-width: 0; }
+  .ce-api-field + .ce-api-field { margin-top: 1.1rem; }
+  dt { overflow-wrap: anywhere; line-height: 1.65; }
+  dt > code { font-weight: 600; }
+  .ce-api-type { font-style: italic; color: var(--sl-color-gray-2); }
+  .ce-api-required, .ce-api-default { margin-inline-start: 0.7em; font-size: 0.88em; color: var(--sl-color-gray-3); }
+  dd { margin: 0.3rem 0 0 1rem; }
+  dd :global(p) { margin: 0; }
+  .ce-api-summary :global(p) { margin-block: 0.75rem; }
+  @media (max-width: 40rem) {
+    .ce-api-fields { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    dd { margin-left: 0.6rem; }
+  }
+</style>

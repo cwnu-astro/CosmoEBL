@@ -1,0 +1,355 @@
+---
+title: Configuration Parameters and Results
+description: Meanings, defaults, types and allowed values of CosmoEBL configuration parameters, output files and seven diagnostic plots.
+---
+
+import '../../styles/tutorials.css';
+import '../../styles/configuration.css';
+
+<div class="ce-tutorial ce-configuration">
+
+## 5.1 Configuration reference \{#configuration\}
+
+The tables below group the settings by configuration section. They explain what each setting does, its default value, its data type and the values it accepts.
+
+### model \{#model\}
+
+| Configuration item | Meaning, default, type and allowed values |
+| --- | --- |
+| `model` | Meaning: Cosmological model. PAge uses three parameters: t0, H0 and q0. LCDM is the flat ΛCDM model and uses two parameters: H0 and Om0.<br />Default: PAge<br />Type: string<br />Allowed: PAge or LCDM (uppercase and lowercase are both accepted; ΛCDM is also accepted) |
+
+### profile \{#profile\}
+
+| Configuration item | |
+| --- | --- |
+| `profile` | Meaning: Run profile. Use quick to check the workflow and science for production sampling. Sampling and grid settings entered manually in the configuration file are used instead of the preset values.<br />Default: quick<br />Type: string<br />Allowed: quick or science |
+
+### background \{#background\}
+
+| Configuration item | |
+| --- | --- |
+| `background` | Meaning: Whether to run in the background. When true, the program starts a separate process and returns control to the terminal. Closing the terminal does not stop the fit. In background mode, the parameter window stays closed even if visualization.enabled or `--visualize` is enabled. The log is saved as legacy_fit_console.log and the process ID as legacy_fit.pid, both in output.directory.<br />Default: false<br />Type: boolean<br />Allowed: true or false |
+
+### source \{#source\}
+
+| Configuration item | |
+| --- | --- |
+| `name` | Meaning: Source name used in output filenames.<br />Default: FL16Y J0159.5+1046<br />Type: string<br />Allowed: a custom source name without file path separators |
+| `redshift` | Meaning: Source redshift z.<br />Default: 1.6772<br />Type: float<br />Allowed: greater than 0 |
+| `class` | Meaning: Source type. This setting can be omitted and is not used in fitting.<br />Default: BL Lac<br />Type: string<br />Allowed: a custom classification, such as BL Lac |
+
+### data \{#data\}
+
+| Configuration item | |
+| --- | --- |
+| `sed` | Meaning: CSV file containing the observed SED data. The freq. column gives frequency (Hz), and flux and err_flux give energy flux and its error (erg cm⁻² s⁻¹). The is_upper column marks upper limits.<br />Default: null (automatically uses the FL16Y example SED supplied with the software)<br />Type: path string or null<br />Allowed: an existing SED CSV path or null |
+| `root` | Meaning: Main data directory. When set, this directory is the starting point for relative paths. If omitted or null, SED files are located relative to the directory where the program was started, and the default catalogue data are used.<br />Default: null<br />Type: path string or null<br />Allowed: an existing data directory or null |
+| `hz` | Meaning: Excel file containing measurements of the expansion rate H(z).<br />Default: Hz_data_32points.xlsx<br />Type: path string<br />Allowed: the path to an existing Excel file |
+| `systematics` | Meaning: File containing H(z) systematic errors and error correlations between data points.<br />Default: data_MM20.dat<br />Type: path string<br />Allowed: the path to an existing systematic-error data file |
+| `sn` | Meaning: File containing the Pantheon+ supernova observations.<br />Default: Pantheon+SH0ES.dat<br />Type: path string<br />Allowed: the path to an existing supernova data file |
+| `sn_covariance` | Meaning: Covariance matrix for the supernova observations, including individual errors and correlations between data points. The rows and columns must follow the same order as the data in sn.<br />Default: Pantheon+SH0ES_STAT+SYS.cov<br />Type: path string<br />Allowed: the path to a covariance file matching sn |
+| `quasar` | Meaning: CSV file containing quasar UV and X-ray observations.<br />Default: quasar_lusso2020_real.csv<br />Type: path string<br />Allowed: the path to an existing quasar CSV file |
+
+### sampler \{#sampler\}
+
+| Configuration item | |
+| --- | --- |
+| `walkers` | Meaning: Number of walkers exploring the parameter space at the same time. Use more than 36 for PAge and more than 34 for LCDM.<br />Default: 38 for quick; 64 for science<br />Type: integer<br />Allowed: greater than 36 for PAge, greater than 34 for LCDM |
+| `burn_in` | Meaning: Number of burn-in steps for each walker. Samples from these steps are not used in the final statistics.<br />Default: 2 for quick; 800 for science<br />Type: integer<br />Allowed: ≥ 0 |
+| `steps` | Meaning: Number of production sampling steps per walker.<br />Default: 4 for quick; 2000 for science<br />Type: integer<br />Allowed: ≥ 1 |
+| `thin` | Meaning: Interval between saved samples. For example, 2 means keeping one sample every two steps.<br />Default: 2 for quick; 5 for science<br />Type: integer<br />Allowed: ≥ 1; should not be larger than steps, so that samples are kept |
+| `seed` | Meaning: Random seed. Keeping it fixed helps reproduce the same initialisation and sampling.<br />Default: 42<br />Type: integer<br />Allowed: 0 to 4294967295, including both endpoints |
+| `processes` | Meaning: Number of parallel processes; 1 means that the program does not run in parallel.<br />Default: 1<br />Type: integer<br />Allowed: ≥ 1 |
+
+### prefit \{#prefit\}
+
+| Configuration item | |
+| --- | --- |
+| `enabled` | Meaning: Whether to automatically optimise the initial SED parameter values before sampling. The runs setting must also be greater than 0.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `runs` | Meaning: Number of automatic optimisation rounds; 0 skips these rounds. This does not affect the fit button in the interactive window.<br />Default: 3<br />Type: integer<br />Allowed: ≥ 0 |
+| `maxiter` | Meaning: Maximum number of iterations in each optimisation round. This also applies to fits run from the interactive window.<br />Default: 800<br />Type: integer<br />Allowed: ≥ 1 |
+| `maxfev` | Meaning: Maximum number of times the objective function is calculated in each optimisation round. This also applies to fits run from the interactive window.<br />Default: 2500<br />Type: integer<br />Allowed: ≥ 1 |
+| `adaptive` | Meaning: Whether to automatically adjust the Nelder–Mead algorithm coefficients to the number of parameters being optimised.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `xatol` | Meaning: Absolute tolerance used by the optimiser to check parameter convergence, calculated in normalised coordinates. Smaller values require stricter convergence.<br />Default: 0.001<br />Type: float<br />Allowed: a finite positive value for normal use |
+| `fatol` | Meaning: Absolute tolerance used by the optimiser to check convergence of the objective function. The objective function is −2 ln P, where P is the posterior probability density.<br />Default: 0.01<br />Type: float<br />Allowed: a finite positive value for normal use |
+| `walker_trials` | Meaning: Maximum number of random attempts to find a valid starting point for sampling when the initial values are invalid.<br />Default: 50 for quick; 200 for science<br />Type: integer<br />Allowed: ≥ 1 |
+
+### visualization \{#visualization\}
+
+| Configuration item | |
+| --- | --- |
+| `enabled` | Meaning: Whether to open the interactive window. The window does not open when background is true. Otherwise, the command-line option `--visualize` or `--no-visualize` takes precedence over this setting.<br />Default: false<br />Type: boolean<br />Allowed: true or false |
+| `parameters` | Meaning: Parameters to display and optimise in the window, in the order listed. Parameters not listed keep their initial values during optimisation in the window.<br />Default: the nine emission parameters followed by delta_comp, in the order listed below<br />Type: list of strings<br />Allowed: choose from the 18 PAge or 17 LCDM parameters, or use cosmology to include the cosmological parameters; at least one entry, with no duplicates |
+| `save_file` | Meaning: Name of the YAML file used to save the initial values in output.directory. Load this file with `--config` for another run.<br />Default: visual_initial_parameters.yaml<br />Type: path string<br />Allowed: a relative filename within the output directory; it must not be empty or contain an absolute path or `..` |
+
+### opacity \{#opacity\}
+
+| Configuration item | |
+| --- | --- |
+| `accuracy` | Meaning: Integration accuracy profile: quick, standard or science. Grid settings entered manually in the configuration file are used instead of the preset values.<br />Default: quick or science, following profile<br />Type: string<br />Allowed: quick, standard or science |
+| `engine` | Meaning: Computation program. The packaged option is the current port, and legacy is the original reference implementation.<br />Default: packaged<br />Type: string<br />Allowed: packaged or legacy |
+| `redshift_step` | Meaning: Spacing between points on the redshift grid. Smaller spacing gives a denser grid.<br />Default: 0.08 for quick; 0.02 for science<br />Type: float<br />Allowed: greater than 0 |
+| `integration_points` | Meaning: Number of EBL integration grid points.<br />Default: 140 for quick; 600 for science<br />Type: integer<br />Allowed: ≥ 2 |
+| `mu_points` | Meaning: Number of sampling points used to integrate over photon collision angles. The points are sampled in the cosine of the angle, μ.<br />Default: 12 for quick; 24 for science<br />Type: integer<br />Allowed: ≥ 4 |
+| `min_energy_tev` | Meaning: Minimum energy at which absorption is calculated, in TeV. Below this energy, the optical depth is set to zero.<br />Default: 0.001<br />Type: float<br />Allowed: a finite positive value for normal use |
+| `tau_scale` | Meaning: Factor that multiplies the optical depth; 1 leaves it unchanged.<br />Default: 1<br />Type: float<br />Allowed: ≥ 0 for a physical value; 0 means no EBL absorption |
+| `attenuation` | Meaning: Whether to include EBL absorption of the source emission.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `cache_size` | Meaning: Maximum number of optical-depth results stored in the cache to reduce repeated calculations.<br />Default: 16<br />Type: integer<br />Allowed: ≥ 1 |
+| `uncertainty.propagate` | Meaning: Whether to include optical-depth uncertainty in the errors used for SED fitting.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `uncertainty.mode` | Meaning: Recalculate the optical-depth error response for each set of cosmological parameter values.<br />Default: `exact_linear_response`<br />Type: string<br />Setting: `exact_linear_response` |
+
+### sed \{#sed\}
+
+| Configuration item | |
+| --- | --- |
+| `synchrotron_self_absorption` | Meaning: Whether to include synchrotron self-absorption, which is the absorption of synchrotron radiation by electrons within the source. Set true to enable it or false to disable it. It mainly affects the low-frequency spectrum.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+
+### parameters \{#parameters\}
+
+The following five settings are available for each fitted parameter. The settings init, prior and scatter use the same numerical coordinates and units as that parameter.
+
+| Configuration item | |
+| --- | --- |
+| `init` | Meaning: Initial value for fitting, which must be within the prior range.<br />Default: see the parameter table below<br />Type: float<br />Allowed: a finite value within prior; avoid starting sampling at either endpoint |
+| `prior` | Meaning: Allowed range, written as [lower, upper]. A uniform prior is used within this range.<br />Default: see the parameter table below<br />Type: list of two floats<br />Allowed: finite lower and upper limits, with lower < upper |
+| `scatter` | Meaning: Spread of sampling starting points around the initial value, not the posterior uncertainty. For the nine emission parameters, the program sets it automatically from the prior width if prior is set and this item is omitted or null. The other parameters keep their built-in values.<br />Default: leave unset; the program sets the value<br />Type: float or null<br />Allowed: a finite positive value, or null to use the built-in rule |
+| `label` | Meaning: Name used to describe the parameter.<br />Default: the built-in English description<br />Type: string<br />Allowed: custom text; only the displayed label changes |
+| `unit` | Meaning: Text describing the parameter units; it does not automatically convert numerical values. An empty string keeps the existing display.<br />Default: Gyr for t0; km s⁻¹ Mpc⁻¹ for H0; G for log10_B; cm for log10_R; empty for the rest<br />Type: string<br />Allowed: unit text or an empty string; does not change physical units or values |
+
+PAge+SED+EBL has 18 joint parameters, and LCDM+SED+EBL has 17. The table below lists the parameters for both models. The parameters t0 and q0 are used only for PAge, and Om0 is used only for LCDM.
+
+In the table, `init` gives the default initial value, and `prior` gives the default prior range. The `unit` entry describes the parameter's units or the unit convention used for logarithmic values.
+
+| Parameter | Physical meaning and default values |
+| --- | --- |
+| `t0` | Meaning: Current age of the Universe; used only for PAge.<br />Type: float<br />`init`: 13.72<br />`unit`: Gyr (billion years)<br />`prior`: (11.5, 15.5) |
+| `H0` | Meaning: Current expansion rate of the Universe, also called the Hubble constant.<br />Type: float<br />`init`: 69.1 (PAge); 70.0 (LCDM)<br />`unit`: km s⁻¹ Mpc⁻¹<br />`prior`: (50, 90) |
+| `q0` | Meaning: Current deceleration parameter; used only for PAge. A negative value means that the expansion is accelerating.<br />Type: float<br />`init`: -0.471<br />`unit`: dimensionless<br />`prior`: (-1.2, 0.5) |
+| `Om0` | Meaning: Current matter density fraction; used only for LCDM.<br />Type: float<br />`init`: 0.3<br />`unit`: dimensionless<br />`prior`: (0.1, 0.9) |
+| `MB` | Meaning: Type Ia supernova absolute magnitude, used to set the distance scale.<br />Type: float<br />`init`: -19.377<br />`unit`: mag<br />`prior`: (-20.2, -18.6) |
+| `delta` | Meaning: Intrinsic scatter in the quasar relation, beyond the scatter due to measurement errors.<br />Type: float<br />`init`: 0.2248<br />`unit`: dex (base-10 logarithmic units)<br />`prior`: (0.01, 0.5) |
+| `beta` | Meaning: Intercept of the relation between quasar X-ray and UV logarithmic luminosities. It sets the overall vertical position of the line.<br />Type: float<br />`init`: 7.68<br />`unit`: dimensionless (using the logarithmic luminosity convention in the code)<br />`prior`: (4, 15) |
+| `gamma` | Meaning: Slope of the quasar luminosity relation, which controls how steep the line is. This is not the electron Lorentz factor.<br />Type: float<br />`init`: 0.579<br />`unit`: dimensionless<br />`prior`: (0.4, 0.8) |
+| `alpha` | Meaning: Parameter controlling how the quasar luminosity relation changes with redshift, through the α ln(5+z) term.<br />Type: float<br />`init`: 0.672<br />`unit`: dimensionless<br />`prior`: (-1, 3) |
+| `log10_k` | Meaning: Base-10 logarithm of the electron spectrum normalisation k. This normalisation sets the overall amplitude of the electron distribution.<br />Type: float<br />`init`: -5.885<br />`unit`: dimensionless (use the numerical value of k expressed in cm⁻³)<br />`prior`: [-14, 4] |
+| `s` | Meaning: Power-law index of the low-energy part of the LPPL electron spectrum. It controls how steep that part of the spectrum is.<br />Type: float<br />`init`: 2.558<br />`unit`: dimensionless<br />`prior`: [1, 4] |
+| `r` | Meaning: Curvature of the high-energy part of the LPPL electron spectrum. It controls how strongly that part of the spectrum bends.<br />Type: float<br />`init`: 0.645<br />`unit`: dimensionless<br />`prior`: [0.01, 2]; also requires r > 0 |
+| `log10_gamma_0` | Meaning: Base-10 logarithm of the electron Lorentz factor γ₀ at the break in the electron spectrum.<br />Type: float<br />`init`: 4.253<br />`unit`: dimensionless<br />`prior`: [2, 7]; also requires γ<sub>min</sub> < γ₀ < γ<sub>max</sub> |
+| `log10_gamma_min` | Meaning: Base-10 logarithm of the minimum electron Lorentz factor, used to set the lower limit of electron energy.<br />Type: float<br />`init`: 1.631<br />`unit`: dimensionless<br />`prior`: [0, 4]; also requires γ<sub>min</sub> < γ₀ < γ<sub>max</sub> |
+| `log10_gamma_max` | Meaning: Base-10 logarithm of the maximum electron Lorentz factor, used to set the upper limit of electron energy.<br />Type: float<br />`init`: 7.295<br />`unit`: dimensionless<br />`prior`: [4, 8.5]; also requires γ<sub>min</sub> < γ₀ < γ<sub>max</sub> |
+| `delta_D` | Meaning: Doppler factor describing the frequency shift and increase in brightness caused by motion of the emission region.<br />Type: float<br />`init`: 29.005<br />`unit`: dimensionless<br />`prior`: [5, 70]; must also exceed 1 when computing jet powers |
+| `log10_B` | Meaning: Base-10 logarithm of the magnetic field strength B.<br />Type: float<br />`init`: -0.584<br />`unit`: dimensionless (use the numerical value of B expressed in G)<br />`prior`: [-4, 1] |
+| `log10_R` | Meaning: Base-10 logarithm of the emission-region radius R.<br />Type: float<br />`init`: 16.7<br />`unit`: dimensionless (use the numerical value of R expressed in cm)<br />`prior`: [14, 19] |
+| `delta_comp` | Meaning: EBL absorption correction. A value of 0 leaves absorption unchanged; positive values make it stronger, and negative values make it weaker. The effective optical depth is `tau_scale` × (1 + `delta_comp`) × τ.<br />Type: float<br />`init`: 0<br />`unit`: dimensionless<br />`prior`: [-0.9, 0.9]; also requires `delta_comp` > −1 |
+
+### output \{#output\}
+
+| Configuration item | |
+| --- | --- |
+| `directory` | Meaning: Output directory. Relative paths start from the directory where the program was launched. If `--out` is specified on the command line, its value is used instead.<br />Default: legacy_fit_output<br />Type: path string<br />Allowed: an absolute or relative path to a writable directory; the directory is created if it does not exist<br />Example: results/FL16Y_J0159_yaml_visual |
+| `corner_plot` | Meaning: Whether to generate corner plots for the joint parameters and the SED parameters.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `sed_plot` | Meaning: Whether to generate the SED fit plot.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `supplementary_files` | Meaning: Whether to save supplementary files. When false, supplementary CSV files and duplicate PNG images are omitted. The combined statistics table, PDFs and four PNG plots of the relations are kept.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `energy_points_plot` | Meaning: Number of energy grid points used to plot the SED curve.<br />Default: 300 for quick; 800 for science<br />Type: integer<br />Allowed: the configuration accepts ≥ 1; use at least 2 to plot a curve |
+| `energy_points_peak` | Meaning: Number of energy grid points used to search for peaks in the spectrum.<br />Default: 800 for quick; 1500 for science<br />Type: integer<br />Allowed: the configuration accepts ≥ 1; use at least 2 to search for peaks |
+| `derived_chunk_size` | Meaning: Number of samples processed in each batch when calculating derived physical quantities.<br />Default: 256<br />Type: integer<br />Allowed: ≥ 1 |
+
+## 5.2 Results guide \{#outputs\}
+
+This section explains the text files and data tables in the output directory. In filenames, `Source_Name` is the source name set by `source.name`, and `quick` is the run profile label.
+
+### Configuration and logs
+
+| File | Purpose |
+| --- | --- |
+| `legacy_fit_config.yaml` | Complete copy of the configuration used to start this run, so that the same settings can be used again. These settings do not represent the best-fit parameters. |
+| `visual_initial_parameters.yaml` | Configuration and initial values saved from the window for use in the next run. |
+| `legacy_fit_overrides.json` | Internal settings passed to the fitting program. Use this file to check whether the configuration was passed correctly. |
+| `legacy_fit_console.log` | Run log, including initialisation, sampling progress, warnings and errors. |
+| `Source_Name_joint_quick_results.txt` | Overview of run settings, acceptance fraction, statistics at the maximum a posteriori (MAP) point, parameters and derived quantities. |
+
+### Sampling chain
+
+File: `Source_Name_joint_quick_chain.csv`
+
+This file stores the parameter samples kept during production sampling and the log posterior probability density of each sample (`log_probability`).
+
+See the [parameter descriptions](#parameters) above for the meaning and units of each parameter column. The `log_probability` column gives the log posterior probability density for each set of parameter values. This is the sum of the log likelihood and the log prior.
+
+### Fitted-parameter results
+
+File: `Source_Name_joint_quick_fit_parameter_summary.csv`
+
+This file lists the estimated value and uncertainty interval for each fitted parameter.
+
+| Column | Meaning |
+| --- | --- |
+| `parameter` | Name of the parameter or derived quantity in this row. |
+| `status` | sampled: included in sampling; fixed: kept constant; derived_physical_quantity: a physical quantity calculated from the fitted parameters. |
+| `p16` | 16th percentile. Together with p84, it defines the central interval containing approximately 68% of the samples. |
+| `median` | Median, or 50th percentile, which describes the centre of the results. |
+| `p84` | 84th percentile, which is the upper end of the approximately 68% interval described above. |
+| `err_minus` | Distance from the median to the lower end of the interval: median − p16. |
+| `err_plus` | Distance from the median to the upper end of the interval: p84 − median. |
+| `MAP` | Value from the saved sample with the highest joint posterior density. Derived quantities are calculated using the same set of parameter values. |
+
+### Derived physical quantities \{#derived-quantities\}
+
+| Quantity | Meaning and purpose |
+| --- | --- |
+| `U_B` | Magnetic energy density (energy per unit volume), in erg cm⁻³; U<sub>B</sub> = B²/(8π). |
+| `U_e` | Energy density of radiating electrons, in erg cm⁻³, calculated by integrating the electron spectrum. |
+| `U_e_over_U_B` | Ratio of electron energy density to magnetic energy density, U<sub>e</sub>/U<sub>B</sub>. Values above 1 mean the electron energy density is higher; values below 1 mean the magnetic energy density is higher. |
+| `n_e_total` | Total number density of radiating electrons between γ<sub>min</sub> and γ<sub>max</sub>, in cm⁻³. |
+| `U_p` | Cold-proton energy density, in erg cm⁻³, assuming one cold proton for each radiating electron. |
+| `P_B` | One-sided jet power carried by the magnetic field, erg s⁻¹. |
+| `P_e` | One-sided jet power carried by radiating electrons, erg s⁻¹. |
+| `P_p` | One-sided jet power carried by cold protons, in erg s⁻¹. It depends on the assumed number of protons. |
+| `P_jet` | Total one-sided jet power, in erg s⁻¹; P<sub>jet</sub> = P<sub>B</sub> + P<sub>e</sub> + P<sub>p</sub>. Radiation power is not added separately. |
+
+### Combined statistics \{#fit-statistics\}
+
+File: `Source_Name_joint_quick_fit_statistics_all.csv`
+
+This table lists the fit statistics for all data combined and for each data group separately. All statistics are calculated at the same joint maximum a posteriori (MAP) point.
+
+| scope | Data scope | PAge parameter count | LCDM parameter count |
+| --- | --- | --- | --- |
+| `joint_total` | All data used in the joint fit | 18 | 17 |
+| `SED_only` | Nine emission parameters plus delta_comp | 10 | 10 |
+| `Hz_only` | Cosmological parameters | 3 | 2 |
+| `SNe_only` | Cosmological parameters plus MB | 4 | 3 |
+| `QSO_only` | Cosmological parameters plus delta, beta, gamma, alpha | 7 | 6 |
+
+| Column | Meaning |
+| --- | --- |
+| `N_data` | Number of data points used to calculate the likelihood for this group. |
+| `N_free_parameters` | Number of parameters k used in the statistics for this group. |
+| `degrees_of_freedom` | Degrees of freedom: N_data − N_free_parameters. |
+| `chi_square_MAP` | Residual chi-square at the MAP point, measuring the difference between the model and the data. |
+| `reduced_chi_square_MAP` | Reduced chi-square: chi_square_MAP / (N − k). |
+| `chi_square_SED_gt10GeV_MAP` | Chi-square for SED detections with observed energies above 10 GeV, calculated using the total errors in the fit. Only the SED_only row contains this value; it is left blank if there are no high-energy detections. |
+| `log_likelihood_MAP` | Natural log likelihood ln L at the MAP point. |
+| `log10_likelihood_MAP` | Base-10 log likelihood log₁₀L at the MAP point. |
+| `likelihood_MAP` | Likelihood L at the MAP point. Very small values may be stored as 0, so check the log-likelihood values first. |
+| `minus2_log_likelihood_MAP` | Natural log likelihood multiplied by −2: −2 ln L. |
+| `AIC_MAP` | AIC = 2k − 2 ln L. |
+| `AICc_MAP` | Small-sample correction: AICc = AIC + 2k(k+1)/(N−k−1). |
+| `BIC_MAP` | BIC = k ln N − 2 ln L. |
+| `AIC_chi2_only_MAP` | Additional statistic calculated using only the residual chi-square: χ² + 2k. |
+| `BIC_chi2_only_MAP` | Additional statistic calculated using only the residual chi-square: χ² + k ln N. |
+| `normalization_term_MAP` | −2 ln L − χ², the likelihood normalisation term in addition to the residual chi-square. |
+| `log_probability_MAP` | Log likelihood plus log prior. The joint row includes all priors, and the SED row includes the delta_comp prior. The interval priors for the three observation groups contribute 0 when the parameters are within the allowed ranges. |
+
+## 5.3 Understanding the generated plots \{#figures\}
+
+The seven plots below were generated with the configuration above, using the PAge model in `quick` mode. They are used to explain what each plot shows and how to read it. In filenames, `Source_Name` is the name of the source being fitted.
+
+### Figure 1. H(z) fit and residuals \{#figure-1\}
+
+File: `Source_Name_joint_quick_01_Hz_fit.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/hz-fit-406f9150.png" target="_blank" rel="noopener"><img src="/images/configuration/hz-fit-406f9150.png" alt="H(z) fit and residuals" loading="lazy" width="2259" height="1813" /></a>
+<figcaption><a href="/images/configuration/hz-fit-406f9150.png" target="_blank" rel="noopener">View original PNG</a></figcaption>
+</figure>
+
+**Purpose:** Check whether the PAge model describes the expansion rate of the Universe at different redshifts.
+
+**What it shows:** The horizontal axis shows redshift z, and the vertical axis shows H(z) in km s⁻¹ Mpc⁻¹. One group of data points has independent errors, and the other has correlated errors. The green curve is calculated using the posterior median parameter values. The lower panel shows ΔH, which is the observed value minus the model value.
+
+**How to read it:** Check whether the curve follows the trend in the data and whether the residuals are distributed around zero. Residuals that remain positive or negative over a range of redshifts may indicate a systematic difference. Also check the statistics in the Hz_only row to assess how well the model fits the data.
+
+### Figure 2. Supernova Hubble diagram \{#figure-2\}
+
+File: `Source_Name_joint_quick_02_SN_mu_fit.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sn-fit.png" target="_blank" rel="noopener"><img src="/images/configuration/sn-fit.png" alt="Supernova Hubble diagram" loading="lazy" width="2221" height="1813" /></a>
+<figcaption><a href="/images/configuration/sn-fit.png" target="_blank" rel="noopener">View original PNG</a></figcaption>
+</figure>
+
+**Purpose:** Check whether PAge luminosity-distance predictions agree with how Type Ia supernova brightness changes with redshift.
+
+**What it shows:** The horizontal axis shows redshift z, and the vertical axis shows the distance modulus μ (mag). The observed μ is the corrected apparent magnitude minus the median value of M<sub>B</sub>. The black curve is calculated using the median PAge parameter values. The lower panel shows Δμ, which is the observed value minus the model value.
+
+**How to read it:** Check whether the residuals are distributed around zero and whether they change systematically with redshift. The error bars do not fully show the error correlations between data points.
+
+### Figure 3. Predicted and observed quasar X-ray flux \{#figure-3\}
+
+File: `Source_Name_joint_quick_03_quasar_logFX_pred_vs_obs.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/quasar-flux.png" target="_blank" rel="noopener"><img src="/images/configuration/quasar-flux.png" alt="Predicted and observed quasar X-ray flux" loading="lazy" width="1871" height="1812" /></a>
+<figcaption><a href="/images/configuration/quasar-flux.png" target="_blank" rel="noopener">View original PNG</a></figcaption>
+</figure>
+
+**Purpose:** Directly check how well the quasar relation predicts the X-ray flux.
+
+**What it shows:** The horizontal axis shows the predicted log₁₀F<sub>X</sub>, and the vertical axis shows the observed log₁₀F<sub>X</sub>. The dashed line shows where the predicted and observed values are equal. The predictions are calculated using the median parameter values, UV fluxes, redshifts and PAge distances. The error bars show the effects of flux measurement errors.
+
+**How to read it:** Points above the dashed line mean that the predictions are too low; points below it mean that the predictions are too high. An overall shift away from the line or a curved pattern may indicate a systematic difference. Because the relation has intrinsic scatter, the data points do not all have to lie on the dashed line.
+
+### Figure 4. Quasar luminosity relation and residuals \{#figure-4\}
+
+File: `Source_Name_joint_quick_04_quasar_luminosity_relation_3d_1sigma_2sigma.png`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/quasar-luminosity.png" target="_blank" rel="noopener"><img src="/images/configuration/quasar-luminosity.png" alt="Quasar luminosity relation and residuals" loading="lazy" width="2062" height="1928" /></a>
+<figcaption><a href="/images/configuration/quasar-luminosity.png" target="_blank" rel="noopener">View original PNG</a></figcaption>
+</figure>
+
+**Purpose:** Check whether the X-ray and UV luminosities follow the fitted relation after subtracting the redshift evolution term.
+
+**What it shows:** The horizontal axis shows log₁₀L<sub>UV</sub>, and the vertical axis shows log₁₀L′<sub>X</sub> = log₁₀L<sub>X</sub> − α ln(5+z). The black line shows β + γ log₁₀L<sub>UV</sub>, and the shaded bands are calculated from the samples of β and γ. The lower panel shows the residuals. The luminosities and redshift evolution corrections are calculated using the median parameter values. The error bars include only flux measurement errors.
+
+The darker shading (1σ) shows the approximately 68% credible interval for the fitted curve, using the 16th–84th percentiles of the posterior curves. The lighter shading (2σ) shows the approximately 95% credible interval, using the 2.5th–97.5th percentiles. These bands show uncertainty in the fitted relation, not the range covered by the observed data points.
+
+**How to read it:** The parameter gamma controls the slope, and beta controls the intercept. If the residuals change systematically with luminosity, a straight-line relation may not describe the data well enough.
+
+### Figure 5. Joint-parameter corner plot \{#figure-5\}
+
+File: `Source_Name_joint_quick_corner.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/joint-corner.pdf" target="_blank" rel="noopener"><img src="/images/configuration/joint-corner.svg" alt="Corner plot of the 18 joint parameters" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/joint-corner.pdf" target="_blank" rel="noopener">View original PDF</a></figcaption>
+</figure>
+
+**Purpose:** Check the possible ranges of the 18 fitted parameters and the correlations between them.
+
+**What it shows:** The diagonal panels show the distribution of each parameter. The panels below the diagonal show the joint distribution of each pair of parameters. The inner and outer contours contain approximately 68% and 95% of the joint probability, respectively. Parameter names are the same as in the sampling chain, and log10 parameters are still shown in logarithmic coordinates.
+
+**How to read it:** A wide distribution means that the parameter is weakly constrained. Long, tilted contours mean that changes in one parameter can be offset by changes in another. Multiple peaks may indicate multiple solutions. If a distribution is close to a prior boundary, check the prior range.
+
+### Figure 6. SED emission-parameter corner plot \{#figure-6\}
+
+File: `Source_Name_joint_quick_sed_corner.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sed-corner.pdf" target="_blank" rel="noopener"><img src="/images/configuration/sed-corner.svg" alt="Corner plot of the nine SED radiation parameters" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/sed-corner.pdf" target="_blank" rel="noopener">View original PDF</a></figcaption>
+</figure>
+
+**Purpose:** Focus on the ranges of the nine emission parameters and how changes in these parameters can offset one another.
+
+**What it shows:** This plot uses samples of $\log_{10} k$, $s$, $r$, $\log_{10}\gamma_0$, $\log_{10}\gamma_{\min}$, $\log_{10}\gamma_{\max}$, $\delta_D$, $\log_{10} B$ and $\log_{10} R_b$ from the same joint posterior. Read it in the same way as the joint corner plot. It does not include the cosmological parameters, quasar parameters or $\delta_{\mathrm{comp}}$.
+
+**How to read it:** See [Figure 5](#figure-5).
+
+### Figure 7. Multiwavelength SED and EBL absorption \{#figure-7\}
+
+File: `Source_Name_joint_sed_ebl_plot_quick.pdf`
+
+<figure class="ce-result-figure">
+<a href="/images/configuration/sed-ebl.pdf" target="_blank" rel="noopener"><img src="/images/configuration/sed-ebl.svg" alt="Multiwavelength SED and EBL absorption" loading="lazy" /></a>
+<figcaption><a href="/images/configuration/sed-ebl.pdf" target="_blank" rel="noopener">View original PDF</a></figcaption>
+</figure>
+
+**Purpose:** Check whether the model agrees with the multiwavelength SED and identify the energy ranges affected by absorption.
+
+**What it shows:** The horizontal axis shows the observed photon energy E (eV), and the vertical axis shows νF<sub>ν</sub> (erg cm⁻² s⁻¹). Both axes use logarithmic scales. Points with error bars show detections, and downward-pointing triangles show upper limits. The solid black curve shows the model after absorption, calculated at the joint MAP point. The dashed grey curve shows the intrinsic spectrum without synchrotron self-absorption (SSA) or EBL absorption.
+
+**How to read it:** The low-energy peak is mainly due to Syn emission, and the high-energy peak is mainly due to SSC emission. Check whether the model agrees with the measured data points.
+
+</div>

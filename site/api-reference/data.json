@@ -1,0 +1,14 @@
+{
+  "cosmoebl.data": {
+    "summary": {
+      "zh": "提供软件包自带的参考数据。",
+      "en": "Reference data distributed with the package."
+    }
+  },
+  "cosmoebl.data.s21": {
+    "summary": {
+      "zh": "提供 S21 光度密度与 EBL 参考表。",
+      "en": "S21 luminosity-density and EBL reference tables."
+    }
+  }
+}

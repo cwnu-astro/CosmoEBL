@@ -1,0 +1,243 @@
+cosmoebl.io:
+  en: |-
+    Table loading, SED catalogue reading and run provenance.
+
+    Optional module:
+        sed_preparation   raw SED CSV loading, upper-limit selection and averaging
+  zh: |-
+    表格加载、SED 星表读取与运行来源记录。
+
+    可选模块：
+        sed_preparation   原始 SED CSV 加载、上限筛选与平均
+cosmoebl.io.fetch:
+  en: |-
+    Fetch the observational catalogues from where they were published.
+
+    ``data/raw/`` is not in git -- the Pantheon+ covariance alone is 32 MB -- and
+    ``data/raw.sha256`` records which bytes the analysis used. This module closes
+    the loop: it knows the canonical URL for every file that has one, downloads it,
+    and refuses to keep anything whose SHA-256 differs from the recorded value. A
+    mismatch means the upstream release changed, and that is something to know
+    about, not to paper over.
+
+    Four of the six files have a stable published location and were verified
+    byte-for-byte against those locations. The other two are products assembled
+    for the original analysis -- a compiled H(z) table and a column-selected export
+    of the Lusso et al. (2020) quasar sample -- with no canonical download of that
+    exact file. They are listed so the manifest is complete, and reported as
+    ``manual`` rather than fetched.
+
+    The checksums here are the single source; ``data/raw.sha256`` is the
+    ``sha256sum``-compatible export of them, and a test asserts the two agree.
+  zh: |-
+    从发布地址获取观测星表。
+
+    ``data/raw/`` 不在 git 中（仅 Pantheon+ 协方差就有 32 MB），
+    而 ``data/raw.sha256`` 记录了分析所用的确切字节。本模块把这个环节闭合起来：
+    它知道每个有规范 URL 的文件的地址，负责下载，并拒绝保留 SHA-256 与记录值不符的任何文件。
+    不符意味着上游发布已经变了，这是应当知道的事，而不是该掩盖的事。
+
+    六个文件中有四个具有稳定的发布地址，并已与这些地址上的文件逐字节核对。
+    另外两个是为原始分析整理的产物——一张汇编的 H(z) 表，
+    以及 Lusso 等（2020）类星体样本按列选取后的导出——这两个确切文件
+    都没有规范的下载地址。列出它们是为了让清单完整，并报告为 ``manual``，而不去下载。
+
+    这里的校验和是唯一的源头；``data/raw.sha256`` 是它们导出的
+    ``sha256sum`` 兼容格式，并有测试断言两者一致。
+cosmoebl.io.fetch.RemoteFile:
+  en: 'One observational input: where it came from and what it must hash to.'
+  zh: 一项观测输入：它来自哪里，以及它的哈希值必须是什么。
+cosmoebl.io.fetch.CATALOGUES:
+  en: |-
+    Every observational input file, with its expected SHA-256.
+
+    Entries with a canonical download location carry its URL; the rest are derived
+    products to be obtained from the authors.
+  zh: |-
+    每个观测输入文件，及其预期的 SHA-256。
+
+    有规范下载地址的条目带有该 URL；其余的是需向作者索取的衍生产品。
+cosmoebl.io.fetch.FetchResult:
+  en: What happened to one file.
+  zh: 单个文件的处理结果。
+cosmoebl.io.fetch.sha256_of:
+  en: Hex SHA-256 of a file, streamed so the 32 MB covariance is not loaded whole.
+  zh: 文件的十六进制 SHA-256，以流式读取，避免把 32 MB 的协方差整个载入。
+cosmoebl.io.fetch.sha256_manifest_lines:
+  en: The catalogue in ``sha256sum`` format, one line per file, sorted by name.
+  zh: '``sha256sum`` 格式的星表清单，每个文件一行，按名称排序。'
+cosmoebl.io.fetch.fetch_catalogues:
+  en: |-
+    Download what has a URL, verify everything, report the rest.
+
+    A file already present with the right checksum is left alone unless
+    ``force``. A download whose checksum does not match is deleted -- the
+    likelihoods must never see it -- and reported as ``hash_mismatch``.
+    ``downloader`` exists so the logic can be tested without a network.
+  zh: |-
+    下载有 URL 的文件，校验全部文件，报告其余文件。
+
+    已存在且校验和正确的文件保持不动，除非指定 ``force``。
+    校验和不符的下载会被删除（绝不能让似然看到它），并报告为 ``hash_mismatch``。
+    ``downloader`` 的存在是为了无需网络也能测试这段逻辑。
+cosmoebl.io.provenance:
+  en: |-
+    Recording which code, settings and inputs produced each result, next to every output.
+
+    The legacy pipeline wrote figures and tables with nothing attached saying
+    which code, which settings or which input data made them. Three months later
+    nobody can tell which run a plot came from, and a number that turns out to be
+    wrong cannot be traced to the change that broke it.
+
+    Every run writes one of these next to its output.
+  zh: |-
+    在每个输出旁记录产生该结果的代码、设置与输入。
+
+    原始研究流程写出的图和表上没有附带任何信息，说明它们由哪份代码、哪组设置
+    或哪些输入数据产生。三个月后，没人能说清一张图来自哪次运行，
+    一个后来发现有误的数字也无法追溯到弄坏它的那次改动。
+
+    每次运行都会在输出旁写一份这样的记录。
+cosmoebl.io.provenance.run_provenance:
+  en: Everything needed to reproduce a run, plus whatever the caller adds.
+  zh: 复现一次运行所需的一切，外加调用方添加的任何内容。
+cosmoebl.io.provenance.write_provenance:
+  en: Write the record as JSON. Returns the path written.
+  zh: 把记录写成 JSON。返回写入的路径。
+cosmoebl.io.tables:
+  en: |-
+    Loading the packaged S21 reference tables, with a SHA-256 check on every load.
+
+    The tables were lifted out of the legacy source by ``tools/extract_s21_tables.py``
+    and verified bit-identical to the original parser. Every array carries a
+    SHA-256 recorded at extraction time, and `load_luminosity_density` checks
+    it on load: a table that has been edited, truncated or rebuilt by a different
+    numpy will fail loudly rather than shift a result by a few percent.
+
+    Loaded tables are cached and handed out read-only. The legacy loaders returned
+    a fresh copy on every call, which is both slower and no safer -- a caller that
+    genuinely needs to modify values should say so with an explicit ``.copy()``.
+  zh: |-
+    加载随包提供的 S21 参考表，每次加载都做 SHA-256 校验。
+
+    这些表由 ``tools/extract_s21_tables.py`` 从原始研究代码中提取出来，
+    并经验证与原始解析器的结果逐位一致。每个数组都带有提取时记录的 SHA-256，
+    `load_luminosity_density` 在加载时检查它：被编辑过、截断过或由不同版本 numpy 重建的表
+    会直接报错，而不是让结果偏移百分之几。
+
+    加载后的表会被缓存，并以只读方式提供。原始加载函数每次调用都返回一份新副本，
+    既更慢，也并不更安全——确实需要修改数值的调用方，应当显式调用 ``.copy()`` 来表明这一点。
+cosmoebl.io.tables.TableChecksumError:
+  en: A packaged table does not match the checksum recorded at extraction.
+  zh: 随包提供的表与提取时记录的校验和不符。
+cosmoebl.io.tables.S21Table:
+  en: |-
+    One S21 table: a shared grid plus central values and their 1-sigma errors.
+
+    ``central`` and ``sigma`` are indexed ``[wavelength, redshift]`` and share
+    ``wavelength_um`` and ``redshift``, both strictly increasing. All four
+    arrays are read-only.
+  zh: |-
+    一张 S21 表：共享的网格，加上中心值及其 1-sigma 误差。
+
+    ``central`` 与 ``sigma`` 以 ``[wavelength, redshift]`` 索引，
+    共享 ``wavelength_um`` 和 ``redshift``，两者都严格递增。四个数组都是只读的。
+cosmoebl.io.tables.S21Table.n_invalid_sigma:
+  en: |-
+    Count non-finite or negative entries in ``sigma``.
+
+    The published uncertainty table contains interpolation artefacts. They
+    are left in place here so the packaged data stays a faithful copy of
+    the source; repairing them is a modelling decision and belongs to
+    `cosmoebl.ebl.uncertainty`.
+  zh: |-
+    统计 ``sigma`` 中非有限或为负的条目数。
+
+    发布的误差表中含有插值造成的伪迹。这里保留它们不动，使随包数据始终是
+    原始数据的忠实副本；修复它们属于建模决策，归 `cosmoebl.ebl.uncertainty` 负责。
+cosmoebl.io.tables.load_luminosity_density:
+  en: |-
+    Comoving luminosity density j_nu(lambda, z) in erg s^-1 Mpc^-3 Hz^-1.
+
+    The engine's physical input: the table that gets rescaled to a new
+    cosmology and integrated into an evolving EBL.
+  zh: |-
+    共动光度密度 j_nu(lambda, z)，单位为 erg s^-1 Mpc^-3 Hz^-1。
+
+    引擎的物理输入：这张表会被换算到新的宇宙学，并积分成演化的 EBL。
+cosmoebl.io.tables.load_official_ebl:
+  en: |-
+    S21's own published EBL intensity lambda*I_lambda in nW m^-2 sr^-1.
+
+    **Validation only.** This is the answer the engine is supposed to
+    reproduce when run under the S21 fiducial cosmology, so it must never be
+    used as an input to a calculation whose result is then compared against it.
+  zh: |-
+    S21 自己发布的 EBL 强度 lambda*I_lambda，单位为 nW m^-2 sr^-1。
+
+    **仅用于验证。** 这是引擎在 S21 基准宇宙学下运行时应当复现的结果，
+    因此绝不能把它用作某个计算的输入，再拿该计算的结果与它比较。
+cosmoebl.io.bundled:
+  en: Resolve the versioned observational catalogues included in installed packages.
+  zh: 定位已安装软件包中按版本保存的观测星表。
+cosmoebl.io.bundled.default_catalogue_directory:
+  en: |-
+    Return verified bundled catalogues, extracting to a writable user cache.
+
+    The cache is identified by the catalogue checksums, so installing a release
+    with different data does not overwrite the inputs of an earlier run. No
+    network access or write access to site-packages is required. Explicit YAML
+    data paths are resolved by the caller and do not pass through this function.
+  zh: |-
+    返回校验通过的内置星表，将其解压至可写的用户缓存目录。
+
+    缓存按星表校验和区分，因此安装包含不同数据的新版本不会覆盖先前运行的输入。不需要联网，也不需要 site-packages 的写入权限。YAML 中明确指定的数据路径由调用者解析，不经过本函数。
+cosmoebl.io.sed_preparation:
+  en: |-
+    Load and select one source's SED using the author's single_source_sed rules.
+
+    Frequencies are in Hz; flux and errors are nu F_nu in erg cm^-2 s^-1.
+    This optional data loader requires pandas. Nothing is downloaded or fitted.
+  zh: |-
+    按作者 single_source_sed 的规则加载并筛选单个源的 SED。
+
+    频率单位为 Hz；流量与误差均为 nu F_nu，单位 erg cm^-2 s^-1。
+    此可选数据加载器依赖 pandas，不下载数据，也不进行拟合。
+cosmoebl.io.sed_preparation.weighted_mean_with_scatter:
+  en: Inverse-variance mean with scatter/sqrt(N), followed by the error floor.
+  zh: 反方差加权平均，计入散布/sqrt(N)，随后应用误差下限。
+cosmoebl.io.sed_preparation.read_input:
+  en: |-
+    Read UTF-8 (or GBK) CSV, normalize column aliases and validate required columns.
+
+    Requires frequency, nu F_nu and its error; canonical names are ``freq.``,
+    ``flux`` and ``err_flux``. Invalid numeric cells become NaN; malformed
+    CSV records raise an error rather than being silently skipped.
+  zh: |-
+    读取 UTF-8（或 GBK）CSV，统一列名别称，并检查必需列。
+
+    要求包含频率、nu F_nu 及其误差；标准列名为 ``freq.``、``flux`` 和 ``err_flux``。无效数值单元格转换为 NaN；格式错误的 CSV 记录会报错，不会被静默跳过。
+cosmoebl.io.sed_preparation.select_fit_data:
+  en: |-
+    Select and merge a frame returned by :func:`read_input`, without mutating it.
+
+    At E >= 100 MeV keep only the latest reference year at each exact frequency;
+    below that threshold use all years. A missing reference year becomes 2000.
+    Combine detections by inverse-variance weighting with scatter and a 5%
+    error floor. Keep the largest upper limit separately at each frequency.
+    Upper limits have flag UL, a truthy is_upper marker, or nonpositive error.
+    Missing detection errors receive the error floor, not an upper-limit flag.
+
+    Extra columns are retained from the representative row, not averaged.
+    ``n_averaged`` counts contributing detections or candidate upper limits.
+  zh: |-
+    筛选并合并 :func:`read_input` 返回的数据表，不修改输入表。
+
+    E >= 100 MeV 时，每个精确频率仅保留最新参考年份；低于该阈值时保留所有年份。缺失参考年份记为 2000。探测点以反方差加权合并，计入散布及 5% 误差下限。每个频率的最大上限单独保留。
+    上限由 UL 标记、为真的 is_upper 标记或非正误差识别。探测点误差缺失时采用误差下限，不标记为上限。
+
+    附加列取自代表行，不作平均。
+    ``n_averaged`` 记录参与合并的探测点数或候选上限数。
+cosmoebl.io.sed_preparation.plot_frame:
+  en: 'Keep the standalone raw-plot convention: finite, positive flux/frequency, error >= 0.'
+  zh: 沿用独立脚本的原始绘图约定：流量和频率为有限正数，误差 >= 0。

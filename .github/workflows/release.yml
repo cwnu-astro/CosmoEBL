@@ -1,0 +1,61 @@
+# Build once, publish from the built artifact, never from a checkout.
+#
+# Publishing uses PyPI "trusted publishing" (OpenID Connect): no API token is
+# stored anywhere. One-time setup on the PyPI side, before the first release:
+#   pypi.org -> Your projects -> Publishing -> Add a new pending publisher
+#     PyPI project name : cosmoebl        (the distribution is lowercase)
+#     Owner             : cwnu-astro
+#     Repository        : CosmoEBL        (the GitHub repository keeps its capitals)
+#     Workflow name     : release.yml
+#     Environment name  : pypi
+# and on GitHub: Settings -> Environments -> New environment "pypi"
+# (optionally with required reviewers, which makes every upload a two-person
+# action). Do the same on test.pypi.org with environment "testpypi" to rehearse.
+#
+# Trigger: publishing a GitHub Release whose tag is vX.Y.Z. The tag must match
+# __version__ in src/cosmoebl/__init__.py; the build step checks that.
+
+name: release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install build tooling
+        run: python -m pip install --upgrade pip build
+      - name: Tag must equal the package version
+        run: |
+          expected="v$(python -c 'import re,pathlib; print(re.search(r"__version__ = \"([^\"]+)\"", pathlib.Path("src/cosmoebl/__init__.py").read_text()).group(1))')"
+          test "${GITHUB_REF_NAME}" = "${expected}" || { echo "tag ${GITHUB_REF_NAME} != ${expected}"; exit 1; }
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: The wheel must carry the reference tables
+        run: |
+          python -m zipfile -l dist/*.whl | grep -q "cosmoebl/data/s21/s21_luminosity_density.npz"
+          python -m zipfile -l dist/*.whl | grep -q "cosmoebl/data/s21/manifest.json"
+          python -m zipfile -l dist/*.whl | grep -q "cosmoebl/py.typed"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

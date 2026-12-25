@@ -1,0 +1,227 @@
+cosmoebl.pipeline:
+  en: 'Run orchestration: one source end to end, a whole catalogue, and the command line.'
+  zh: 运行编排：单个源端到端、整个星表，以及命令行。
+cosmoebl.pipeline.batch:
+  en: |-
+    Fitting a catalogue of sources in one process, in parallel over sources, resumable.
+
+    The original scheduler launched one Python subprocess per source, passing the
+    source identity through environment variables because the module read them at
+    import time. That cost a full interpreter start, an agnpy import and a rebuild
+    of every lookup table per source, and it existed only to work around global
+    state that no longer exists.
+
+    Here a source is a function call. Sharing one process also shares the
+    catalogues, the reference tables and the opacity emulator, which is the
+    expensive part and is identical for every source.
+
+    Parallelism
+    -----------
+    With the opacity emulated, a likelihood call is dominated by the agnpy Syn+SSC
+    forward model -- 197 ms of a 200 ms call, per tools/bench.py -- and that cost is per
+    source and independent of every other source. So the useful axis to
+    parallelise is *sources*, not walkers: ``workers=N`` runs N sources at a time,
+    one process each, and each process loads its own copy of the catalogues and
+    the emulator once (a few seconds against hours of sampling). This also
+    sidesteps the emcee-pool trap on Windows, where a ``Pool.map`` re-pickles the
+    whole likelihood -- including a 1701x1701 inverse covariance -- every step.
+
+    What the summary counts
+    -----------------------
+    Not "did it run" but "did it produce a table". A source whose chain did not
+    converge is recorded as ``refused``, distinctly from one that crashed. A batch
+    that reports 332 successes and 0 tables is a different situation from 332
+    tables, and the summary has to be able to say which.
+  zh: |-
+    在一个进程中拟合一个星表的源，按源并行，可断点续跑。
+
+    原先的调度器为每个源启动一个 Python 子进程，并通过环境变量传递源的身份，
+    因为模块在导入时读取这些变量。每个源都要为此付出一次完整的解释器启动、
+    一次 agnpy 导入，以及重建全部查找表的代价；而它存在的唯一理由，是绕开
+    如今已不复存在的全局状态。
+
+    这里一个源就是一次函数调用。共用一个进程，也就共用了星表、参考表和光深
+    仿真器，这正是开销大的部分，而且对每个源都相同。
+
+    并行
+    --------
+    光深用仿真器计算时，一次似然调用的耗时主要在 agnpy 的 Syn+SSC 正向模型：
+    按 tools/bench.py 的测量，一次 200 ms 的调用中占 197 ms。这部分开销按源计，
+    与其他任何源都无关。所以值得并行的维度是 *源*，而不是 walker：``workers=N``
+    同时运行 N 个源，每个源一个进程，每个进程各自加载一次星表和仿真器的副本
+    （几秒钟，相对于几小时的采样）。这也绕开了 Windows 上 emcee pool 的陷阱：
+    在那里 ``Pool.map`` 每一步都会重新 pickle 整个似然，包括一个 1701x1701 的
+    逆协方差矩阵。
+
+    汇总统计的是什么
+    ----------------
+    不是「有没有跑」，而是「有没有产出表」。链未收敛的源记为 ``refused``，
+    与崩溃的源区分开。一个报告 332 个成功、0 张表的批处理，与 332 张表是
+    不同的情况，汇总必须能说清是哪一种。
+cosmoebl.pipeline.batch.BatchEntry:
+  en: One row of a source catalogue.
+  zh: 源星表中的一行。
+cosmoebl.pipeline.batch.BatchOutcome:
+  en: What happened to one source.
+  zh: 单个源的处理结果。
+cosmoebl.pipeline.batch.BatchSummary:
+  en: The `BatchOutcome` of every source in a batch run, with counts by status and a CSV export.
+  zh: 一次批处理运行中每个源的 `BatchOutcome`，附按状态的计数与 CSV 导出。
+cosmoebl.pipeline.batch.load_catalogue:
+  en: |-
+    Read a source list and locate each source's SED file.
+
+    A row with no usable redshift or no SED file is dropped here rather than
+    failing mid-batch, but the count of what was dropped is reported by the
+    caller rather than swallowed.
+  zh: |-
+    读取源列表，并找到每个源的 SED 文件。
+
+    没有可用红移或没有 SED 文件的行在这里剔除，而不是在批处理中途失败；
+    但剔除了多少，由调用方报告，而不是悄悄吞掉。
+cosmoebl.pipeline.batch.fit_catalogue:
+  en: |-
+    Fit every source, one directory each, and summarise what came out.
+
+    ``workers`` sources run concurrently, each in its own process. Outcomes
+    are returned in catalogue order whatever order they finished in, so the
+    summary CSV is stable across runs.
+  zh: |-
+    拟合每个源，每个源一个目录，并汇总产出了什么。
+
+    同时运行 ``workers`` 个源，每个源在自己的进程里。无论完成顺序如何，
+    结果都按星表顺序返回，所以汇总 CSV 在多次运行之间保持稳定。
+cosmoebl.pipeline.cli:
+  en: |-
+    The cosmoebl command: preparation, opacity, fitting and data subcommands.
+
+    One deliberate design choice is visible throughout: profiles have no defaults.
+    The original scripts defaulted to a smoke-test configuration (2 burn-in + 4
+    production steps) unless an environment variable said otherwise, so an ordinary
+    invocation silently produced a chain far too short to interpret. Requiring the
+    profile makes that impossible, and ``smoke`` refuses to write publication
+    tables.
+  zh: |-
+    cosmoebl 命令：数据准备、光深、拟合及数据子命令。
+
+    这里采用一项有意的设计：运行档位没有默认值。原脚本在未设置环境变量时默认使用流程测试配置（2 步预热 + 4 步正式采样），普通调用会在没有提示的情况下生成远不足以解释的短链。要求明确指定档位可避免这一问题，且 ``smoke`` 不允许写出用于发表的表格。
+cosmoebl.pipeline.cli.build_parser:
+  en: Build the `cosmoebl` command-line parser with all of its subcommands.
+  zh: 构建 `cosmoebl` 命令行解析器及其全部子命令。
+cosmoebl.pipeline.cli.main:
+  en: |-
+    Command-line entry point: dispatch the chosen subcommand and return its exit code.
+
+    Prints the help and returns 0 when no subcommand is given.
+  zh: |-
+    命令行入口：分派所选的子命令并返回其退出码。
+
+    未给出子命令时，打印帮助并返回 0。
+cosmoebl.pipeline.single:
+  en: |-
+    Fitting one source end to end: configuration, likelihoods, opacity, sampler, outputs.
+
+    Assembles the pieces the other layers provide -- priors, the four dataset
+    terms, an opacity source, a sampler -- from a configuration file, runs the
+    chain, and writes the result.
+
+    What gets written depends on whether the chain earned it. A refused chain
+    still produces its samples and its diagnostics, because those are what a
+    reader needs in order to see *why* it was refused; what it does not produce is
+    a parameter table. That asymmetry is the whole design: the original pipeline
+    wrote the table unconditionally and said nothing.
+  zh: |-
+    端到端拟合单个源：配置、似然、光深、采样器、输出。
+
+    按配置文件组装其他各层提供的部件（先验、四个数据集项、一个光深来源、
+    一个采样器），运行链，并写出结果。
+
+    写出什么，取决于这条链是否配得上。被拒的链仍会产出它的样本和诊断，
+    因为读者正需要这些才能看出它 *为什么* 被拒；它不产出的是参数表。
+    这种不对称就是整个设计：原先的流程无条件写出参数表，而且什么也不说。
+cosmoebl.pipeline.single.FitConfiguration:
+  en: What a scheme file says, once read.
+  zh: 方案文件读入后所表达的内容。
+cosmoebl.pipeline.single.load_configuration:
+  en: Read a scheme file such as ``configs/scheme_a.yaml``.
+  zh: 读取一个方案文件，例如 ``configs/scheme_a.yaml``。
+cosmoebl.pipeline.single.FitResult:
+  en: Where a finished fit put its outputs, and whether it earned a table.
+  zh: 一次完成的拟合把输出放在了哪里，以及它是否配得上产出参数表。
+cosmoebl.pipeline.single.fit_source:
+  en: Run one source through the configured scheme and write the outputs.
+  zh: 用配置的方案运行一个源，并写出输出。
+cosmoebl.pipeline.sed_prepare:
+  en: Single-source SED preparation, independent of cosmology and fitting.
+  zh: 单源 SED 数据准备，独立于宇宙学与拟合。
+cosmoebl.pipeline.sed_prepare.SedPreparationResult:
+  en: Written files and counts, with separate input, plot and selected-row counts.
+  zh: 已写入的文件及计数，分别记录输入、绘图和筛选后的行数。
+cosmoebl.pipeline.sed_prepare.SedPreparationResult.files:
+  en: The CSV followed by the two PNGs when plotting is enabled.
+  zh: 先返回 CSV；启用绘图时，随后返回两张 PNG。
+cosmoebl.pipeline.sed_prepare.prepare_sed:
+  en: |-
+    Convert one raw SED CSV into a fit table and two diagnostic plots.
+
+    Parameters
+    ----------
+    input_csv : str or Path
+        A single local CSV, such as a Firmamento SED export. Required columns
+        are freq. (Hz), flux and err_flux (nu F_nu, erg cm^-2 s^-1).
+    source_name : str, optional
+        Object name; defaults to the input file's parent directory name.
+    output_directory : str or Path, optional
+        Output directory; defaults to the input directory.
+    overwrite : bool
+        Replace existing outputs only when True. Never replace the input CSV.
+    plots : bool
+        Write the raw and selected SED PNGs (default True). False writes only
+        the CSV and does not import matplotlib.
+
+    Returns
+    -------
+    SedPreparationResult
+        Absolute output paths and point counts. PNG filenames replace source
+        name whitespace with underscores; the CSV preserves source name spaces.
+
+    Notes
+    -----
+    Uses the author's single_source_sed.py rules: latest year per exact
+    frequency at E >= 100 MeV, inverse-variance detection averages with scatter
+    and a 5% error floor, and the largest upper limit separately. No redshift
+    correction, EBL correction or model fitting is performed.
+
+    The raw plot preserves the input-error convention: positive errors denote
+    detections and zero errors upper limits; nonfinite/negative errors are not
+    plotted. The selected plot uses the corrected errors in the output table.
+    All requested files are staged before replacement so a selection or plot
+    error leaves existing results intact. Install ``cosmoebl[prepare]`` for
+    pandas and matplotlib; neither is required by the core EBL engine.
+  zh: |-
+    将一个原始 SED CSV 转换为拟合数据表及两张诊断图。
+
+    Parameters
+    ----------
+    input_csv : str or Path
+        单个本地 CSV，例如 Firmamento 导出的 SED。必需列为 freq.（Hz）、flux 和 err_flux（nu F_nu，erg cm^-2 s^-1）。
+    source_name : str, optional
+        天体名称；默认使用输入文件的父目录名。
+    output_directory : str or Path, optional
+        输出目录；默认使用输入目录。
+    overwrite : bool
+        仅在 True 时覆盖已有输出，绝不覆盖输入 CSV。
+    plots : bool
+        是否写出原始和筛选后的 SED PNG（默认 True）。False 时只写 CSV，且不导入 matplotlib。
+
+    Returns
+    -------
+    SedPreparationResult
+        输出文件的绝对路径及数据点计数。PNG 文件名将源名中的空白替换为下划线；CSV 文件名保留源名中的空格。
+
+    Notes
+    -----
+    采用作者 single_source_sed.py 的规则：E >= 100 MeV 时，同一精确频率只保留最新年份；探测点以反方差加权平均，并计入散布及 5% 误差下限；最大上限单独保留。不进行红移修正、EBL 修正或模型拟合。
+
+    原始图保留输入误差约定：正误差表示探测点，零误差表示上限；不绘制非有限或负误差的数据。筛选后的图使用输出表中修正过的误差。
+    所有所需文件均先暂存，再替换已有文件，因此筛选或绘图出错时原结果不变。安装 ``cosmoebl[prepare]`` 可获得 pandas 和 matplotlib；核心 EBL 引擎不依赖这两个库。

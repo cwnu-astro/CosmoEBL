@@ -1,0 +1,31 @@
+---
+title: 在线光深计算器
+description: 在浏览器里为 PAge 宇宙学计算 γγ 光深 τ(E, z)，并传递 S21 光度密度的观测误差。运行的是 CosmoEBL 引擎本身，不是查表。
+template: splash
+hero:
+  title: 在浏览器里算 γγ 光深
+  tagline: 测试目的：展示让 EBL 吸收与宇宙学自洽的那一步。拖动源红移、哈勃常数与宇宙年龄，浏览器就会运行 CosmoEBL 引擎（与本地安装的是同一份代码），在该 PAge 宇宙学下重算 S21 背景光，并重画穿过它后仍能到达我们的 γ 射线比例。第一次运行会下载一次 Python 运行环境，约 23 MB。
+---
+
+import OpacityLab from '../../../components/OpacityLab.astro';
+
+<OpacityLab lang="zh-CN" class="not-content" />
+
+## 怎么读结果
+
+- **青色曲线**：滑块设定的宇宙学下的 $e^{-\tau}$，由精确链算出：把 S21 光度密度重标定到这个宇宙学，得到相应的背景光，再算 $\tau$。
+- **虚线**：同一条链在 S21 基准宇宙学（平直 ΛCDM，$H_0 = 70$，$\Omega_m = 0.3$）下的结果，也就是 S21 表发表时所依据的宇宙学。
+- **琥珀色带**：S21 光度密度观测误差按精确线性响应传递得到的 $\pm 1\sigma$。它是 EBL 数据的不确定度，不是宇宙学参数的后验。
+- **读数**：$\tau = 1$ 对应的能量与 1 TeV 处的 $\tau$，旁边附 S21 基准下的值；$p_{\text{age}} = H_0 t_0$，$t_0$ 只通过它进入 [PAge 膨胀历史](/zh-cn/api/cosmoebl/cosmology/page/)；以及计算耗时。
+
+## 固定了什么
+
+- $q_0 = -0.471$（Wang 等 2024）：在合理范围内，它是三个 PAge 参数里对曲线影响最小的。
+- `quick` 积分网格。在这张图上它与最细网格的存活比例相差不到 0.001；曲线可见的范围内，$\tau$ 相差不到 1%，$\sigma_\tau$ 不到 1.5%。
+- 30 GeV 到 30 TeV 之间的 40 个观测能量。
+
+控件下方的「曲线背后的 Python」可在本地安装中复现当前设置，在那里 $q_0$ 与积分网格都是普通参数。
+
+## 在哪里运行
+
+就在这个浏览器标签页里。[Pyodide](https://pyodide.org/)（编译成 WebAssembly 的 CPython）连同 numpy、scipy 来自 cdn.jsdelivr.net，CosmoEBL 引擎来自本站；计算不经过任何服务器。

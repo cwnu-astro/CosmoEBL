@@ -1,0 +1,1917 @@
+{
+  "cosmoebl.likelihood": {
+    "summary": {
+      "zh": "构建 H(z)、超新星、类星体和 SED 的联合似然。",
+      "en": "Joint likelihood for H(z), supernova, quasar and SED observations."
+    }
+  },
+  "cosmoebl.likelihood.base": {
+    "summary": {
+      "zh": "定义单数据集似然结果和联合似然接口。",
+      "en": "Single-dataset likelihood results and the joint-likelihood interface."
+    }
+  },
+  "cosmoebl.likelihood.base.LogLikelihood": {
+    "summary": {
+      "zh": "保存单数据集的对数似然与诊断结果。",
+      "en": "Store one dataset's log likelihood and diagnostics."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "value": {
+        "zh": "该数据集的对数似然值。",
+        "en": "Log-likelihood contribution of this dataset.",
+        "unit": "1"
+      },
+      "chi_square": {
+        "zh": "卡方统计量。",
+        "en": "Chi-square statistic.",
+        "unit": "1"
+      },
+      "n_points": {
+        "zh": "参与似然的观测点数。",
+        "en": "Number of data points included in the likelihood.",
+        "unit": "count"
+      },
+      "diagnostics": {
+        "zh": "本次计算的诊断信息。",
+        "en": "Diagnostics for this evaluation.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.value": {
+    "summary": {
+      "zh": "该数据集的对数似然值。",
+      "en": "Log-likelihood contribution of this dataset."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.chi_square": {
+    "summary": {
+      "zh": "卡方统计量。",
+      "en": "Chi-square statistic."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.diagnostics": {
+    "summary": {
+      "zh": "本次计算的诊断信息。",
+      "en": "Diagnostics for this evaluation."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.rejected": {
+    "summary": {
+      "zh": "构造附带拒绝原因的无效似然结果。",
+      "en": "Construct a rejected likelihood result with its reason."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "reason": {
+        "zh": "拒绝该参数点的原因。",
+        "en": "Reason for rejecting the parameter point.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "值为 −inf 且附带拒绝原因的似然结果。",
+      "en": "Likelihood result with value −inf and the rejection reason.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.is_valid": {
+    "summary": {
+      "zh": "似然结果是否有限有效。",
+      "en": "Whether the likelihood result is finite and valid."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.LogLikelihood.reduced_chi_square": {
+    "summary": {
+      "zh": "卡方除以观测点数。",
+      "en": "Chi-square divided by the number of data points."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.base.Likelihood": {
+    "summary": {
+      "zh": "定义单数据集似然的统一接口。",
+      "en": "Define the common interface for a dataset likelihood."
+    },
+    "parameters": {}
+  },
+  "cosmoebl.likelihood.base.Likelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.Likelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.Likelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.base.Likelihood.__call__": {
+    "summary": {
+      "zh": "计算单数据集对数似然及诊断信息。",
+      "en": "Evaluate a dataset log likelihood and diagnostics."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "名称到参数值的映射，单位由各参数定义。",
+        "en": "Mapping of parameter names to values in their defined units.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "对数似然、卡方、点数和诊断信息；无效点给出拒绝结果。",
+      "en": "Log likelihood, chi-square, number of data points and diagnostics. Invalid parameter points return a rejected result.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.base.JointLikelihood": {
+    "summary": {
+      "en": "Combine likelihood terms from multiple datasets evaluated with the same cosmology.",
+      "zh": "同一宇宙学下若干数据集项之和。"
+    },
+    "parameters": {
+      "components": {
+        "zh": "待相加的 Likelihood 对象序列。",
+        "en": "Sequence of Likelihood terms to sum.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.components": {
+    "summary": {
+      "zh": "待相加的 Likelihood 对象序列。",
+      "en": "Sequence of Likelihood terms to sum."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.names": {
+    "summary": {
+      "zh": "按参数向量顺序排列的名称。",
+      "en": "Parameter names in vector order."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.evaluate": {
+    "summary": {
+      "en": "Return the total log likelihood and the contribution from each dataset.",
+      "zh": "返回总对数似然，以及构成它的每一项。"
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "名称到参数值的映射，单位由各参数定义。",
+        "en": "Mapping of parameter names to values in their defined units.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "total, terms",
+      "zh": "总对数似然及各已求值数据集的结果字典。",
+      "en": "Total log likelihood and a mapping of evaluated dataset results.",
+      "unit": "1; per field",
+      "items": [
+        {
+          "name": "total",
+          "zh": "总对数似然。",
+          "en": "Total log likelihood.",
+          "unit": "1"
+        },
+        {
+          "name": "terms",
+          "zh": "各已计算数据集的似然结果。",
+          "en": "Likelihood results for evaluated datasets.",
+          "unit": "per field"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.base.JointLikelihood.__call__": {
+    "summary": {
+      "zh": "返回所有启用数据集的总对数似然。",
+      "en": "Return the total log likelihood of all enabled datasets."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "名称到参数值的映射，单位由各参数定义。",
+        "en": "Mapping of parameter names to values in their defined units.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "log_likelihood",
+      "zh": "总对数似然；任一项拒绝时返回 −inf。",
+      "en": "Total log likelihood; −inf when a term rejects the point.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.likelihood.sed_quality": {
+    "summary": {
+      "zh": "汇总 SED 数据质量、探测和上限信息。",
+      "en": "Summarise SED data quality, detections and upper limits."
+    }
+  },
+  "cosmoebl.likelihood.sed_quality.GAMMA_RAY_ENERGY_EV": {
+    "summary": {
+      "zh": "高能探测分类所用的能量阈值，单位 eV。",
+      "en": "Energy threshold for gamma-ray detections, in eV."
+    }
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality": {
+    "summary": {
+      "zh": "保存 SED 数据质量与探测统计。",
+      "en": "Store SED data-quality and detection statistics."
+    },
+    "parameters": {
+      "n_rows": {
+        "zh": "总数据行、探测点、上限点或无效行数。",
+        "en": "Number of rows, detections, upper limits or invalid rows.",
+        "unit": "count"
+      },
+      "n_detections": {
+        "zh": "总数据行、探测点、上限点或无效行数。",
+        "en": "Number of rows, detections, upper limits or invalid rows.",
+        "unit": "count"
+      },
+      "n_upper_limits": {
+        "zh": "总数据行、探测点、上限点或无效行数。",
+        "en": "Number of rows, detections, upper limits or invalid rows.",
+        "unit": "count"
+      },
+      "n_dropped_invalid": {
+        "zh": "总数据行、探测点、上限点或无效行数。",
+        "en": "Number of rows, detections, upper limits or invalid rows.",
+        "unit": "count"
+      },
+      "detections_per_catalogue": {
+        "zh": "按星表统计探测点或上限的数量。",
+        "en": "Detection or upper-limit counts by catalogue.",
+        "unit": "count"
+      },
+      "upper_limits_per_catalogue": {
+        "zh": "按星表统计探测点或上限的数量。",
+        "en": "Detection or upper-limit counts by catalogue.",
+        "unit": "count"
+      },
+      "significance": {
+        "zh": "各探测点的流量与误差之比。",
+        "en": "Flux-to-error ratio for each detection.",
+        "unit": "1"
+      },
+      "n_detections_below_3_sigma": {
+        "zh": "低于 3σ 或 2σ 的探测点数。",
+        "en": "Number of detections below 3σ or 2σ.",
+        "unit": "count"
+      },
+      "n_detections_below_2_sigma": {
+        "zh": "低于 3σ 或 2σ 的探测点数。",
+        "en": "Number of detections below 3σ or 2σ.",
+        "unit": "count"
+      },
+      "least_significant_detection": {
+        "zh": "最低显著度探测的 (能量, 显著度)。",
+        "en": "Energy and significance of the least significant detection.",
+        "unit": "eV; 1"
+      },
+      "gamma_ray_catalogues": {
+        "zh": "含伽马射线探测点的星表名称。",
+        "en": "Catalogue names containing gamma-ray detections.",
+        "unit": "—"
+      },
+      "gamma_ray_detections": {
+        "zh": "伽马射线探测点的 (能量, 星表名称, 显著度) 列表。",
+        "en": "Gamma-ray detections as (energy, catalogue, significance).",
+        "unit": "eV; —; 1"
+      },
+      "n_flagged_upper_with_positive_error": {
+        "zh": "上限标记与误差列不一致的数据行数。",
+        "en": "Rows with inconsistent upper-limit flags and error values.",
+        "unit": "count"
+      },
+      "n_unflagged_without_positive_error": {
+        "zh": "上限标记与误差列不一致的数据行数。",
+        "en": "Rows with inconsistent upper-limit flags and error values.",
+        "unit": "count"
+      },
+      "year_range": {
+        "zh": "文献发表年份的最小值与最大值。",
+        "en": "Minimum and maximum publication years.",
+        "unit": "year"
+      },
+      "n_distinct_years": {
+        "zh": "不同文献年份的数量。",
+        "en": "Number of distinct publication years.",
+        "unit": "count"
+      },
+      "mjd_distinct": {
+        "zh": "不同 MJD 值的数量。",
+        "en": "Number of distinct MJD values.",
+        "unit": "count"
+      },
+      "mjd_modal_value": {
+        "zh": "出现频率最高的 MJD。",
+        "en": "Most frequent MJD value.",
+        "unit": "day (MJD)"
+      },
+      "mjd_modal_fraction": {
+        "zh": "最常见 MJD 所占的数据行比例。",
+        "en": "Fraction of rows with the most frequent MJD.",
+        "unit": "1"
+      },
+      "n_rows_averaged": {
+        "zh": "由多次观测平均得到的数据行数。",
+        "en": "Number of rows averaging multiple observations.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_rows": {
+    "summary": {
+      "zh": "总数据行、探测点、上限点或无效行数。",
+      "en": "Number of rows, detections, upper limits or invalid rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_detections": {
+    "summary": {
+      "zh": "总数据行、探测点、上限点或无效行数。",
+      "en": "Number of rows, detections, upper limits or invalid rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_upper_limits": {
+    "summary": {
+      "zh": "总数据行、探测点、上限点或无效行数。",
+      "en": "Number of rows, detections, upper limits or invalid rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_dropped_invalid": {
+    "summary": {
+      "zh": "总数据行、探测点、上限点或无效行数。",
+      "en": "Number of rows, detections, upper limits or invalid rows."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.detections_per_catalogue": {
+    "summary": {
+      "zh": "按星表统计探测点或上限的数量。",
+      "en": "Detection or upper-limit counts by catalogue."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.upper_limits_per_catalogue": {
+    "summary": {
+      "zh": "按星表统计探测点或上限的数量。",
+      "en": "Detection or upper-limit counts by catalogue."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.significance": {
+    "summary": {
+      "zh": "各探测点的流量与误差之比。",
+      "en": "Flux-to-error ratio for each detection."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_detections_below_3_sigma": {
+    "summary": {
+      "zh": "低于 3σ 或 2σ 的探测点数。",
+      "en": "Number of detections below 3σ or 2σ."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_detections_below_2_sigma": {
+    "summary": {
+      "zh": "低于 3σ 或 2σ 的探测点数。",
+      "en": "Number of detections below 3σ or 2σ."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.least_significant_detection": {
+    "summary": {
+      "zh": "最低显著度探测的 (能量, 显著度)。",
+      "en": "Energy and significance of the least significant detection."
+    },
+    "unit": "eV; 1"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.gamma_ray_catalogues": {
+    "summary": {
+      "zh": "含伽马射线探测点的星表名称。",
+      "en": "Catalogue names containing gamma-ray detections."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.gamma_ray_detections": {
+    "summary": {
+      "zh": "伽马射线探测点的 (能量, 星表名称, 显著度) 列表。",
+      "en": "Gamma-ray detections as (energy, catalogue, significance)."
+    },
+    "unit": "eV; —; 1"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_flagged_upper_with_positive_error": {
+    "summary": {
+      "zh": "上限标记与误差列不一致的数据行数。",
+      "en": "Rows with inconsistent upper-limit flags and error values."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_unflagged_without_positive_error": {
+    "summary": {
+      "zh": "上限标记与误差列不一致的数据行数。",
+      "en": "Rows with inconsistent upper-limit flags and error values."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.year_range": {
+    "summary": {
+      "zh": "文献发表年份的最小值与最大值。",
+      "en": "Minimum and maximum publication years."
+    },
+    "unit": "year"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_distinct_years": {
+    "summary": {
+      "zh": "不同文献年份的数量。",
+      "en": "Number of distinct publication years."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.mjd_distinct": {
+    "summary": {
+      "zh": "不同 MJD 值的数量。",
+      "en": "Number of distinct MJD values."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.mjd_modal_value": {
+    "summary": {
+      "zh": "出现频率最高的 MJD。",
+      "en": "Most frequent MJD value."
+    },
+    "unit": "day (MJD)"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.mjd_modal_fraction": {
+    "summary": {
+      "zh": "最常见 MJD 所占的数据行比例。",
+      "en": "Fraction of rows with the most frequent MJD."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.n_rows_averaged": {
+    "summary": {
+      "zh": "由多次观测平均得到的数据行数。",
+      "en": "Number of rows averaging multiple observations."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.to_dict": {
+    "summary": {
+      "zh": "将数据质量报告转换为可序列化字典。",
+      "en": "Convert the data-quality report to a serialisable dictionary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "record",
+      "zh": "各字段组成的字典。",
+      "en": "Dictionary containing the result fields.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.sed_quality.SedQuality.summary": {
+    "summary": {
+      "zh": "返回简短的诊断摘要。",
+      "en": "Return a short diagnostic summary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "诊断摘要文本。",
+      "en": "Diagnostic summary text.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.likelihood.sed_quality.describe_sed_table": {
+    "summary": {
+      "en": "Build the report from the parsed table and the loader's masks.",
+      "zh": "根据解析出的表格和加载函数的掩码生成报告。"
+    },
+    "parameters": {
+      "table": {
+        "zh": "读取的 SED pandas DataFrame。",
+        "en": "Loaded SED pandas DataFrame.",
+        "unit": "per column"
+      },
+      "energy_ev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "eV"
+      },
+      "detected": {
+        "zh": "数据行的探测、上限、有效性或上限标记掩码。",
+        "en": "Row masks for detections, upper limits, usability or upper-limit flags.",
+        "unit": "—"
+      },
+      "limits": {
+        "zh": "数据行的探测、上限、有效性或上限标记掩码。",
+        "en": "Row masks for detections, upper limits, usability or upper-limit flags.",
+        "unit": "—"
+      },
+      "usable": {
+        "zh": "数据行的探测、上限、有效性或上限标记掩码。",
+        "en": "Row masks for detections, upper limits, usability or upper-limit flags.",
+        "unit": "—"
+      },
+      "flux": {
+        "zh": "SED 能流、标准误差或上限。",
+        "en": "SED energy flux, standard error or upper limit.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "error": {
+        "zh": "SED 能流、标准误差或上限。",
+        "en": "SED energy flux, standard error or upper limit.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "flagged": {
+        "zh": "数据行的探测、上限、有效性或上限标记掩码。",
+        "en": "Row masks for detections, upper limits, usability or upper-limit flags.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "quality",
+      "zh": "数据质量、星表来源及显著度统计。",
+      "en": "Data quality, catalogue provenance and significance statistics.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.qso": {
+    "summary": {
+      "zh": "读取类星体数据并计算紫外–X 射线关系似然。",
+      "en": "Load quasar data and evaluate the UV–X-ray relation likelihood."
+    }
+  },
+  "cosmoebl.likelihood.qso.DEFAULT_A_BAR": {
+    "summary": {
+      "en": "The offset in the `ln(a_bar + z)` evolution term of the Type-I relation.",
+      "zh": "Type-I 关系的演化项 `ln(a_bar + z)` 中的偏移量。"
+    }
+  },
+  "cosmoebl.likelihood.qso.QuasarData": {
+    "summary": {
+      "en": "A quasar sample: redshifts and UV and X-ray log fluxes with their uncertainties.",
+      "zh": "类星体样本：红移，以及紫外与 X 射线对数流量及其误差。"
+    },
+    "parameters": {
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "log_flux_uv": {
+        "zh": "紫外或 X 射线单色流量的十进对数。",
+        "en": "Base-10 logarithm of the UV or X-ray monochromatic flux.",
+        "unit": "log₁₀(Fν / (erg cm⁻² s⁻¹ Hz⁻¹))"
+      },
+      "sigma_log_flux_uv": {
+        "zh": "单色流量十进对数的 1σ 误差。",
+        "en": "One-sigma error on the base-10 logarithmic monochromatic flux.",
+        "unit": "dex"
+      },
+      "log_flux_x": {
+        "zh": "紫外或 X 射线单色流量的十进对数。",
+        "en": "Base-10 logarithm of the UV or X-ray monochromatic flux.",
+        "unit": "log₁₀(Fν / (erg cm⁻² s⁻¹ Hz⁻¹))"
+      },
+      "sigma_log_flux_x": {
+        "zh": "单色流量十进对数的 1σ 误差。",
+        "en": "One-sigma error on the base-10 logarithmic monochromatic flux.",
+        "unit": "dex"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.qso.QuasarData.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.log_flux_uv": {
+    "summary": {
+      "zh": "紫外或 X 射线单色流量的十进对数。",
+      "en": "Base-10 logarithm of the UV or X-ray monochromatic flux."
+    },
+    "unit": "log₁₀(Fν / (erg cm⁻² s⁻¹ Hz⁻¹))"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.sigma_log_flux_uv": {
+    "summary": {
+      "zh": "单色流量十进对数的 1σ 误差。",
+      "en": "One-sigma error on the base-10 logarithmic monochromatic flux."
+    },
+    "unit": "dex"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.log_flux_x": {
+    "summary": {
+      "zh": "紫外或 X 射线单色流量的十进对数。",
+      "en": "Base-10 logarithm of the UV or X-ray monochromatic flux."
+    },
+    "unit": "log₁₀(Fν / (erg cm⁻² s⁻¹ Hz⁻¹))"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.sigma_log_flux_x": {
+    "summary": {
+      "zh": "单色流量十进对数的 1σ 误差。",
+      "en": "One-sigma error on the base-10 logarithmic monochromatic flux."
+    },
+    "unit": "dex"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.qso.QuasarData.max_redshift": {
+    "summary": {
+      "zh": "数据中的最高红移。",
+      "en": "Maximum redshift in the data."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.qso.load_quasar_data": {
+    "summary": {
+      "en": "Read the Lusso et al. (2020) quasar sample.",
+      "zh": "读取 Lusso 等（2020）的类星体样本。"
+    },
+    "parameters": {
+      "catalogue": {
+        "zh": "观测星表文件路径。",
+        "en": "Observational-catalogue path.",
+        "unit": "—"
+      },
+      "search_from": {
+        "zh": "数据搜索的起始目录。",
+        "en": "Starting directory for data-file lookup.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "data",
+      "zh": "红移、UV/X 流量对数及其误差。",
+      "en": "Redshifts, UV/X logarithmic fluxes and their errors.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood": {
+    "summary": {
+      "en": "D'Agostini likelihood for the three-dimensional Type-I relation.",
+      "zh": "Type-I 三维关系的 D'Agostini 似然。"
+    },
+    "parameters": {
+      "data": {
+        "zh": "对应的观测数据对象。",
+        "en": "Observational data object.",
+        "unit": "—"
+      },
+      "a_bar": {
+        "zh": "类星体红移项中的常数偏移。",
+        "en": "Constant offset in the quasar redshift term.",
+        "unit": "1"
+      }
+    }
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.data": {
+    "summary": {
+      "zh": "对应的观测数据对象。",
+      "en": "Observational data object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.a_bar": {
+    "summary": {
+      "zh": "类星体红移项中的常数偏移。",
+      "en": "Constant offset in the quasar redshift term."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.predicted_log_flux_x": {
+    "summary": {
+      "zh": "预测类星体 X 射线单色流量的十进对数。",
+      "en": "Predict base-10 logarithmic quasar X-ray monochromatic fluxes."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "beta": {
+        "zh": "类星体光度关系的截距。",
+        "en": "Intercept of the quasar luminosity relation.",
+        "unit": "1"
+      },
+      "gamma": {
+        "zh": "类星体光度关系的斜率。",
+        "en": "Slope of the quasar luminosity relation.",
+        "unit": "1"
+      },
+      "alpha": {
+        "zh": "类星体关系中的红移演化系数。",
+        "en": "Redshift-evolution coefficient in the quasar relation.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "log_flux_x",
+      "zh": "每个类星体的预测 X 射线流量对数。",
+      "en": "Predicted logarithmic X-ray flux for each quasar.",
+      "unit": "log₁₀(Fν / (erg cm⁻² s⁻¹ Hz⁻¹))"
+    }
+  },
+  "cosmoebl.likelihood.qso.QuasarLikelihood.__call__": {
+    "summary": {
+      "zh": "计算类星体关系的对数似然。",
+      "en": "Evaluate the quasar-relation log likelihood."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "含 beta、gamma、alpha 和内禀散布 delta 的参数映射。",
+        "en": "Mapping containing beta, gamma, alpha and intrinsic scatter delta.",
+        "unit": "1; delta: dex"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "对数似然、卡方、点数和诊断信息；无效点给出拒绝结果。",
+      "en": "Log likelihood, chi-square, number of data points and diagnostics. Invalid parameter points return a rejected result.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.io": {
+    "summary": {
+      "zh": "定位数据文件并处理协方差矩阵。",
+      "en": "Locate data files and process covariance matrices."
+    }
+  },
+  "cosmoebl.likelihood.io.DATA_SEARCH_DIRECTORIES": {
+    "summary": {
+      "en": "Directories searched for a data file, in order and relative to the search root.",
+      "zh": "查找数据文件的目录，相对于搜索根目录，按先后顺序排列。"
+    }
+  },
+  "cosmoebl.likelihood.io.resolve_data_file": {
+    "summary": {
+      "zh": "按路径或文件名定位观测数据。",
+      "en": "Locate observational data by path or filename."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "search_from": {
+        "zh": "数据搜索的起始目录。",
+        "en": "Starting directory for data-file lookup.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "找到的数据文件路径；找不到时抛出 FileNotFoundError。",
+      "en": "Located file path; raises FileNotFoundError if absent.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.likelihood.io.invert_covariance": {
+    "summary": {
+      "zh": "对协方差矩阵求逆并返回数值诊断。",
+      "en": "Invert a covariance matrix and return numerical diagnostics."
+    },
+    "parameters": {
+      "covariance": {
+        "zh": "对称协方差矩阵。",
+        "en": "Symmetric covariance matrix.",
+        "unit": "input quantity²"
+      },
+      "label": {
+        "zh": "显示标签。",
+        "en": "Display label.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "inverse, diagnostics",
+      "zh": "逆矩阵及数值诊断；直接求逆失败时使用伪逆。",
+      "en": "Inverse matrix and numerical diagnostics. A pseudoinverse is used if direct inversion fails.",
+      "unit": "input quantity⁻²; per field",
+      "items": [
+        {
+          "name": "inverse",
+          "zh": "协方差矩阵的逆或伪逆。",
+          "en": "Inverse or pseudoinverse covariance matrix.",
+          "unit": "input quantity⁻²"
+        },
+        {
+          "name": "diagnostics",
+          "zh": "矩阵条件数、求逆方法和残差检查。",
+          "en": "Matrix conditioning, inversion method and residual checks.",
+          "unit": "per field"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.hz": {
+    "summary": {
+      "zh": "读取 H(z) 数据并计算含系统误差的似然。",
+      "en": "Load H(z) data and evaluate its likelihood with systematic errors."
+    }
+  },
+  "cosmoebl.likelihood.hz.DEFAULT_MORESCO_COMPONENTS": {
+    "summary": {
+      "en": "Systematic components summed into the Moresco covariance.",
+      "zh": "计入 Moresco 协方差的系统误差分量。"
+    }
+  },
+  "cosmoebl.likelihood.hz.build_moresco_covariance": {
+    "summary": {
+      "zh": "合并统计误差与相关系统误差，构建 H(z) 协方差。",
+      "en": "Build H(z) covariance from statistical and correlated systematic errors."
+    },
+    "parameters": {
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "hubble": {
+        "zh": "哈勃参数测量值。",
+        "en": "Measured Hubble parameters.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "sigma": {
+        "zh": "H(z) 测量的统计标准误差。",
+        "en": "Statistical standard errors of H(z) measurements.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "systematics_path": {
+        "zh": "系统误差表路径。",
+        "en": "Systematics-table path.",
+        "unit": "—"
+      },
+      "components": {
+        "zh": "采用的 Moresco 系统误差分量名称。",
+        "en": "Names of Moresco systematic-error components to include.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "covariance",
+      "zh": "含统计误差及系统误差的 H(z) 协方差矩阵。",
+      "en": "H(z) covariance including statistical and systematic errors.",
+      "unit": "(km s⁻¹ Mpc⁻¹)²"
+    }
+  },
+  "cosmoebl.likelihood.hz.HubbleData": {
+    "summary": {
+      "zh": "保存 H(z) 测量及其误差和协方差。",
+      "en": "Store H(z) measurements, uncertainties and covariance."
+    },
+    "parameters": {
+      "redshift_other": {
+        "zh": "独立测量或 Moresco 子样本的红移。",
+        "en": "Redshifts of independent measurements or the Moresco subset.",
+        "unit": "1"
+      },
+      "hubble_other": {
+        "zh": "哈勃参数测量值。",
+        "en": "Measured Hubble parameters.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "sigma_other": {
+        "zh": "独立 H(z) 测量的标准误差。",
+        "en": "Standard errors of independent H(z) measurements.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "redshift_moresco": {
+        "zh": "独立测量或 Moresco 子样本的红移。",
+        "en": "Redshifts of independent measurements or the Moresco subset.",
+        "unit": "1"
+      },
+      "hubble_moresco": {
+        "zh": "哈勃参数测量值。",
+        "en": "Measured Hubble parameters.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "moresco_inverse_covariance": {
+        "zh": "Moresco 子样本协方差矩阵的逆。",
+        "en": "Inverse covariance of the Moresco subset.",
+        "unit": "(km s⁻¹ Mpc⁻¹)⁻²"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.hz.HubbleData.redshift_other": {
+    "summary": {
+      "zh": "独立测量或 Moresco 子样本的红移。",
+      "en": "Redshifts of independent measurements or the Moresco subset."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.hubble_other": {
+    "summary": {
+      "zh": "哈勃参数测量值。",
+      "en": "Measured Hubble parameters."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.sigma_other": {
+    "summary": {
+      "zh": "独立 H(z) 测量的标准误差。",
+      "en": "Standard errors of independent H(z) measurements."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.redshift_moresco": {
+    "summary": {
+      "zh": "独立测量或 Moresco 子样本的红移。",
+      "en": "Redshifts of independent measurements or the Moresco subset."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.hubble_moresco": {
+    "summary": {
+      "zh": "哈勃参数测量值。",
+      "en": "Measured Hubble parameters."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.moresco_inverse_covariance": {
+    "summary": {
+      "zh": "Moresco 子样本协方差矩阵的逆。",
+      "en": "Inverse covariance of the Moresco subset."
+    },
+    "unit": "(km s⁻¹ Mpc⁻¹)⁻²"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.hz.HubbleData.max_redshift": {
+    "summary": {
+      "zh": "数据中的最高红移。",
+      "en": "Maximum redshift in the data."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.hz.load_hubble_data": {
+    "summary": {
+      "en": "Read the H(z) compilation and build the Moresco covariance.",
+      "zh": "读取 H(z) 汇编表并构建 Moresco 协方差。"
+    },
+    "parameters": {
+      "measurements": {
+        "zh": "H(z) 测量表路径。",
+        "en": "H(z) measurement-table path.",
+        "unit": "—"
+      },
+      "systematics": {
+        "zh": "系统误差表路径。",
+        "en": "Systematics-table path.",
+        "unit": "—"
+      },
+      "search_from": {
+        "zh": "数据搜索的起始目录。",
+        "en": "Starting directory for data-file lookup.",
+        "unit": "—"
+      },
+      "components": {
+        "zh": "采用的 Moresco 系统误差分量名称。",
+        "en": "Names of Moresco systematic-error components to include.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "data",
+      "zh": "已划分子样本并处理协方差的 H(z) 数据。",
+      "en": "H(z) data with subsets and covariance prepared.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood": {
+    "summary": {
+      "en": "Gaussian likelihood for H(z), including correlations within the Moresco subset.",
+      "zh": "对 H(z) 取高斯似然，Moresco 子集内部相关。"
+    },
+    "parameters": {
+      "data": {
+        "zh": "对应的观测数据对象。",
+        "en": "Observational data object.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood.data": {
+    "summary": {
+      "zh": "对应的观测数据对象。",
+      "en": "Observational data object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.hz.HubbleLikelihood.__call__": {
+    "summary": {
+      "zh": "计算 H(z) 数据的对数似然。",
+      "en": "Evaluate the H(z) log likelihood."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "为统一调用接口保留的参数映射；此似然项不读取额外参数。",
+        "en": "Parameter mapping retained for the common interface; this term reads no extra parameters.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "对数似然、卡方、点数和诊断信息；无效点给出拒绝结果。",
+      "en": "Log likelihood, chi-square, number of data points and diagnostics. Invalid parameter points return a rejected result.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.sn": {
+    "summary": {
+      "zh": "读取超新星数据并计算距离模数似然。",
+      "en": "Load supernova data and evaluate the distance-modulus likelihood."
+    }
+  },
+  "cosmoebl.likelihood.sn.MINIMUM_REDSHIFT": {
+    "summary": {
+      "en": "Minimum Hubble-diagram redshift retained in the sample.",
+      "zh": "保留的最低哈勃图红移。"
+    }
+  },
+  "cosmoebl.likelihood.sn.SupernovaData": {
+    "summary": {
+      "en": "A supernova sample: redshifts, apparent magnitudes, errors and inverse covariance.",
+      "zh": "超新星样本：红移、视星等、误差和逆协方差。"
+    },
+    "parameters": {
+      "redshift_hubble_diagram": {
+        "zh": "哈勃图红移或日心红移。",
+        "en": "Hubble-diagram or heliocentric redshift.",
+        "unit": "1"
+      },
+      "redshift_heliocentric": {
+        "zh": "哈勃图红移或日心红移。",
+        "en": "Hubble-diagram or heliocentric redshift.",
+        "unit": "1"
+      },
+      "apparent_magnitude": {
+        "zh": "校正后的视星等。",
+        "en": "Corrected apparent magnitude.",
+        "unit": "mag"
+      },
+      "diagonal_error": {
+        "zh": "星等的对角标准误差。",
+        "en": "Diagonal magnitude standard error.",
+        "unit": "mag"
+      },
+      "inverse_covariance": {
+        "zh": "超新星星等协方差矩阵的逆。",
+        "en": "Inverse supernova magnitude covariance.",
+        "unit": "mag⁻²"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "covariance_source": {
+        "zh": "协方差数据文件来源。",
+        "en": "Covariance-file source.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.redshift_hubble_diagram": {
+    "summary": {
+      "zh": "哈勃图红移或日心红移。",
+      "en": "Hubble-diagram or heliocentric redshift."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.redshift_heliocentric": {
+    "summary": {
+      "zh": "哈勃图红移或日心红移。",
+      "en": "Hubble-diagram or heliocentric redshift."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.apparent_magnitude": {
+    "summary": {
+      "zh": "校正后的视星等。",
+      "en": "Corrected apparent magnitude."
+    },
+    "unit": "mag"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.diagonal_error": {
+    "summary": {
+      "zh": "星等的对角标准误差。",
+      "en": "Diagonal magnitude standard error."
+    },
+    "unit": "mag"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.inverse_covariance": {
+    "summary": {
+      "zh": "超新星星等协方差矩阵的逆。",
+      "en": "Inverse supernova magnitude covariance."
+    },
+    "unit": "mag⁻²"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.covariance_source": {
+    "summary": {
+      "zh": "协方差数据文件来源。",
+      "en": "Covariance-file source."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sn.SupernovaData.max_redshift": {
+    "summary": {
+      "zh": "数据中的最高红移。",
+      "en": "Maximum redshift in the data."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sn.load_supernova_data": {
+    "summary": {
+      "en": "Read the catalogue and its matching covariance submatrix.",
+      "zh": "读取星表及与之对应的协方差子矩阵。"
+    },
+    "parameters": {
+      "catalogue": {
+        "zh": "观测星表文件路径。",
+        "en": "Observational-catalogue path.",
+        "unit": "—"
+      },
+      "covariance": {
+        "zh": "全样本协方差文件路径；None 使用对角误差。",
+        "en": "Full-sample covariance file; None uses diagonal errors.",
+        "unit": "—"
+      },
+      "search_from": {
+        "zh": "数据搜索的起始目录。",
+        "en": "Starting directory for data-file lookup.",
+        "unit": "—"
+      },
+      "minimum_redshift": {
+        "zh": "样本筛选所用的最小红移。",
+        "en": "Minimum redshift for sample selection.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "data",
+      "zh": "筛选后的超新星数据及对应协方差。",
+      "en": "Selected supernova data and matching covariance.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood": {
+    "summary": {
+      "en": "Gaussian likelihood for the distance modulus, using the full published covariance matrix.",
+      "zh": "对距离模数取高斯似然，使用完整的已发表协方差。"
+    },
+    "parameters": {
+      "data": {
+        "zh": "对应的观测数据对象。",
+        "en": "Observational data object.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.data": {
+    "summary": {
+      "zh": "对应的观测数据对象。",
+      "en": "Observational data object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.distance_modulus": {
+    "summary": {
+      "zh": "按 Pantheon+ 的红移约定计算距离模数。",
+      "en": "Compute distance modulus using the Pantheon+ redshift convention."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "mu",
+      "zh": "按 Pantheon+ 双红移约定计算的距离模数。",
+      "en": "Distance modulus using the Pantheon+ two-redshift convention.",
+      "unit": "mag"
+    }
+  },
+  "cosmoebl.likelihood.sn.SupernovaLikelihood.__call__": {
+    "summary": {
+      "zh": "计算超新星距离模数的对数似然。",
+      "en": "Evaluate the supernova distance-modulus log likelihood."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "含超新星绝对星等 MB 的参数映射。",
+        "en": "Mapping containing the supernova absolute magnitude MB.",
+        "unit": "MB: mag"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "对数似然、卡方、点数和诊断信息；无效点给出拒绝结果。",
+      "en": "Log likelihood, chi-square, number of data points and diagnostics. Invalid parameter points return a rejected result.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.sed": {
+    "summary": {
+      "zh": "读取 SED 数据并计算含 EBL 吸收及误差的似然。",
+      "en": "Load SED data and evaluate its likelihood with EBL attenuation and uncertainties."
+    }
+  },
+  "cosmoebl.likelihood.sed.MINIMUM_ATTENUATED_ENERGY_TEV": {
+    "summary": {
+      "en": "Energy in TeV below which the EBL opacity is not computed.",
+      "zh": "低于此能量（单位 TeV）就不计算 EBL 光深。"
+    }
+  },
+  "cosmoebl.likelihood.sed.SedData": {
+    "summary": {
+      "en": "One source's multiwavelength spectrum.",
+      "zh": "单个源的多波段能谱。"
+    },
+    "parameters": {
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "energy_ev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "eV"
+      },
+      "flux": {
+        "zh": "SED 能流、标准误差或上限。",
+        "en": "SED energy flux, standard error or upper limit.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "flux_error": {
+        "zh": "SED 能流、标准误差或上限。",
+        "en": "SED energy flux, standard error or upper limit.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "upper_limit_energy_ev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "eV"
+      },
+      "upper_limit_flux": {
+        "zh": "SED 能流、标准误差或上限。",
+        "en": "SED energy flux, standard error or upper limit.",
+        "unit": "erg cm⁻² s⁻¹"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "quality": {
+        "zh": "SED 数据质量报告。",
+        "en": "SED data-quality report.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sed.SedData.source_name": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedData.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.likelihood.sed.SedData.energy_ev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "eV"
+  },
+  "cosmoebl.likelihood.sed.SedData.flux": {
+    "summary": {
+      "zh": "SED 能流、标准误差或上限。",
+      "en": "SED energy flux, standard error or upper limit."
+    },
+    "unit": "erg cm⁻² s⁻¹"
+  },
+  "cosmoebl.likelihood.sed.SedData.flux_error": {
+    "summary": {
+      "zh": "SED 能流、标准误差或上限。",
+      "en": "SED energy flux, standard error or upper limit."
+    },
+    "unit": "erg cm⁻² s⁻¹"
+  },
+  "cosmoebl.likelihood.sed.SedData.upper_limit_energy_ev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "eV"
+  },
+  "cosmoebl.likelihood.sed.SedData.upper_limit_flux": {
+    "summary": {
+      "zh": "SED 能流、标准误差或上限。",
+      "en": "SED energy flux, standard error or upper limit."
+    },
+    "unit": "erg cm⁻² s⁻¹"
+  },
+  "cosmoebl.likelihood.sed.SedData.source": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedData.quality": {
+    "summary": {
+      "zh": "SED 数据质量报告。",
+      "en": "SED data-quality report."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedData.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed.SedData.energy_tev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.likelihood.sed.load_sed": {
+    "summary": {
+      "en": "Read a per-source SED CSV.",
+      "zh": "读取单个源的 SED CSV 文件。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "data",
+      "zh": "探测点与上限分开保存的 SED 数据及质量摘要。",
+      "en": "SED data with detections and upper limits stored separately, together with a data-quality summary.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.likelihood.sed.OpacitySource": {
+    "summary": {
+      "en": "Provide ``tau`` and its S21 uncertainty for one source and energy grid.",
+      "zh": "为一个源和一套能量网格提供 ``tau`` 及其 S21 误差。"
+    },
+    "parameters": {}
+  },
+  "cosmoebl.likelihood.sed.OpacitySource.__call__": {
+    "summary": {
+      "zh": "返回源红移和能量网格处的光深及其误差。",
+      "en": "Return optical depth and its uncertainty at a source redshift and energy grid."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "与输入能量一一对应的光深及 1σ 误差。",
+      "en": "Optical depths and one-sigma errors matching the input energies.",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。",
+          "en": "Optical-depth array.",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。",
+          "en": "One-sigma optical-depth errors matching tau.",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.sed.ExactOpacity": {
+    "summary": {
+      "zh": "提供精确光深计算及结果缓存。",
+      "en": "Provide exact opacity calculations and result caching."
+    },
+    "parameters": {
+      "accuracy": {
+        "zh": "精度档位：quick、standard 或 science。",
+        "en": "Accuracy preset: quick, standard or science.",
+        "unit": "—"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "propagate_uncertainty": {
+        "zh": "是否传播 S21 光度密度误差。",
+        "en": "Whether to propagate S21 luminosity-density errors.",
+        "unit": "—"
+      },
+      "cache_size": {
+        "zh": "缓存结果的最大条数。",
+        "en": "Maximum number of cached results.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sed.ExactOpacity.accuracy": {
+    "summary": {
+      "zh": "精度档位：quick、standard 或 science。",
+      "en": "Accuracy preset: quick, standard or science."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.ExactOpacity.n_evaluations": {
+    "summary": {
+      "zh": "实际执行的光深计算次数。",
+      "en": "Number of actual opacity evaluations."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed.ExactOpacity.__call__": {
+    "summary": {
+      "zh": "精确积分计算源光深及其误差，并缓存结果。",
+      "en": "Integrate source opacity and its uncertainty exactly and cache the result."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "与输入能量一一对应的光深及 1σ 误差。",
+      "en": "Optical depths and one-sigma errors matching the input energies.",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。",
+          "en": "Optical-depth array.",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。",
+          "en": "One-sigma optical-depth errors matching tau.",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.sed.EmulatedOpacity": {
+    "summary": {
+      "en": "Evaluate tau using a prebuilt interpolator over ``(t0, H0, q0)``.",
+      "zh": "从预先构建的 ``(t0, H0, q0)`` 插值器中读出 tau。"
+    },
+    "parameters": {
+      "emulator": {
+        "zh": "预先构建的 PAge 光深插值器。",
+        "en": "Prebuilt PAge opacity emulator.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sed.EmulatedOpacity.emulator": {
+    "summary": {
+      "zh": "预先构建的 PAge 光深插值器。",
+      "en": "Prebuilt PAge opacity emulator."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.EmulatedOpacity.__call__": {
+    "summary": {
+      "zh": "插值计算 PAge 背景下的源光深及其误差。",
+      "en": "Interpolate source opacity and its uncertainty under a PAge background."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "与输入能量一一对应的光深及 1σ 误差。",
+      "en": "Optical depths and one-sigma errors matching the input energies.",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。",
+          "en": "Optical-depth array.",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。",
+          "en": "One-sigma optical-depth errors matching tau.",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood": {
+    "summary": {
+      "en": "Gaussian likelihood for flux, with the S21 optical-depth uncertainty included in the variance.",
+      "zh": "对流量取高斯似然，方差中计入 S21 光深误差。"
+    },
+    "parameters": {
+      "data": {
+        "zh": "对应的观测数据对象。",
+        "en": "Observational data object.",
+        "unit": "—"
+      },
+      "opacity": {
+        "zh": "提供光深及其误差的计算对象。",
+        "en": "Object providing optical depths and their uncertainties.",
+        "unit": "—"
+      },
+      "synchrotron_self_absorption": {
+        "zh": "是否计入同步自吸收。",
+        "en": "Whether to include synchrotron self-absorption.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.parameter_names": {
+    "summary": {
+      "zh": "此似然项使用的参数名称。",
+      "en": "Names of parameters used by this likelihood term."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.data": {
+    "summary": {
+      "zh": "对应的观测数据对象。",
+      "en": "Observational data object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.opacity": {
+    "summary": {
+      "zh": "提供光深及其误差的计算对象。",
+      "en": "Object providing optical depths and their uncertainties."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.n_points": {
+    "summary": {
+      "zh": "参与似然的观测点数。",
+      "en": "Number of data points included in the likelihood."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.model_flux": {
+    "summary": {
+      "zh": "计算吸收后的模型能流及有效光深和误差。",
+      "en": "Evaluate attenuated model flux, effective optical depth and its uncertainty."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "含九个 SSC 参数及 delta_comp 的映射；SSC 字段定义见 SscParameters。",
+        "en": "Mapping containing the nine SSC parameters and delta_comp; SSC fields are defined by SscParameters.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "flux, tau, sigma_tau",
+      "zh": "吸收后的模型能流、有效光深及其误差，与观测能量对应。",
+      "en": "Attenuated model flux, effective opacity and its error at the observed energies.",
+      "unit": "erg cm⁻² s⁻¹; 1; 1",
+      "items": [
+        {
+          "name": "flux",
+          "zh": "EBL 吸收后的模型能流。",
+          "en": "Model energy flux after EBL attenuation.",
+          "unit": "erg cm⁻² s⁻¹"
+        },
+        {
+          "name": "tau",
+          "zh": "施加 delta_comp 修正后的有效光深。",
+          "en": "Effective optical depth after the delta_comp correction.",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "有效光深的 1σ 误差。",
+          "en": "One-sigma error on the effective optical depth.",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.likelihood.sed.SedLikelihood.__call__": {
+    "summary": {
+      "zh": "计算包含光深误差的 SED 对数似然。",
+      "en": "Evaluate the SED log likelihood including optical-depth uncertainty."
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "parameters": {
+        "zh": "含九个 SSC 参数及 delta_comp 的映射；SSC 字段定义见 SscParameters。",
+        "en": "Mapping containing the nine SSC parameters and delta_comp; SSC fields are defined by SscParameters.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "对数似然、卡方、点数和诊断信息；无效点给出拒绝结果。",
+      "en": "Log likelihood, chi-square, number of data points and diagnostics. Invalid parameter points return a rejected result.",
+      "unit": "per field"
+    }
+  }
+}

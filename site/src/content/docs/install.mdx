@@ -1,0 +1,127 @@
+---
+title: Installation
+description: Set up an isolated Python environment, install CosmoEBL, verify dependencies and run the interactive example.
+---
+
+This chapter explains how to install CosmoEBL and run an example on your computer. Follow these steps: set up an environment → install → verify → run. Then follow the [Quick Start guide](/tutorials/) to run the example.
+
+:::note[Source installation]
+CosmoEBL is not yet available on PyPI; install it from source as described below. Clone the source from GitHub, or download it there as a ZIP archive, extract it and enter the directory containing `pyproject.toml`.
+:::
+
+## 2.1 Requirements \{#requirements\}
+
+- **Python 3.11–3.13**; Python 3.12 is recommended for a full installation to meet the current SED dependency requirements. **Python 3.14 is not yet supported**: the SED dependency agnpy currently supports up to 3.13, and installing on 3.14 fails with `No matching distribution found for agnpy`. If you see that message, create a 3.12 environment as described below.
+- Linux, macOS or Windows; the interactive initial-parameter window requires a desktop session and a Matplotlib GUI backend.
+- Use an isolated Conda or venv environment to avoid conflicts with other scientific software.
+
+## 2.2 Create an environment \{#1-create-an-environment\}
+
+Choose either Conda or venv; there is no need to combine them.
+
+### Option A: Conda
+
+If you already use Anaconda or Miniconda, run the following commands in a terminal:
+
+```bash
+conda create -n cosmo_env python=3.12 pip
+conda activate cosmo_env
+```
+
+Whenever you open a new terminal, run `conda activate cosmo_env` before using the software.
+
+### Option B: Python venv
+
+First obtain the source and enter the project directory (see the next section), then create the environment.
+
+**Linux / macOS:**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows PowerShell:**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks the activation script, use `.\.venv\Scripts\python.exe` instead of `python` and `.\.venv\Scripts\cosmoebl.exe` instead of `cosmoebl` in the commands below.
+
+venv uses a Python already installed on your system and does not download one, so install 3.12 first:
+
+- **Windows**: install Python 3.12 from python.org; the `py` command comes with that installer.
+- **Ubuntu 24.04 / Debian**: run `sudo apt install python3.12-venv python3-tk`. Without the first, creating the environment reports `ensurepip is not available`; without the second, the interactive window does not open. Ubuntu 22.04 and similar systems ship a Python older than 3.11, so use Option A there.
+- **macOS (Homebrew)**: run `brew install python@3.12 python-tk@3.12`. The python.org installer already includes GUI support.
+
+Conda environments include these components; nothing extra is needed.
+
+## 2.3 Install CosmoEBL \{#2-install-cosmoebl\}
+
+### Obtain the source
+
+If you already have a local copy of the source, enter the project directory without downloading it again. To obtain the source using Git, run the following commands:
+
+```bash
+git clone https://github.com/cwnu-astro/CosmoEBL.git
+cd CosmoEBL
+```
+
+If using a source code archive, extract it and open a terminal in the directory containing `pyproject.toml`. If using venv, create and activate the environment as described above.
+
+### Full installation
+
+With the environment activated, run the following commands from the project root:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+```
+
+`[all]` installs the dependencies for SED modelling, data loading, MCMC and plotting. The `-e` option makes the installed software use the code in the current source directory. After changing the code, you can run the updated software without reinstalling it. Do not move or delete this source directory while using the installed software.
+
+## 2.4 Verify the installation \{#3-verify-the-installation\}
+
+```bash
+python -m pip check
+python -c "import cosmoebl; print(cosmoebl.__version__)"
+cosmoebl --help
+```
+
+The first command checks dependency compatibility, the second prints the version number, and the third displays command help. For a full installation, also check the fitting and plotting dependencies:
+
+```bash
+python -c "import agnpy, astropy, emcee, pandas, matplotlib; print('CosmoEBL dependencies OK')"
+```
+
+### Run the example \{#4-run-the-example\}
+
+From the project root (the example data path in the configuration is relative to it), run:
+
+```bash
+cosmoebl legacy-fit --config configs/legacy_fit.yaml
+```
+
+The initial-parameter window opens first; see the [Quick Start](/tutorials/#run) for how to use it. Select `Save and start run` to begin sampling, with progress shown in the terminal. Results are written to `results/FL16Y_J0159_yaml_visual/` by default.
+
+Without a desktop display (remote server, SSH), add `--no-visualize` to skip the window and start sampling directly. The example uses the quick profile, which only checks the workflow; measured on one desktop computer, it finishes in about 7 minutes when the window is skipped.
+
+## 2.5 Updating and uninstalling \{#updating-and-uninstalling\}
+
+If you obtained the source using Git, update it from the project root with the environment activated:
+
+```bash
+git pull
+python -m pip install -e ".[all]"
+python -m pip check
+```
+
+If you have changed any local files, save your changes before resolving any conflicts reported by Git. If you installed from a source code archive, download and extract the new version, then run the installation command again in the new directory.
+
+To uninstall from the active environment:
+
+```bash
+python -m pip uninstall cosmoebl
+```

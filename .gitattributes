@@ -1,0 +1,27 @@
+# Store every text file with LF in the repository, whatever the working tree
+# uses. Development happens on Windows, so without this the history fills up
+# with whole-file diffs whenever a tool writes CRLF.
+* text=auto eol=lf
+
+# legacy/ is a byte-for-byte snapshot and the regression baseline. Never let
+# normalisation touch it -- its checksums are recorded in its README.
+legacy/** -text
+
+# Binary payloads.
+*.npz binary
+*.xlsx binary
+*.cov binary
+*.pdf binary
+*.png binary
+*.pyc binary
+*.docx binary
+
+# The PDF manual is printed again whenever the site's pages change, about 14 MB
+# a language each time (site/scripts/manual-pdf.mjs), so it lives in Git LFS:
+# a clone fetches the current print only. Fetching it needs git-lfs
+# (`git lfs install`, once per machine); without it the checkout holds a
+# pointer file, which site/src/components/ManualDownload.astro refuses.
+site/public/downloads/CosmoEBL-User-Manual-*.pdf filter=lfs diff=lfs merge=lfs -text
+
+# Collapse noisy diffs on generated data.
+src/cosmoebl/data/s21/manifest.json linguist-generated=true

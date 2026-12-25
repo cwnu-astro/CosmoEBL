@@ -1,0 +1,304 @@
+---
+title: Quick Start
+description: Run CosmoEBL from configuration and initial-parameter adjustment to joint sampling and output inspection, with a complete example configuration.
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import '../../styles/tutorials.css';
+import VideoIntro from '../../components/VideoIntro.astro';
+
+<div class="ce-tutorial">
+
+This section uses FL16Y J0159.5+1046 (redshift z = 1.6772) as an example. Follow these steps: configure the fit → adjust the parameters → run joint sampling → view the results. Before starting, complete the [full installation](/install/) and open a terminal in the project root directory. The commands below are for Linux systems with a desktop environment.
+
+<VideoIntro lang="en" kind="tutorial" />
+
+## 4.1 Prepare the configuration file \{#configuration\}
+
+<a href="/downloads/tutorials/legacy_fit.yaml" download="legacy_fit.yaml">Download legacy_fit.yaml</a>
+
+The fitting settings are saved in `configs/legacy_fit.yaml`. The list below explains the main settings. See the appendix to this section for detailed settings and a complete example.
+
+- `model`: Choose the cosmological model, either PAge or LCDM.
+- `profile`: Choose the run profile. Use quick to check the workflow; science provides preset settings for scientific analysis.
+- `background`: Choose how to run the program. Set false to run in the foreground or true to run in the background.
+- `source`: Set the basic information about the source to be fitted.
+- `data`: Specify the observational data to use for fitting.
+- `visualization`: Set up the interactive parameter window.
+- `output`: Set where to save the results and which outputs to generate.
+
+The example in this section is only for a quick workflow check. Before using it for scientific analysis, adjust the sampling settings and check convergence as described in Section [4.2](#run).
+
+## 4.2 Parameter optimisation and sampling \{#run\}
+
+<span id="window"></span>
+<span id="science"></span>
+
+Adjust and optimise the parameters in the interactive window, then save the initial values and start joint sampling. Follow the steps below.
+
+**a. Enable the parameter window.** In the configuration file, set `background` to `false` and `visualization.enabled` to `true`. The interactive parameter window will then open when the program runs in the foreground. Then run from the project root:
+
+```bash
+cosmoebl legacy-fit --config configs/legacy_fit.yaml
+```
+
+<figure class="ce-tutorial-figure">
+  <a href="/downloads/tutorials/PAg.pdf" target="_blank" rel="noopener noreferrer" aria-label="View the original initial-parameter window image">
+    <img src="/images/tutorials/initial-parameters-page.png" alt="CosmoEBL initial-parameter window: SED curve on the left, parameter sliders on the right and action buttons below" width="2400" height="1403" loading="lazy" />
+  </a>
+  <figcaption>Figure 1. Window for adjusting initial values. The values shown are for demonstration only and are not the final fit results.</figcaption>
+</figure>
+
+<p class="ce-tutorial-image-links"><a href="/downloads/tutorials/PAg.pdf" target="_blank" rel="noopener noreferrer">View original PDF</a><span aria-hidden="true"> · </span><a href="/downloads/tutorials/PAg.pdf" download="PAg.pdf">Download original PDF</a></p>
+
+**b. Adjust and optimise the initial values.** Move the sliders on the right and watch how the model curves change on the left. Black points show measurements, and downward-pointing triangles show upper limits. The blue curve includes EBL absorption, while the grey curve shows the model without absorption. After adjusting the values, click `Do Nelder-Mead fit` to optimise the parameters currently shown, then check the curves and messages. To start adjusting again, click `Reset initial values` to restore the initial values from when the window opened.
+
+**c. Save the initial values and start sampling.** Click `Save initial parameters` to save the current configuration and initial values without closing the window. After confirming the initial values, click `Save and start run` to save them, close the window and start joint sampling. MCMC sampling starts near the initial values, and progress is shown in the terminal.
+
+**Tips:**
+
+(1) To save computation time, you can optimise only some of the parameters. For example, set `visualization.parameters` to the following 10 parameters. The window will optimise only these parameters; the others keep their configured initial values. Joint sampling still includes all parameters.
+
+```yaml
+visualization:
+  enabled: true
+  parameters: [log10_k, s, r, log10_gamma_0, log10_gamma_min,
+               log10_gamma_max, delta_D, log10_B, log10_R, delta_comp]
+```
+
+(2) To run the program in the background, set `background` to `true` in `legacy_fit.yaml`. The parameter adjustment window will not open. You can close the terminal once the program starts successfully. In the output directory, `legacy_fit_console.log` records progress and errors, while `legacy_fit.pid` stores the process ID. `prefit` controls automatic prefitting.
+
+(3) For scientific analysis, first set both `profile` and `opacity.accuracy` to `science`. To use the preset sampling settings, remove `walkers`, `burn_in`, `steps` and `thin` from `sampler`. To use the preset integration accuracy, also remove `redshift_step`, `integration_points` and `mu_points` from `opacity`. If these entries are not removed, the program will use the values already written in `legacy_fit.yaml`. Save the file, load it with `--config` and start the fit. Check convergence after sampling is complete.
+
+## 4.3 Inspect output files \{#outputs\}
+
+In the table below, `*` represents a filename prefix based on the source name. Check the output files for their full names.
+
+| File or filename ending | Purpose |
+| --- | --- |
+| `visual_initial_parameters.yaml` | Configuration and initial values saved from the window. Load this file again with `--config`. |
+| `legacy_fit_console.log` | Run progress, warnings and errors. Check this file first if a problem occurs. |
+| `*_results.txt` and `*_chain.csv` | Overview of the results and samples from the sampling run. |
+| `*_sed_ebl_plot_quick.pdf` and `*_corner.pdf` | SED curves and plots of parameter distributions. Outputs marked `quick` are only for checking the workflow. |
+
+## 4.4 Appendix: complete example configuration \{#example-config\}
+
+The complete configuration in `legacy_fit.yaml` is shown below, one module at a time. Use the comments to help you change the settings as needed.
+
+### (a) Model and run profile
+
+```yaml
+model: PAge  # PAge or LCDM
+cosmology:
+  PAge:
+    t0: {init: 13.72, prior: [11.5, 15.5]}
+    H0: {init: 69.1, prior: [50.0, 90.0]}
+    q0: {init: -0.471, prior: [-1.2, 0.5]}
+  LCDM:
+    H0: {init: 70.0, prior: [50.0, 90.0]}
+    Om0: {init: 0.3, prior: [0.1, 0.9]}
+profile: quick
+background: false
+```
+
+### (b) Target source
+
+```yaml
+source:
+  # Source name, used in output filenames.
+  name: FL16Y J0159.5+1046
+  # Source redshift z, dimensionless.
+  redshift: 1.6772
+```
+
+### (c) Observational data
+
+```yaml
+data:
+  # SED file path; this example uses a project-relative path.
+  sed: examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv
+  # Optional overrides: uncomment the corresponding entry to replace a default catalogue.
+  # root: /path/to/new/catalogues
+  # hz: Hz_data_32points.xlsx
+  # systematics: data_MM20.dat
+  # sn: Pantheon+SH0ES.dat
+  # sn_covariance: Pantheon+SH0ES_STAT+SYS.cov
+  # quasar: quasar_lusso2020_real.csv
+  # sn and sn_covariance must match; other catalogues can be replaced individually.
+```
+
+### (d) Sampling settings
+
+```yaml
+sampler:
+  # Number of walkers; PAge requires more than 36, LCDM more than 34.
+  walkers: 38
+  # Burn-in steps per walker; excluded from production samples.
+  burn_in: 2
+  # Production sampling steps per walker.
+  steps: 4
+  # Sample-retention interval when saving or extracting samples.
+  thin: 2
+  # Random seed for reproducible initialisation and sampling.
+  seed: 42
+  # Processes for walker initialisation and MCMC; 1 runs serially.
+  processes: 1
+```
+
+### (e) Prefit settings
+
+```yaml
+prefit:
+  # Enable automatic prefitting; runs must also be greater than 0.
+  enabled: true
+  # Automatic prefit rounds; 0 skips automatic prefitting without disabling the manual fit button.
+  runs: 0
+  # Maximum Nelder-Mead iterations per round; also used by fits in the window.
+  maxiter: 800
+  # Maximum objective evaluations per round; also used by fits in the window.
+  maxfev: 2500
+  # Adapt Nelder-Mead coefficients to the number of parameters.
+  adaptive: true
+  # Absolute parameter-convergence tolerance in the optimiser’s normalised coordinates.
+  xatol: 0.001
+  # Absolute convergence tolerance for the objective (-2 ln posterior probability).
+  fatol: 0.01
+  # Random attempts to find finite-probability starting points during walker initialisation.
+  walker_trials: 50
+```
+
+### (f) Interactive window
+
+```yaml
+visualization:
+  enabled: true
+  parameters:
+  - cosmology
+  - MB
+  - delta
+  - beta
+  - gamma
+  - alpha
+  - log10_k
+  - s
+  - r
+  - log10_gamma_0
+  - log10_gamma_min
+  - log10_gamma_max
+  - delta_D
+  - log10_B
+  - log10_R
+  - delta_comp
+  save_file: visual_initial_parameters.yaml
+```
+
+### (g) EBL absorption
+
+```yaml
+opacity:
+  # Integration accuracy: quick, standard or science; explicit grid values below take precedence.
+  accuracy: quick
+  # Engine: packaged is the ported implementation; legacy is the reference implementation.
+  engine: packaged
+  # Redshift grid step for optical-depth calculations, dimensionless.
+  redshift_step: 0.08
+  # Number of EBL integration grid points.
+  integration_points: 140
+  # Number of integration nodes for the collision-angle cosine.
+  mu_points: 12
+  # Minimum energy in TeV; optical depth is set to zero below this value.
+  min_energy_tev: 0.001
+  # Overall optical-depth multiplier; 1.0 leaves the scale unchanged.
+  tau_scale: 1.0
+  # Apply EBL absorption to the intrinsic synchrotron and SSC spectra.
+  attenuation: true
+  # Maximum cached optical-depth results, reducing repeated calculations.
+  cache_size: 16
+  # Propagation of EBL optical-depth uncertainty.
+  uncertainty:
+    # Include optical-depth uncertainty in SED fit errors.
+    propagate: true
+    # Uncertainty method: recompute optical-depth error responses at each cosmological parameter point.
+    mode: exact_linear_response
+```
+
+### (h) Radiation model
+
+```yaml
+sed:
+  # Enable synchrotron self-absorption (SSA).
+  synchrotron_self_absorption: true
+```
+
+### (i) Initial values and priors
+
+```yaml
+parameters:
+  # Type Ia supernova absolute magnitude in mag.
+  MB: {init: -19.377, prior: [-20.2, -18.6], label: SNe Ia absolute
+        magnitude, unit: ''}
+  # Intrinsic dispersion of the quasar luminosity relation in dex.
+  delta: {init: 0.2248, prior: [0.01, 0.5], label: intrinsic dispersion
+        of the quasar relation, unit: ''}
+  # Intercept of the quasar X-ray/UV luminosity relation, using the code’s logarithmic luminosity convention.
+  beta: {init: 7.68, prior: [4.0, 15.0], label: quasar relation intercept,
+      unit: ''}
+  # Slope of the quasar X-ray/UV luminosity relation; distinct from an electron Lorentz factor.
+  gamma: {init: 0.579, prior: [0.4, 0.8], label: L_X-L_UV slope, unit: ''}
+  # Redshift-evolution coefficient of the quasar luminosity relation, dimensionless.
+  alpha: {init: 0.672, prior: [-1.0, 3.0], label: quasar redshift-evolution
+        coefficient, unit: ''}
+  # Base-10 logarithm of the electron density normalisation: log10[k/(cm^-3)].
+  log10_k: {init: -5.885, prior: [-14.0, 4.0], label: electron distribution
+        normalisation, unit: ''}
+  # Low-energy power-law index s of the LPPL electron spectrum, dimensionless.
+  s: {init: 2.558, prior: [1.0, 4.0], label: low-energy electron spectral
+        index, unit: ''}
+  # High-energy curvature of the LPPL electron spectrum, dimensionless.
+  r: {init: 0.645, prior: [0.01, 2.0], label: high-energy curvature,
+      unit: ''}
+  # Base-10 logarithm of the break electron Lorentz factor: log10(gamma_0).
+  log10_gamma_0: {init: 4.253, prior: [2.0, 7.0], label: break Lorentz factor,
+      unit: ''}
+  # Base-10 logarithm of the minimum electron Lorentz factor: log10(gamma_min).
+  log10_gamma_min: {init: 1.631, prior: [0.0, 4.0], label: minimum Lorentz factor,
+      unit: ''}
+  # Base-10 logarithm of the maximum electron Lorentz factor: log10(gamma_max).
+  log10_gamma_max: {init: 7.295, prior: [4.0, 8.5], label: maximum Lorentz factor,
+      unit: ''}
+  # Doppler factor of the emitting region, dimensionless.
+  delta_D: {init: 29.005, prior: [5.0, 70.0], label: Doppler factor, unit: ''}
+  # Base-10 logarithm of the magnetic field: log10[B/G]; linear B is in G.
+  log10_B: {init: -0.584, prior: [-4.0, 1.0], label: magnetic field, unit: G}
+  # Base-10 logarithm of the emitting-region radius: log10[R/cm]; linear R is in cm.
+  log10_R: {init: 16.7, prior: [14.0, 19.0], label: emission region radius,
+      unit: cm}
+  # EBL
+  # Completeness-correction amplitude, dimensionless; tau_eff=(1+delta_comp)*tau (also multiplied by
+  # tau_scale).
+  delta_comp: {init: 0.0, prior: [-0.9, 0.9], label: S21 completeness residual
+        amplitude, unit: ''}
+```
+
+### (j) Output settings
+
+```yaml
+output:
+  # Output directory; relative paths start from the working directory. --out can override it for a run.
+  directory: results/FL16Y_J0159_yaml_visual
+  # Generate posterior parameter corner plots.
+  corner_plot: true
+  # Generate the SED fit plot.
+  sed_plot: true
+  # Write additional statistics tables and duplicate PNGs; false retains the main results and PDF plots.
+  supplementary_files: false
+  # Energy grid points for drawing the SED model curve.
+  energy_points_plot: 300
+  # Energy grid points for locating spectral peaks.
+  energy_points_peak: 800
+  # Posterior samples processed per batch when computing derived physical quantities.
+  derived_chunk_size: 256
+```
+
+</div>

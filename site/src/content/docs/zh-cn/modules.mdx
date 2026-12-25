@@ -1,0 +1,193 @@
+---
+title: CosmoEBL 建模流程
+description: 从观测数据、宇宙学约束和 EBL 计算到联合拟合的 CosmoEBL 建模流程。
+---
+
+import Roadmap from '../../../components/Roadmap.astro';
+
+CosmoEBL 的建模流程包含五个模块，从观测数据出发，经宇宙学约束、EBL 计算和联合拟合，得到模型 SED。下方流程图展示各模块的关系；每个类和函数的完整说明见 [API 参考](/zh-cn/api/cosmoebl/)。
+
+## 建模流程图 \{#roadmap\}
+
+<Roadmap lang="zh-CN" />
+
+流程图展示了各模块如何连接，下面按五个步骤说明数据怎样进入模型、宇宙学怎样影响辐射与吸收，以及最终如何联合估计参数。核心联系是：**同一组宇宙学参数同时决定光度距离和 EBL 传播计算**。这些步骤描述一次模型评估中的依赖关系；联合拟合会反复更新全部待估参数，而不是先固定宇宙学再单独拟合 SED。
+
+`legacy-fit` 支持在配置开头选择 `model: PAge` 或 `model: LCDM`。流程图展示 PAge 路径；选择 LCDM 时，将宇宙学参数换为 H0、Om0，距离、EBL 重标定和光深均使用同一 ΛCDM 背景。LCDM 忽略辐射，满足空间平直条件 $\Omega_{\Lambda} = 1 - \Omega_{\mathrm{m}}$。下文公式中的 “model” 表示当前选择的宇宙学。
+
+## 第一步 用三类观测约束宇宙学参数 \{#constraints\}
+
+联合使用 $H(z)$ 测量、Pantheon+ Ia 型超新星及类星体 X 射线—紫外光度关系，约束宇宙年龄 $t_0$、当前哈勃常数 $H_0$ 和减速参数 $q_0$。$H(z)$ 直接约束膨胀率；超新星与类星体通过距离关系提供补充信息。计算保留相关观测的协方差，并同时估计超新星绝对星等、类星体关系系数及内禀散度。
+
+**关键实现模块**
+
+- [cosmology.page](/zh-cn/api/cosmoebl/cosmology/page/)：`PageCosmology` 根据 $t_0,H_0,q_0$ 构建 PAge 膨胀历史。
+
+选择 LCDM 时，三类观测约束 $H_0,\Omega_m$，其膨胀率为 $H(z)=H_0\sqrt{\Omega_m(1+z)^3+1-\Omega_m}$。另外五个超新星/类星体参数、九个 SSC 参数及 EBL 修正参数保持同样的定义。
+
+- [cosmology.lcdm](/zh-cn/api/cosmoebl/cosmology/lcdm/)：`FlatLambdaCDM` 是供 EBL 引擎使用的通用背景；`s21_fiducial` 是 S21 表格的固定参考背景，区别于待采样的 LCDM。
+- [legacy_compat.lcdm](/zh-cn/api/cosmoebl/legacy_compat/lcdm/)：`FlatLCDM` 保留参考拟合的距离网格和 Pantheon 红移约定；`LcdmOpacity` 在当前背景下重算光深。
+- [legacy_compat.config](/zh-cn/api/cosmoebl/legacy_compat/config/) 与 [parameters](/zh-cn/api/cosmoebl/legacy_compat/parameters/)：读取 `model`，确定参数顺序、初值与先验；[完整 YAML 示例](/zh-cn/tutorials/#example-config)。
+
+```python
+from cosmoebl.legacy_compat import LegacyFitConfig
+from cosmoebl.legacy_compat.parameters import parameter_names, load_legacy_priors
+
+config = LegacyFitConfig(model="LCDM")
+names = parameter_names("LCDM")  # H0, Om0, ...; 17 parameters
+priors = load_legacy_priors(model="LCDM")
+print(config.to_yaml())
+```
+
+## 第二步 计算光度距离与共动体积 \{#cosmology\}
+
+在空间平直背景下，由 $H^{\rm model}(z)$ 得到径向共动距离、光度距离及第 $b$ 个红移区间的全天共动体积：
+
+$$
+D_C(z)=c\int_0^z\frac{dz'}{H^{\rm model}(z')},\qquad D_L(z)=(1+z)D_C(z),
+$$
+
+$$
+\Delta V_{C,b}=\frac{4\pi}{3}\left[D_C^3(z_{b,\rm high})-D_C^3(z_{b,\rm low})\right].
+$$
+
+$D_L$ 将源内辐射转换为观测流量；距离与体积共同用于 S21 共动光度密度的重标定。膨胀率还决定 EBL 演化和光深积分中的时间尺度。
+
+**关键实现模块**
+
+- [cosmology.page](/zh-cn/api/cosmoebl/cosmology/page/)：`hubble_parameter`、`comoving_distance` 计算膨胀率与共动距离。
+- [cosmology.base](/zh-cn/api/cosmoebl/cosmology/base/)：`luminosity_distance`、`comoving_shell_volume` 和 `abs_dt_dz` 提供光度距离、分箱体积及传播时间因子。
+
+## 第三步 构建单区本征辐射能谱 \{#emission\}
+
+电子能谱采用低能幂律与高能对数抛物线连接的 **LPPL** 分布。在辐射区共动系中，$N(\gamma)$ 为单位洛伦兹因子区间内的电子数密度：
+
+$$
+N(\gamma)=\begin{cases}
+N_0\left(\dfrac{\gamma}{\gamma_0}\right)^{-s}, & \gamma_{\min}\leq\gamma\leq\gamma_0,\\[4pt]
+N_0\left(\dfrac{\gamma}{\gamma_0}\right)^{-s-r\log_{10}(\gamma/\gamma_0)}, & \gamma_0<\gamma\leq\gamma_{\max}.
+\end{cases}
+$$
+
+$N_0$ 为归一化因子（cm⁻³），$\gamma_0$ 为转折洛伦兹因子，$s$ 为低能段幂律指数，$r$ 为高能段曲率；$\gamma_{\min}$ 和 $\gamma_{\max}$ 限定电子能量范围。两段在 $\gamma_0$ 处连续，满足 $N(\gamma_0)=N_0$；范围外分布为零。$r>0$ 时高能谱逐渐变陡，$r=0$ 时退化为单一幂律。
+
+软件中 $N(\gamma)=n_e(\gamma)$、$N_0=k$；配置使用 `log10_k` 和 `log10_gamma_0` 设置相应量的常用对数，`s`、`r` 直接设置。磁场 $B$、多普勒因子 $\delta_D$ 和辐射区半径 $R_b$ 与电子分布共同决定辐射；同一群电子产生同步辐射，并散射同步光子形成 SSC：
+
+$$
+F_{\rm int}(E)=F_{\rm syn}(E)+F_{\rm SSC}(E).
+$$
+
+$E$ 为观测者系光子能量，$F(E)$ 为 SED 能量流量。“本征”指尚未受到 EBL 吸收；同步自吸收已包含在同步辐射分量内。
+
+**关键实现模块**
+
+- [sed.electron](/zh-cn/api/cosmoebl/sed/electron/)：`LogParabolicPowerLaw` 实现 LPPL 分布及同步自吸收积分项。
+- [sed.model](/zh-cn/api/cosmoebl/sed/model/)：`SscParameters` 管理参数，`build_blob` 构建辐射区，`intrinsic_sed` 调用 agnpy 计算 Syn+SSC 本征谱。
+
+## 第四步 重标定 S21 并计算 EBL 吸收 \{#ebl\}
+
+保留 S21 的样本与完备性修正，按红移分箱修正参考宇宙学下的光度和体积。上标 $\rm fid$ 表示 S21 参考宇宙学，$z_b$ 为分箱中心：
+
+$$
+S_b=\left[\frac{D_L^{\rm model}(z_b)}{D_L^{\rm fid}(z_b)}\right]^2
+\frac{\Delta V_{C,b}^{\rm fid}}{\Delta V_{C,b}^{\rm model}},
+\qquad j_\nu^{\rm model}=S_bj_\nu^{\rm fid},\quad
+\sigma_{j_\nu}^{\rm model}=S_b\sigma_{j_\nu}^{\rm fid}.
+$$
+
+距离平方比修正光度，体积比修正密度归一化。随后沿红移积分得到 EBL 谱强度，转换为光子数密度，再计算 $\gamma\gamma$ 对产生吸收光深：
+
+$$
+j_\nu^{\rm model}\longrightarrow I_\lambda\longrightarrow n_{\rm EBL}(\epsilon,z)
+\longrightarrow\tau_{\gamma\gamma}(E,z_s),
+$$
+
+$$
+F_{\rm model}(E)=F_{\rm int}(E)\exp[-\tau_{\rm eff}(E)],\qquad
+\tau_{\rm eff}=(1+\delta_{\rm comp})\tau_{\gamma\gamma}.
+$$
+
+$z_s$ 为源红移，$\epsilon$ 为局部 EBL 光子能量；$\delta_{\rm comp}=0$ 保留基准光深。该参数调整河外吸收，不改变源内辐射机制。这里采用 `opacity.tau_scale: 1`；若另设比例因子，它也乘入有效光深及其误差。
+
+**关键实现模块**
+
+- [io.tables](/zh-cn/api/cosmoebl/io/tables/)、[cosmology.lcdm](/zh-cn/api/cosmoebl/cosmology/lcdm/)：读取 S21 表格，并由 `s21_fiducial` 提供参考宇宙学。
+- [ebl.luminosity_density](/zh-cn/api/cosmoebl/ebl/luminosity_density/)：`rescaling_factors`、`rescale_to_cosmology` 完成几何重标定。
+- [ebl.spectrum](/zh-cn/api/cosmoebl/ebl/spectrum/)、[ebl.photon_field](/zh-cn/api/cosmoebl/ebl/photon_field/)、[ebl.opacity](/zh-cn/api/cosmoebl/ebl/opacity/)：依次计算谱强度、光子数密度与光深。
+- [sed.model](/zh-cn/api/cosmoebl/sed/model/)：`apply_attenuation` 将有效光深作用于本征谱。
+
+## 第五步 传播误差并进行联合 MCMC 拟合 \{#joint-fit\}
+
+在固定本征谱的一阶误差传播近似下，假设 SED 观测误差与 S21 传播误差独立。光深误差 $\sigma_\tau$ 进入 SED 总方差：
+
+$$
+\sigma_{\tau,\rm eff}=|1+\delta_{\rm comp}|\sigma_\tau,\qquad
+v_i=\sigma_{{\rm obs},i}^2+F_{{\rm model},i}^2\sigma_{\tau,\rm eff,i}^2,
+$$
+
+$$
+\ln\mathcal L_{\rm SED}=-\frac12\sum_i\left[
+\frac{(F_i^{\rm obs}-F_{{\rm model},i})^2}{v_i}+\ln(2\pi v_i)\right].
+$$
+
+求和仅包含参与拟合的探测点；当前实现中的上限用于展示。SED 与类星体的总方差依赖模型参数，因此必须保留似然归一化项。
+
+<details>
+<summary>四类观测的完整高斯似然</summary>
+
+以下 $\ln$ 为自然对数，$\log_{10}$ 为常用对数，残差均为观测减模型。
+
+**H(z)**：参考数据包含 17 个独立点及 15 个相关点，后者的残差向量、协方差分别为 $\Delta\mathbf H$、$C_H$。
+
+$$
+\chi_H^2=\sum_{i=1}^{17}\frac{[H_i^{\rm obs}-H^{\rm model}(z_i)]^2}{\sigma_{H,i}^2}
++\Delta\mathbf H^{\mathsf T}C_H^{-1}\Delta\mathbf H,
+$$
+
+$$
+\ln\mathcal L_H=-\frac12\left[\chi_H^2+\sum_{i=1}^{17}\ln(2\pi\sigma_{H,i}^2)+\ln\det(2\pi C_H)\right].
+$$
+
+**超新星**：$\mu_i^{\rm obs}=m_{B,i}^{\rm corr}-M_B$，$\mu_i^{\rm th}=5\log_{10}[D_L(z_i)/{\rm Mpc}]+25$，$\Delta\boldsymbol\mu=\boldsymbol\mu^{\rm obs}-\boldsymbol\mu^{\rm th}$。$C_{\rm SN}$ 包含统计与系统协方差。
+
+$$
+\ln\mathcal L_{\rm SN}=-\frac12\left[\Delta\boldsymbol\mu^{\mathsf T}C_{\rm SN}^{-1}\Delta\boldsymbol\mu+\ln\det(2\pi C_{\rm SN})\right].
+$$
+
+软件对超新星使用 $z_{\rm HD}$ 计算共动距离、$1+z_{\rm HEL}$ 计算光度距离前因子。$H(z)$ 和超新星的协方差固定，其归一化项可并入常数；软件采样采用 $-\chi^2/2$。
+
+**类星体**：用紫外流量和红移预测 X 射线流量：
+
+$$
+\begin{aligned}
+\log_{10}F_{X,i}^{\rm th}={}&\beta+\gamma\log_{10}F_{{\rm UV},i}+\alpha\ln(5+z_i)\\
+&+(\gamma-1)\log_{10}[4\pi D_L^2(z_i)],\\
+\Delta_{Q,i}={}&\log_{10}F_{X,i}^{\rm obs}-\log_{10}F_{X,i}^{\rm th},\\
+v_{Q,i}={}&\delta_{\rm QSO}^2+\sigma_{\log F_X,i}^2+\gamma^2\sigma_{\log F_{\rm UV},i}^2.
+\end{aligned}
+$$
+
+$$
+\ln\mathcal L_{\rm QSO}=-\frac12\sum_i\left[\frac{\Delta_{Q,i}^2}{v_{Q,i}}+\ln(2\pi v_{Q,i})\right].
+$$
+
+这里 $\gamma$ 为类星体关系斜率，不是电子洛伦兹因子；$\delta_{\rm QSO}$ 为内禀散度，对应配置中的 `delta`。$D_L$ 使用 cm，流量沿用输入星表的单位。**SED** 的完整似然即上方含 $\ln(2\pi v_i)$ 的表达式。
+
+</details>
+
+给定全部待估参数 $\Theta$ 后，将四类观测视为条件独立，联合似然与后验为：
+
+$$
+\mathcal L_{\rm joint}=\mathcal L_H\mathcal L_{\rm SN}\mathcal L_{\rm QSO}\mathcal L_{\rm SED},
+\qquad
+\ln P(\Theta\mid d)=\sum_X\ln\mathcal L_X+\ln\pi(\Theta)+\mathrm{const}.
+$$
+
+$d$ 为联合数据，$\pi(\Theta)$ 为先验。MCMC 在同一参数空间中更新宇宙学、辐射及吸收参数；超出先验或物理范围的点被拒绝。结合收敛诊断，才能解释参数后验和可信区间。
+
+**关键实现模块**
+
+- [ebl.uncertainty](/zh-cn/api/cosmoebl/ebl/uncertainty/)：`optical_depth_with_uncertainty` 将 S21 输入误差传播至光深。
+- [likelihood.hz](/zh-cn/api/cosmoebl/likelihood/hz/)、[likelihood.sn](/zh-cn/api/cosmoebl/likelihood/sn/)、[likelihood.qso](/zh-cn/api/cosmoebl/likelihood/qso/)、[likelihood.sed](/zh-cn/api/cosmoebl/likelihood/sed/)：实现四类似然；[likelihood.base](/zh-cn/api/cosmoebl/likelihood/base/) 的 `JointLikelihood` 汇总各项。
+- [inference.priors](/zh-cn/api/cosmoebl/inference/priors/)、[inference.sampler](/zh-cn/api/cosmoebl/inference/sampler/)：`PriorSet` 管理先验，`PosteriorSampler` 构造后验并调用 emcee。
+- [inference.convergence](/zh-cn/api/cosmoebl/inference/convergence/)、[pipeline.single](/zh-cn/api/cosmoebl/pipeline/single/)：检查自相关时间、有效样本量与分链 $\widehat R$，并组织模块化单源拟合。

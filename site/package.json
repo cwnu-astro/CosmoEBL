@@ -1,0 +1,45 @@
+{
+  "name": "cosmoebl-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "astro dev",
+    "build": "astro build",
+    "postbuild": "node scripts/pending.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "prebuild": "node scripts/prebuild.mjs",
+    "check": "astro check",
+    "icons": "node scripts/icons.mjs",
+    "seo": "node scripts/seo-audit.mjs",
+    "manual": "node scripts/manual-pdf.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": "true",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.0",
+    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/starlight": "^0.42.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource-variable/source-code-pro": "^5.3.0",
+    "@fontsource/stix-two-text": "^5.3.0",
+    "astro": "^7.3.1",
+    "astro-og-canvas": "^0.13.1",
+    "katex": "0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.4",
+    "starlight-links-validator": "^0.26.0",
+    "starlight-llms-txt": "^0.11.0",
+    "starlight-pydocs": "^0.2.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^6.0.3"
+  }
+}

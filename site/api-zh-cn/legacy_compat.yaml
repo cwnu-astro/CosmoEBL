@@ -1,0 +1,428 @@
+cosmoebl.legacy_compat:
+  en: Compatibility layer for the frozen 18-parameter FL16Y reference analysis.
+  zh: 冻结的 18 参数 FL16Y 参考分析的兼容层。
+cosmoebl.legacy_compat.config:
+  en: |-
+    Everything a ``legacy-fit`` run can be told, in one file.
+
+    The reference driver keeps its settings as module-level constants: the 18
+    priors, the Nelder--Mead passes, the emcee shape, the exact-EBL integration
+    grid. Some of them already read an environment variable; most did not, so
+    changing a prior meant editing a 7,000-line script.
+
+    This module makes the whole set addressable from one YAML file. Reading it
+    produces a :class:`LegacyFitConfig`, and that object knows how to hand the
+    driver its settings two ways:
+
+    * :meth:`LegacyFitConfig.environment` for the constants the driver already
+      reads from the environment, so those keep working exactly as before, and
+    * :meth:`LegacyFitConfig.overrides` for everything else, written to a JSON
+      file that the driver applies at two points in its configuration block.
+
+    Without ``--config`` nothing is written and no override file is passed, so a
+    plain ``cosmoebl legacy-fit`` runs the same constants it always did. That is
+    what keeps its output usable as the regression target.
+
+    Defaults come from two places that already exist, never from a second copy of
+    the numbers: the 18 priors from ``configs/priors_legacy.yaml``, and the
+    sampling shape from the ``quick`` / ``science`` profile.
+    ``tests/test_legacy_config.py`` asserts both against the driver's own source,
+    so a value edited in one place and not the other fails the suite.
+  zh: |-
+    一次 ``legacy-fit`` 运行能设定的一切，都在一个文件里。
+
+    参考驱动脚本把设置存为模块级常量：18 个先验、Nelder–Mead 的各轮优化、
+    emcee 的采样规模、精确 EBL 的积分网格。其中一些已经读取环境变量；大多数
+    没有，所以改一个先验就意味着要编辑一个 7,000 行的脚本。
+
+    本模块让整套设置都能从一个 YAML 文件指定。读取它得到一个 :class:`LegacyFitConfig`，
+    这个对象知道如何以两种方式把设置交给驱动脚本：
+
+    * :meth:`LegacyFitConfig.environment` 用于驱动脚本已经从环境变量读取的
+      常量，这样这些常量的行为与之前完全一样；
+    * :meth:`LegacyFitConfig.overrides` 用于其余所有设置，写入一个 JSON
+      文件，由驱动脚本在其配置块中的两处应用。
+
+    不带 ``--config`` 时什么都不写，也不传覆盖文件，所以单纯的
+    ``cosmoebl legacy-fit`` 运行的仍是它一直使用的那些常量。正是这一点让它的
+    输出能继续用作回归目标。
+
+    默认值来自两个已有的地方，绝不来自这些数字的第二份副本：18 个先验来自
+    ``configs/priors_legacy.yaml``，采样规模来自 ``quick`` / ``science`` 档位。
+    ``tests/test_legacy_config.py`` 把两者都与驱动脚本自身的源代码对照断言，
+    所以只在一处改了值而另一处没改，测试套件就会失败。
+cosmoebl.legacy_compat.config.PROFILE_PRESETS:
+  en: |-
+    Sampling shape per run profile, matching the reference driver's `if QUICK_TEST:` block.
+
+    `quick` exists to prove the pipeline runs; its four production steps carry no
+    statistical meaning.
+  zh: |-
+    各运行档位的采样规模，与参考驱动脚本的 `if QUICK_TEST:` 块一致。
+
+    `quick` 只为证明流程能跑通；它的四步正式采样没有统计意义。
+cosmoebl.legacy_compat.config.ACCURACY_PRESETS:
+  en: |-
+    Integration grid for the exact S21 chain, from the driver's `EXACT_EBL_PROFILES`.
+
+    These are integration settings, not interpolation grids: every one of them
+    changes the answer, not just the runtime.
+  zh: |-
+    精确 S21 链的积分网格，取自驱动脚本的 `EXACT_EBL_PROFILES`。
+
+    这些是积分设置，不是插值网格：每一项都会改变结果，而不只是运行时间。
+cosmoebl.legacy_compat.config.LegacyFitConfig:
+  en: |-
+    One resolved run: every constant the driver will use.
+
+    Build it with :func:`load_legacy_fit_config` rather than by hand, so the
+    profile defaults and the shipped priors are applied first.
+  zh: |-
+    解析完成的一次运行：驱动脚本将用到的每个常量。
+
+    请用 :func:`load_legacy_fit_config` 构建，而不要手工构建，这样会先应用
+    档位默认值和随包附带的先验。
+cosmoebl.legacy_compat.config.LegacyFitConfig.resolved_priors:
+  en: Active model priors, falling back to the bundled YAML defaults.
+  zh: 当前模型的先验；未指定的值使用软件附带 YAML 中的默认值。
+cosmoebl.legacy_compat.config.LegacyFitConfig.environment:
+  en: The driver constants that already read an environment variable.
+  zh: 驱动脚本中已经读取环境变量的那些常量。
+cosmoebl.legacy_compat.config.LegacyFitConfig.overrides:
+  en: |-
+    The constants with no environment variable, for the JSON document.
+
+    Keys are the driver's own constant names, so a reader can grep for any
+    of them in ``reference/PAge_SED_EBL_visualization_on.py``.
+  zh: |-
+    没有对应环境变量的常量，供写入 JSON 文档。
+
+    键就是驱动脚本自己的常量名，所以读者可以在
+    ``reference/PAge_SED_EBL_visualization_on.py`` 中 grep 其中任何一个。
+cosmoebl.legacy_compat.config.LegacyFitConfig.with_command_line:
+  en: |-
+    Apply the flags the user typed, which outrank the file.
+
+    Changing the profile re-applies that profile's sampling shape, but only
+    to fields the YAML did not set -- so ``--profile science`` on a file
+    that pins ``walkers: 40`` runs 40 walkers, not 64.
+  zh: |-
+    应用用户输入的命令行选项，它们优先于文件。
+
+    更改档位会重新应用该档位的采样规模，但只作用于 YAML 未设置的字段。
+    所以对一个固定了 ``walkers: 40`` 的文件使用 ``--profile science``，
+    运行的是 40 个 walker，而不是 64 个。
+cosmoebl.legacy_compat.config.LegacyFitConfig.to_yaml:
+  en: |-
+    The full configuration as an annotated YAML document.
+
+    This is what ``--print-config`` prints: every setting with its resolved
+    value, whether or not the input file mentioned it, so the output can be
+    saved and edited as a starting point.
+  zh: |-
+    以带注释的 YAML 文档给出的完整配置。
+
+    这就是 ``--print-config`` 打印的内容：每个设置及其解析后的值，无论输入
+    文件是否提到它，因此输出可以保存下来，作为编辑的起点。
+cosmoebl.legacy_compat.config.load_legacy_fit_config:
+  en: |-
+    Read a legacy-fit YAML file, or return the profile's defaults.
+
+    ``path=None`` gives exactly what the driver would do on its own: the
+    profile presets and the shipped priors, with ``from_file`` False so no
+    override document is written.
+  zh: |-
+    读取一个 legacy-fit YAML 文件，或返回该档位的默认值。
+
+    ``path=None`` 给出的恰好是驱动脚本自己会做的：档位预设和随包附带的先验，
+    且 ``from_file`` 为 False，因此不写覆盖文档。
+cosmoebl.legacy_compat.parameters:
+  en: |-
+    Legacy joint parameter geometry, repair rules and walker initialisation.
+
+    This module ports the *initialisation* logic from
+    ``legacy/PAge_SED_EBL_visualization_on.py`` into the package proper.  It does
+    not contain any EBL or SED physics; those remain in :mod:`cosmoebl.ebl` and
+    :mod:`cosmoebl.sed`.
+
+    The compatibility parameter order is fixed because legacy CSV files, corner
+    plots and downstream scripts depend on it::
+
+        t0, H0, q0, MB, delta, beta, gamma, alpha,
+        log10_k, s, r, log10_gamma_0, log10_gamma_min,
+        log10_gamma_max, delta_D, log10_B, log10_R, delta_comp
+
+    Flat LCDM replaces the first three PAge coordinates by H0 and Om0.
+  zh: |-
+    旧版联合参数空间、修正规则与游走者初始化。
+
+    本模块将 ``legacy/PAge_SED_EBL_visualization_on.py`` 中的*初始化*逻辑移植到软件包中，不包含 EBL 或 SED 的物理计算；这些计算仍位于 :mod:`cosmoebl.ebl` 和
+    :mod:`cosmoebl.sed`。
+
+    兼容模式的参数顺序固定，因为旧版 CSV 文件、角图及后续脚本依赖该顺序::
+
+        t0, H0, q0, MB, delta, beta, gamma, alpha,
+        log10_k, s, r, log10_gamma_0, log10_gamma_min,
+        log10_gamma_max, delta_D, log10_B, log10_R, delta_comp
+
+    平直 LCDM 将前三个 PAge 参数替换为 H0 和 Om0。
+cosmoebl.legacy_compat.parameters.LEGACY_BACKGROUND_NAMES:
+  en: Names of the eight background parameters that open the legacy 18-vector, in order.
+  zh: 原始研究代码 18 维向量开头八个背景参数的名称，按顺序排列。
+cosmoebl.legacy_compat.parameters.LEGACY_SED_NAMES:
+  en: Names of the nine SSC parameters in the legacy 18-vector, in order.
+  zh: 原始研究代码 18 维向量中九个 SSC 参数的名称，按顺序排列。
+cosmoebl.legacy_compat.parameters.LEGACY_PARAMETER_NAMES:
+  en: 'Order of the full legacy 18-vector: background, SSC, then `delta_comp`.'
+  zh: 原始研究代码完整 18 维向量的顺序：背景参数、SSC 参数，然后是 `delta_comp`。
+cosmoebl.legacy_compat.parameters.LEGACY_PRIOR_FILE:
+  en: Bundled default priors; the run YAML can override their values in `parameters`.
+  zh: 软件附带的默认先验；运行 YAML 可通过 `parameters` 覆盖其中的值。
+cosmoebl.legacy_compat.parameters.load_legacy_priors:
+  en: Return the selected model priors in sampled-vector order (PAge by default).
+  zh: 按采样向量的顺序返回所选模型的先验，默认模型为 PAge。
+cosmoebl.legacy_compat.parameters.gamma_order_is_valid:
+  en: Whether ``gamma_min < gamma_0 < gamma_max`` (optionally with a gap).
+  zh: 是否满足 ``gamma_min < gamma_0 < gamma_max``（可选地要求留有间隔）。
+cosmoebl.legacy_compat.parameters.in_legacy_prior:
+  en: |-
+    Mirror the reference script's box and relational prior checks.
+
+    The old script used strict bounds for the eight cosmology/quasar values and
+    inclusive bounds for SSC and ``delta_comp``.  That asymmetry is preserved
+    here because this is a regression-compatibility helper, not the general
+    prior implementation.
+  zh: |-
+    照搬参考脚本的箱形先验检查与关系先验检查。
+
+    原脚本对八个宇宙学/类星体参数使用严格边界，对 SSC 参数和 ``delta_comp``
+    使用包含端点的边界。这里保留了这种不对称，因为这是一个用于回归兼容的
+    辅助函数，而不是通用的先验实现。
+cosmoebl.legacy_compat.parameters.repair_joint_theta:
+  en: Clip a legacy joint vector and apply its gamma-order repair verbatim.
+  zh: 裁剪原始研究代码的联合向量，并原样应用它的 gamma 顺序修复。
+cosmoebl.legacy_compat.parameters.initialise_walkers_joint:
+  en: |-
+    Initialise walkers with the exact legacy scatter and repair rules.
+
+    If ``log_probability`` is supplied, every walker is required to have a
+    finite full joint posterior, matching the reference routine.  Without it,
+    the function still enforces all box and gamma-order constraints and is
+    useful in tests or before a likelihood has been assembled.
+  zh: |-
+    用与原始研究代码完全一致的散布与修复规则初始化 walker。
+
+    如果提供了 ``log_probability``，则要求每个 walker 的完整联合后验都是
+    有限值，与参考例程一致。不提供时，函数仍会强制执行所有箱形约束与
+    gamma 顺序约束，可用于测试，或在似然组装好之前使用。
+cosmoebl.legacy_compat.prefit:
+  en: |-
+    The three-pass legacy SED-only Nelder--Mead initialisation.
+
+    The routine is deliberately physics-agnostic.  It receives a callback that
+    returns the SED log posterior at a complete joint vector; therefore the same port
+    can be used by the native CosmoEBL likelihood stack and by regression tests.
+    Only the nine SSC coordinates and ``delta_comp`` are varied; the selected
+    cosmology/SN/quasar parameters are held fixed as in the reference script.
+  zh: |-
+    旧版仅针对 SED 的三轮 Nelder--Mead 初始化。
+
+    该过程不依赖具体物理模型。它接收一个回调函数，根据完整的联合参数向量返回 SED 对数后验，因此同一移植实现可用于 CosmoEBL 原生似然模块和回归测试。
+    仅调整九个 SSC 参数和 ``delta_comp``；所选宇宙学、超新星和类星体参数与参考脚本一样保持固定。
+cosmoebl.legacy_compat.prefit.NelderMeadSettings:
+  en: 'Controls of the legacy Nelder--Mead prefit: pass count and per-pass scipy options.'
+  zh: 原始研究代码 Nelder–Mead 预拟合的控制项：轮数与每轮的 scipy 选项。
+cosmoebl.legacy_compat.prefit.DEFAULT_NELDER_MEAD:
+  en: '`NelderMeadSettings` with the defaults the legacy prefit used.'
+  zh: 取原始研究代码预拟合所用默认值的 `NelderMeadSettings`。
+cosmoebl.legacy_compat.prefit.LegacyPrefitResult:
+  en: 'Outcome of `nelder_mead_prefit`: the optimised joint vector and how the objective moved.'
+  zh: '`nelder_mead_prefit` 的结果：优化后的联合参数向量及目标函数的变化。'
+cosmoebl.legacy_compat.prefit.nelder_mead_prefit:
+  en: |-
+    Port of ``automated_sed_neldermead_prefit`` without global state.
+
+    ``log_sed_posterior`` must include the SED likelihood and the normalized
+    uniform prior on ``delta_comp``.  Uniform SSC prior constants may be omitted
+    because they do not move the optimizer.
+  zh: |-
+    ``automated_sed_neldermead_prefit`` 的移植，去掉了全局状态。
+
+    ``log_sed_posterior`` 必须包含 SED 似然，以及 ``delta_comp`` 上归一化的
+    均匀先验。SSC 均匀先验的常数项可以省略，因为它们不会让优化器移动。
+cosmoebl.legacy_compat.runner:
+  en: |-
+    Run the FL16Y reference pipeline through the CosmoEBL command line.
+
+    Phase 1 keeps one deliberately conservative escape hatch: the *output surface*
+    (CSV column order, figure layout, PDF names and text report) is generated by a
+    copy of the validated reference driver.  The priors, repair rules, walker
+    initialisation and Nelder--Mead logic have also been ported to package
+    modules, so later phases can replace this driver piece by piece without
+    changing the regression target.
+
+    Using that driver here is what makes ``cosmoebl legacy-fit`` a useful
+    acceptance test: if a port changes a file name or a statistic, the reference
+    outputs remain available for direct comparison.
+
+    What the run *does* is no longer buried in the driver.  A
+    :class:`~cosmoebl.legacy_compat.config.LegacyFitConfig` -- normally read from a
+    YAML file -- supplies the priors, the sampler shape, the prefit and the
+    integration grid; this module hands them over as environment variables where
+    the driver already reads them, and as one JSON document for the rest.  Passing
+    no configuration writes no document, so the driver keeps its own constants.
+  zh: |-
+    通过 CosmoEBL 命令行运行 FL16Y 参考流程。
+
+    第 1 阶段保留了一条有意保守的退路：*输出层面*，即 CSV 列顺序、图的布局、
+    PDF 文件名和文本报告，由已验证的参考驱动脚本的一份副本生成。先验、修复
+    规则、walker 初始化和 Nelder–Mead 逻辑也已移植到包内模块，因此后续阶段
+    可以逐块替换这个驱动脚本，而不改变回归目标。
+
+    在这里使用那个驱动脚本，正是 ``cosmoebl legacy-fit`` 能成为有用的验收
+    测试的原因：如果某次移植改变了某个文件名或某个统计量，参考输出仍然在，
+    可以直接对比。
+
+    这次运行 *做什么*，不再埋在驱动脚本里。一个
+    :class:`~cosmoebl.legacy_compat.config.LegacyFitConfig`（通常从 YAML 文件
+    读取）提供先验、采样器规模、预拟合和积分网格；本模块在驱动脚本已经读取
+    环境变量的地方以环境变量交付它们，其余的则以一份 JSON 文档交付。不传配置
+    就不写文档，驱动脚本保留它自己的常量。
+cosmoebl.legacy_compat.runner.FL16Y_SOURCE:
+  en: Name of the example source whose SED ships with the package.
+  zh: 示例源的名称，它的 SED 随包附带。
+cosmoebl.legacy_compat.runner.FL16Y_REDSHIFT:
+  en: Redshift of `FL16Y_SOURCE`.
+  zh: '`FL16Y_SOURCE` 的红移。'
+cosmoebl.legacy_compat.runner.REQUIRED_MODULES:
+  en: |-
+    The optional extras the reference driver needs to run at all.
+
+    A `core + fit` install has neither agnpy nor matplotlib, so this is both the
+    guard below and what a test checks before expecting a run to start.
+  zh: |-
+    参考驱动脚本要能运行起来就必需的可选依赖。
+
+    `core + fit` 安装既没有 agnpy 也没有 matplotlib，所以它既是下面的守卫
+    检查，也是测试在预期运行能启动之前要核对的内容。
+cosmoebl.legacy_compat.runner.legacy_output_manifest:
+  en: Expected products, optionally omitting supplementary CSVs and duplicate PNGs.
+  zh: 预期输出文件，可选择省略补充 CSV 和重复 PNG。
+cosmoebl.legacy_compat.runner.LegacyFitArtifacts:
+  en: Run paths and outcome; a detached run has a PID and no return code yet.
+  zh: 运行路径与结果；后台运行包含 PID，尚无返回码。
+cosmoebl.legacy_compat.runner.run_fl16y_legacy_fit:
+  en: |-
+    Run a PAge or flat LCDM joint fit with the reference output set.
+
+    Every keyword below defaults to ``None`` meaning "not stated", so a value
+    in ``configuration`` is only replaced when the caller actually asks for
+    something else. Stating nothing at all reproduces the reference defaults:
+    the quick profile, seed 42, one process, three Nelder--Mead passes.
+
+    With ``configuration.background=True``, launch a detached process without
+    the interactive window and return immediately. Its output goes directly to
+    ``legacy_fit_console.log``; ``legacy_fit.pid`` records the PID. The returned
+    ``returncode`` is ``None`` because the fit has not finished yet.
+
+    Parameters
+    ----------
+    configuration:
+        A resolved :class:`LegacyFitConfig`, normally from
+        ``load_legacy_fit_config(path)``. It supplies every setting the
+        keywords below do not. Without one, the profile's defaults are used and
+        no override document is written, which is the regression baseline.
+    profile:
+        ``"quick"`` reproduces QUICK_TEST=1 (38 walkers, 2 burn, 4 production,
+        thin=2, quick exact EBL). ``"science"`` reproduces the full legacy
+        MCMC settings (64, 800, 2000, thin=5, science exact EBL).
+    nm_runs:
+        Number of Nelder-Mead initialization passes (default 3).
+        Zero skips the prefit and continues with joint MCMC.
+  zh: |-
+    运行 PAge 或平直 LCDM 联合拟合，生成与参考实现相同的一组输出。
+
+    下列关键字参数均默认为 ``None``，表示“未指定”；只有调用者明确要求其他值时，才会覆盖 ``configuration`` 中的设置。全部省略时沿用参考默认值：quick 档位、随机种子 42、单进程及三轮 Nelder--Mead 优化。
+
+    设置 ``configuration.background=True`` 时，启动不带交互窗口的独立后台进程并立即返回。输出直接写入 ``legacy_fit_console.log``；``legacy_fit.pid`` 记录 PID。由于拟合尚未结束，返回的 ``returncode`` 为 ``None``。
+
+    Parameters
+    ----------
+    configuration:
+        已解析的 :class:`LegacyFitConfig`，通常由 ``load_legacy_fit_config(path)`` 得到。
+        它提供下列关键字参数未指定的全部设置。若未提供，则采用档位默认值，不写入覆盖设置文件；这是回归测试的基准行为。
+    profile:
+        ``"quick"`` 对应 QUICK_TEST=1（38 个游走者、2 步预热、4 步正式采样、thin=2、quick 精确 EBL）。
+        ``"science"`` 对应完整旧版 MCMC 设置（64、800、2000、thin=5、science 精确 EBL）。
+    nm_runs:
+        Nelder-Mead 初始化轮数（默认 3）。
+        设为 0 时跳过预拟合，直接进行联合 MCMC。
+cosmoebl.legacy_compat.visualization:
+  en: Persistence and presentation helpers for the legacy-fit initialisation window.
+  zh: 用于 legacy-fit 初始化窗口的保存与显示辅助工具。
+cosmoebl.legacy_compat.visualization.save_visual_initial_parameters:
+  en: |-
+    Save the displayed initial values into a reusable legacy-fit YAML file.
+
+    The runner provides a complete resolved configuration as the base. Updating
+    that document instead of writing a small fragment preserves the data paths,
+    priors, sampler profile, and every other choice made for this run.
+  zh: |-
+    把当前显示的初始值保存为一个可复用的 legacy-fit YAML 文件。
+
+    运行器提供一份解析完成的完整配置作为基础。更新这份文档，而不是只写一小段
+    片段，就能保留数据路径、先验、采样器档位，以及这次运行做出的其他所有选择。
+cosmoebl.legacy_compat.lcdm:
+  en: |-
+    Flat LCDM compatibility with the supplied S2-ΛCDM+SED+EBL script.
+
+    The background distance grid preserves that script's numerical convention.
+    The packaged opacity uses the existing cosmology-independent S21 engine.
+  zh: |-
+    与所提供 S2-ΛCDM+SED+EBL 脚本兼容的平直 LCDM 实现。
+
+    背景距离网格保留该脚本的数值约定。
+    打包的光深实现使用已有的、不限定宇宙学模型的 S21 引擎。
+cosmoebl.legacy_compat.lcdm.FlatLCDM:
+  en: |-
+    Sampled flat LCDM with H0 and Om0; no radiation.
+
+    Both background parameters are sampled by the joint MCMC. The original distance
+    grid and the Pantheon zHD/zHEL convention are retained.
+  zh: |-
+    以 H0 和 Om0 为采样参数的平直 LCDM，不包含辐射。
+
+    两个背景参数均参与联合 MCMC 采样。保留原距离网格及 Pantheon 的 zHD/zHEL 约定。
+cosmoebl.legacy_compat.lcdm.FlatLCDM.mu_pantheon:
+  en: |-
+    Pantheon+/SH0ES convention for the theoretical distance modulus.
+
+    zHD  : Hubble-diagram / cosmological redshift used in the integral.
+    zHEL : heliocentric redshift used in the luminosity-distance prefactor.
+
+    The model is
+        d_L = (1 + zHEL) * c * integral_0^zHD dz' / H(z')
+
+    Since self.mu(zHD) uses
+        d_L = (1 + zHD) * c * integral_0^zHD dz' / H(z'),
+    we apply the correction
+        5 log10[(1 + zHEL) / (1 + zHD)].
+  zh: |-
+    按 Pantheon+/SH0ES 约定计算理论距离模数。
+
+    zHD  : 积分中使用的哈勃图红移（宇宙学红移）。
+    zHEL : 光度距离前因子中使用的日心红移。
+
+    模型为
+        d_L = (1 + zHEL) * c * integral_0^zHD dz' / H(z')
+
+    由于 self.mu(zHD) 使用
+        d_L = (1 + zHD) * c * integral_0^zHD dz' / H(z'),
+    因此施加修正
+        5 log10[(1 + zHEL) / (1 + zHD)].
+cosmoebl.legacy_compat.lcdm.LcdmOpacity:
+  en: Per-run exact-value caches, including the fractional uncertainty reference.
+  zh: 每次运行独立使用的精确值缓存，包含相对不确定度的参考值。
+cosmoebl.legacy_compat.parameters.parameter_names:
+  en: Sample order for the selected expansion history.
+  zh: 所选膨胀历史对应的采样参数顺序。

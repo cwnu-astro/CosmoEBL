@@ -1,0 +1,105 @@
+---
+/**
+ * Download links for the PDF manual, one per language, with their sizes.
+ *
+ * The PDFs are committed under public/downloads/: since 2026-12-01 the
+ * author's own LaTeX manuals, before that printed from this site's pages by
+ * scripts/manual-pdf.mjs (a build has no browser to print with).
+ * A missing file fails the build: the page promises the manual.
+ */
+import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { SITE_ROOT } from '../../project-root.mjs';
+import { withBase } from '../lib/base';
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+}
+const { lang } = Astro.props;
+
+const MANUALS = [
+  { lang: 'en', file: 'CosmoEBL-User-Manual-en.pdf', label: 'English', name: 'CosmoEBL User Manual' },
+  { lang: 'zh-CN', file: 'CosmoEBL-User-Manual-zh.pdf', label: '简体中文', name: 'CosmoEBL 使用说明书' },
+] as const;
+
+// The build that prints the manual (COSMOEBL_PRINT=1) runs before the PDFs
+// exist, the first time; it does not publish this page.
+const printing = process.env.COSMOEBL_PRINT === '1';
+const items = MANUALS.map((manual) => {
+  const file = path.join(SITE_ROOT, 'public', 'downloads', manual.file);
+  let size = 0;
+  try {
+    size = statSync(file).size;
+  } catch {
+    if (!printing) {
+      throw new Error(`public/downloads/${manual.file} is missing: run \`npm run manual\` (scripts/manual-pdf.mjs).`);
+    }
+  }
+  // The PDFs are in Git LFS (.gitattributes). A checkout without git-lfs holds
+  // a pointer of a few lines in their place, which would be published as the
+  // manual, a text file of 0.0 MB.
+  if (size > 0 && size < 1024 && readFileSync(file, 'latin1').startsWith('version https://git-lfs')) {
+    throw new Error(
+      `public/downloads/${manual.file} is a Git LFS pointer, not the PDF: install git-lfs and run \`git lfs install && git lfs pull\`.`,
+    );
+  }
+  const revision = size > 0 ? createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12) : '';
+  return { ...manual, href: withBase(`/downloads/${manual.file}?v=${revision}`), size: `${(size / 1024 / 1024).toFixed(1)} MB` };
+});
+// The reader's own language first.
+items.sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang));
+---
+
+<ul class="ce-manuals not-content">
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.href} download hreflang={item.lang}>
+          {item.name}
+        </a>
+        <span>
+          PDF · {item.size} · {item.label}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ce-manuals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 40rem) {
+    .ce-manuals {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ce-manuals li {
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .ce-manuals a {
+    color: var(--sl-color-text-accent);
+    font-family: var(--ce-font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ce-manuals a::after {
+    content: ' ↓';
+    color: var(--sl-color-gray-4);
+  }
+  .ce-manuals span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

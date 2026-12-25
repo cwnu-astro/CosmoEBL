@@ -1,0 +1,305 @@
+---
+title: 快速入门
+description: 按照配置文件准备、初值调整、联合采样和输出查看的顺序运行 CosmoEBL，附完整示例配置。
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import '../../../styles/tutorials.css';
+import VideoIntro from '../../../components/VideoIntro.astro';
+
+<div class="ce-tutorial">
+
+本章以 FL16Y J0159.5+1046（红移 z = 1.6772）为例，按“配置 → 调参 → 联合采样 → 查看结果”的顺序介绍操作。开始前，请完成[完整安装](/zh-cn/install/)，并在项目根目录打开终端。以下命令适用于有桌面环境的 Linux。
+
+<VideoIntro lang="zh-CN" kind="tutorial" />
+
+## 1 准备配置文件 \{#configuration\}
+
+<a href="/downloads/tutorials/legacy_fit.yaml" download="legacy_fit.yaml">下载 legacy_fit.yaml</a>
+
+拟合配置保存在 `configs/legacy_fit.yaml` 中。以下概括主要配置项的作用，具体设置及完整示例见本章附录。
+
+- `model`：选择宇宙学模型，可选 PAge 或 LCDM。
+- `profile`：选择运行档位，quick 用于检查流程，science 提供正式分析的预设。
+- `background`：选择运行方式，false 为前台运行，true 为后台运行。
+- `source`：设置拟合目标的基本信息。
+- `data`：指定拟合使用的观测数据。
+- `visualization`：设置交互调参窗口。
+- `output`：设置结果的保存位置和输出内容。
+
+本章示例用于快速流程检查；正式分析前，请按[参数优化及采样](#run)一节调整采样设置并检查收敛。
+
+## 2 参数优化及采样 \{#run\}
+
+<span id="window"></span>
+<span id="science"></span>
+
+通过交互窗口调整并优化参数，保存初值后启动联合采样。操作步骤如下。
+
+**a. 启用调参窗口。** 在配置文件中，将 `background` 设为 `false`，`visualization.enabled` 设为 `true`，即可在前台运行时打开交互调参窗口。然后在项目根目录执行：
+
+```bash
+cosmoebl legacy-fit --config configs/legacy_fit.yaml
+```
+
+<figure class="ce-tutorial-figure">
+  <a href="/downloads/tutorials/PAg.pdf" target="_blank" rel="noopener noreferrer" aria-label="查看初值调整窗口原图">
+    <img src="/images/tutorials/initial-parameters-page.png" alt="CosmoEBL 初值调整窗口，左侧为能谱曲线，右侧为参数滑块，底部为操作按钮" width="2400" height="1403" loading="lazy" />
+  </a>
+
+  <figcaption>图 1 初值调整窗口。图中数值仅用于演示，不是最终拟合结果。</figcaption>
+</figure>
+
+<p class="ce-tutorial-image-links"><a href="/downloads/tutorials/PAg.pdf" target="_blank" rel="noopener noreferrer">查看 PDF 原图</a><span aria-hidden="true"> · </span><a href="/downloads/tutorials/PAg.pdf" download="PAg.pdf">下载 PDF 原图</a></p>
+
+**b. 调整并优化初值。** 拖动右侧滑块，观察左侧模型曲线的变化。黑点为测量值，倒三角为上限；蓝线包含 EBL 吸收，灰线为未吸收模型。调整后，点击 `Do Nelder-Mead fit` 优化当前显示的参数，并检查曲线和提示；如需重新调整，点击 `Reset initial values` 恢复打开窗口时的初值。
+
+**c. 保存初值并开始采样。** 点击 `Save initial parameters` 可保存当前配置和初值，继续保留窗口；确认初值后，点击 `Save and start run` 保存并关闭窗口，启动联合采样。MCMC 从初值附近开始采样，进度显示在终端。
+
+**温馨提示：**
+
+(1) 为节省计算时间，可只优化部分参数。例如，将 `visualization.parameters` 设为以下 10 个参数，窗口便只优化这些参数，其余保持配置初值；后续联合采样仍包含全部参数。
+
+```yaml
+visualization:
+  enabled: true
+  parameters: [log10_k, s, r, log10_gamma_0, log10_gamma_min,
+               log10_gamma_max, delta_D, log10_B, log10_R, delta_comp]
+```
+
+(2) 如需后台运行，将 `legacy_fit.yaml` 中 `background` 设为 `true`。此时，程序不打开手动调参窗口，是否自动预拟合由 `prefit` 控制。启动成功后可关闭终端；输出目录中的 `legacy_fit_console.log` 记录进度和错误，`legacy_fit.pid` 保存进程编号。
+
+(3) 如需设置正式分析，先将 `profile` 和 `opacity.accuracy` 均设为 `science`。若采用正式分析的采样与积分精度预设，删除 `sampler` 中的 `walkers`、`burn_in`、`steps`、`thin`，以及 `opacity` 中的 `redshift_step`、`integration_points`、`mu_points`；否则仍使用 `legacy_fit.yaml` 已填写的数值。保存后，通过 `--config` 加载该文件启动拟合，并在采样结束后检查收敛情况。
+
+## 3 查看输出文件 \{#outputs\}
+
+下表中的 `*` 表示与源名相关的文件名前缀，具体以实际输出文件名为准。
+
+| 文件或文件名结尾 | 用途 |
+| --- | --- |
+| `visual_initial_parameters.yaml` | 窗口保存的配置与初值，可再次通过 `--config` 加载。 |
+| `legacy_fit_console.log` | 运行进度、警告与错误；异常时先查看此文件。 |
+| `*_results.txt` 和 `*_chain.csv` | 结果总览与采样样本。 |
+| `*_sed_ebl_plot_quick.pdf` 和 `*_corner.pdf` | SED 曲线与参数分布图；`quick` 输出仅用于流程检查。 |
+
+## 附录 完整示例配置 \{#example-config\}
+
+下文按模块展示 `legacy_fit.yaml` 的完整配置，可参照注释按需修改。
+
+### (a) 模型与运行档位
+
+```yaml
+model: PAge  # PAge or LCDM
+cosmology:
+  PAge:
+    t0: {init: 13.72, prior: [11.5, 15.5]}
+    H0: {init: 69.1, prior: [50.0, 90.0]}
+    q0: {init: -0.471, prior: [-1.2, 0.5]}
+  LCDM:
+    H0: {init: 70.0, prior: [50.0, 90.0]}
+    Om0: {init: 0.3, prior: [0.1, 0.9]}
+profile: quick
+background: false
+```
+
+### (b) 拟合对象
+
+```yaml
+source:
+  # 源名称，用于输出文件命名。
+  name: FL16Y J0159.5+1046
+  # 源红移 z，无量纲。
+  redshift: 1.6772
+```
+
+### (c) 观测数据
+
+```yaml
+data:
+  # SED 文件路径；本例使用项目内相对路径。
+  sed: examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv
+  # 以下为可选覆盖项，替换默认星表时取消相应行的注释。
+  # root: /path/to/new/catalogues
+  # hz: Hz_data_32points.xlsx
+  # systematics: data_MM20.dat
+  # sn: Pantheon+SH0ES.dat
+  # sn_covariance: Pantheon+SH0ES_STAT+SYS.cov
+  # quasar: quasar_lusso2020_real.csv
+  # sn 与 sn_covariance 必须配套；其他星表可单独替换。
+```
+
+### (d) 采样设置
+
+```yaml
+sampler:
+  # 游走者数量；PAge 要求大于 36，LCDM 要求大于 34。
+  walkers: 38
+  # 每个游走者的预热步数；预热链不计入正式样本。
+  burn_in: 2
+  # 每个游走者的正式采样步数。
+  steps: 4
+  # 保存/提取样本时的抽稀间隔，每隔多少步取一个样本。
+  thin: 2
+  # 随机数种子，用于重复初始化和采样。
+  seed: 42
+  # 并行进程数，供游走者初始化与 MCMC 使用；1 为串行。
+  processes: 1
+```
+
+### (e) 预拟合设置
+
+```yaml
+prefit:
+  # 是否启用自动预拟合；还需 runs 大于 0 才会运行。
+  enabled: true
+  # 自动预拟合轮数；当前 0 表示跳过自动预拟合，不禁用窗口内手动拟合按钮。
+  runs: 0
+  # 每轮 Nelder–Mead 最大迭代次数；窗口内拟合同样使用此值。
+  maxiter: 800
+  # 每轮最大目标函数计算次数；窗口内拟合同样使用此值。
+  maxfev: 2500
+  # 是否使用随参数维数调整的 Nelder–Mead 系数。
+  adaptive: true
+  # 参数收敛绝对容差；针对优化器使用的归一化参数坐标。
+  xatol: 0.001
+  # 目标函数（-2 ln 后验概率）的收敛绝对容差。
+  fatol: 0.01
+  # 游走者初始化时，为找到有限概率起点允许的随机尝试次数设置。
+  walker_trials: 50
+```
+
+### (f) 交互窗口
+
+```yaml
+visualization:
+  enabled: true
+  parameters:
+  - cosmology
+  - MB
+  - delta
+  - beta
+  - gamma
+  - alpha
+  - log10_k
+  - s
+  - r
+  - log10_gamma_0
+  - log10_gamma_min
+  - log10_gamma_max
+  - delta_D
+  - log10_B
+  - log10_R
+  - delta_comp
+  save_file: visual_initial_parameters.yaml
+```
+
+### (g) EBL 吸收计算
+
+```yaml
+opacity:
+  # 积分精度档位：quick、standard 或 science；下方显式网格值优先。
+  accuracy: quick
+  # 计算引擎：packaged 为移植实现，legacy 为参考实现。
+  engine: packaged
+  # 光深计算的红移网格步长，无量纲。
+  redshift_step: 0.08
+  # EBL 积分网格点数。
+  integration_points: 140
+  # 碰撞角余弦的积分节点数。
+  mu_points: 12
+  # 最低计算能量，单位 TeV；低于此值时光深设为零。
+  min_energy_tev: 0.001
+  # 光深的整体缩放系数；1.0 表示不缩放。
+  tau_scale: 1.0
+  # 是否对本征同步辐射与 SSC 能谱施加 EBL 吸收。
+  attenuation: true
+  # 光深计算结果的最大缓存条目数，用于减少重复计算。
+  cache_size: 16
+  # EBL 光深不确定度的传播设置。
+  uncertainty:
+    # 是否将光深不确定度计入 SED 拟合误差。
+    propagate: true
+    # 误差传播方法：在每个宇宙学参数点重新计算光深的误差响应。
+    mode: exact_linear_response
+```
+
+### (h) 辐射模型
+
+```yaml
+sed:
+  # 是否启用同步自吸收（SSA）。
+  synchrotron_self_absorption: true
+```
+
+### (i) 初值与先验
+
+```yaml
+parameters:
+  # Ia 型超新星绝对星等，单位 mag。
+  MB: {init: -19.377, prior: [-20.2, -18.6], label: SNe Ia absolute
+        magnitude, unit: ''}
+  # 类星体光度关系的本征散布（以常用对数表示，dex）。
+  delta: {init: 0.2248, prior: [0.01, 0.5], label: intrinsic dispersion
+        of the quasar relation, unit: ''}
+  # 类星体 X 射线—紫外光度关系的截距，采用代码中的对数光度约定。
+  beta: {init: 7.68, prior: [4.0, 15.0], label: quasar relation intercept,
+      unit: ''}
+  # 类星体 X 射线—紫外光度关系的斜率；区别于电子洛伦兹因子。
+  gamma: {init: 0.579, prior: [0.4, 0.8], label: L_X-L_UV slope, unit: ''}
+  # 类星体光度关系的红移演化系数，无量纲。
+  alpha: {init: 0.672, prior: [-1.0, 3.0], label: quasar redshift-evolution
+        coefficient, unit: ''}
+  # 电子数密度归一化 k 的常用对数 log10[k/(cm^-3)]。
+  log10_k: {init: -5.885, prior: [-14.0, 4.0], label: electron distribution
+        normalisation, unit: ''}
+  # LPPL 电子能谱低能段幂律指数 s，无量纲。
+  s: {init: 2.558, prior: [1.0, 4.0], label: low-energy electron spectral
+        index, unit: ''}
+  # LPPL 电子能谱高能段曲率参数，无量纲。
+  r: {init: 0.645, prior: [0.01, 2.0], label: high-energy curvature,
+      unit: ''}
+  # 转折电子洛伦兹因子的常用对数 log10(gamma_0)。
+  log10_gamma_0: {init: 4.253, prior: [2.0, 7.0], label: break Lorentz factor,
+      unit: ''}
+  # 最小电子洛伦兹因子的常用对数 log10(gamma_min)。
+  log10_gamma_min: {init: 1.631, prior: [0.0, 4.0], label: minimum Lorentz factor,
+      unit: ''}
+  # 最大电子洛伦兹因子的常用对数 log10(gamma_max)。
+  log10_gamma_max: {init: 7.295, prior: [4.0, 8.5], label: maximum Lorentz factor,
+      unit: ''}
+  # 辐射区多普勒因子，无量纲。
+  delta_D: {init: 29.005, prior: [5.0, 70.0], label: Doppler factor, unit: ''}
+  # 辐射区磁场的常用对数 log10[B/G]，线性磁场 B 的单位为 G。
+  log10_B: {init: -0.584, prior: [-4.0, 1.0], label: magnetic field, unit: G}
+  # 辐射区半径的常用对数 log10[R/cm]，线性半径 R 的单位为 cm。
+  log10_R: {init: 16.7, prior: [14.0, 19.0], label: emission region radius,
+      unit: cm}
+  # EBL
+  # 完备性修正幅度，无量纲；tau_eff=(1+delta_comp)*tau（另乘
+  # tau_scale）。
+  delta_comp: {init: 0.0, prior: [-0.9, 0.9], label: S21 completeness residual
+        amplitude, unit: ''}
+```
+
+### (j) 输出设置
+
+```yaml
+output:
+  # 输出目录；相对路径以启动目录为起点；命令行 --out 可临时覆盖。
+  directory: results/FL16Y_J0159_yaml_visual
+  # 是否绘制后验参数角图。
+  corner_plot: true
+  # 是否绘制 SED 拟合图。
+  sed_plot: true
+  # 是否输出附加统计表和重复 PNG；false 保留主要结果与 PDF 图。
+  supplementary_files: false
+  # 绘制 SED 模型曲线时的能量网格点数。
+  energy_points_plot: 300
+  # 搜索能谱峰值时的能量网格点数。
+  energy_points_peak: 800
+  # 计算派生物理量时每批处理的后验样本数。
+  derived_chunk_size: 256
+```
+
+</div>

@@ -1,0 +1,65 @@
+/* The Word reference uses two-column tables and separate original figures. */
+.ce-configuration :is(h2, h3, p, figcaption) {
+  overflow-wrap: anywhere;
+}
+.ce-configuration :is(th, td):first-child {
+  width: 32%;
+}
+.ce-configuration .ce-equations {
+  margin-block: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--sl-color-accent);
+  background: var(--sl-color-gray-6);
+  font-family: 'STIX Two Text', Georgia, serif;
+  font-size: 1.12em;
+  line-height: 2;
+  overflow-x: auto;
+}
+.ce-configuration .ce-equations p {
+  margin: 0;
+  white-space: nowrap;
+}
+.ce-configuration :is(sub, sup) {
+  font-size: 0.7em;
+  line-height: 0;
+}
+.ce-configuration .ce-integral {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline: 0.15em;
+}
+.ce-configuration .ce-integral-symbol {
+  font-size: 1.8em;
+  line-height: 1.2;
+}
+.ce-configuration .ce-integral-bounds {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.68em;
+  line-height: 1;
+  height: 2.5em;
+}
+.ce-configuration .ce-result-figure {
+  margin: 1.5rem 0;
+}
+.ce-configuration .ce-result-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.25rem;
+}
+.ce-configuration .ce-result-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  text-align: right;
+}
+@media (max-width: 40rem) {
+  .ce-configuration :is(th, td):first-child {
+    width: 100%;
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,31 @@
+---
+title: Online opacity calculator
+description: Calculate gamma-gamma optical depth for a PAge cosmology in your browser using CosmoEBL, with propagated S21 uncertainties.
+template: splash
+hero:
+  title: Compute γγ opacity in your browser
+  tagline: Adjust the source redshift, Hubble constant and cosmic age to see how cosmology affects EBL absorption. Your browser runs the same CosmoEBL engine as a local installation. It recalculates the S21 background light for the selected PAge cosmology and plots the fraction of gamma rays that reach the observer. The first run downloads the Python runtime and dependencies, about 23 MB.
+---
+
+import OpacityLab from '../../components/OpacityLab.astro';
+
+<OpacityLab lang="en" class="not-content" />
+
+## Reading the result
+
+- **Cyan curve**: the surviving fraction $e^{-\tau}$ for the cosmology selected with the sliders. CosmoEBL rescales the S21 luminosity density, calculates the resulting background light and then computes $\tau$.
+- **Dashed curve**: the same calculation for the S21 fiducial cosmology (flat ΛCDM, $H_0 = 70$, $\Omega_m = 0.3$), which was used to derive the published S21 tables.
+- **Amber band**: $\pm 1\sigma$ uncertainty from the S21 luminosity-density errors, propagated using exact linear response. The band represents uncertainty in the EBL data, not a posterior distribution for the cosmological parameters.
+- **Readouts**: the energy where $\tau = 1$, the value of $\tau$ at 1 TeV, and their S21 fiducial values. Also shown are the calculation time and $p_{\text{age}} = H_0 t_0$, through which $t_0$ enters the [PAge expansion history](/api/cosmoebl/cosmology/page/).
+
+## What stays fixed
+
+- $q_0 = -0.471$ (Wang et al. 2024). Over its plausible range, it has the smallest effect on this curve among the three PAge parameters.
+- The `quick` integration grid. On this plot, the surviving fraction differs from the finest-grid result by less than 0.001. Where the curve is visible, $\tau$ differs by less than 1% and $\sigma_\tau$ by less than 1.5%.
+- 40 observed energies from 30 GeV to 30 TeV.
+
+*The Python behind the curve*, below the controls, provides code to reproduce the current settings with a local installation. You can then change $q_0$ and the integration grid through the function arguments.
+
+## Where it runs
+
+All calculations run in this browser tab. [Pyodide](https://pyodide.org/) provides CPython compiled to WebAssembly. The browser downloads the runtime, NumPy and SciPy from cdn.jsdelivr.net, and the CosmoEBL engine from this site. No input data are sent to a server for computation.

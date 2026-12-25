@@ -1,0 +1,80 @@
+cosmoebl -- third-party material and attribution
+
+The cosmoebl source code is distributed under the BSD 3-Clause License (see
+LICENSE). The package also ships, depends on, or loads material produced by
+others. This file records what, from where, and on what terms.
+
+------------------------------------------------------------------------------
+Shipped inside the package: src/cosmoebl/data/s21/
+------------------------------------------------------------------------------
+
+  s21_luminosity_density.npz  -- comoving luminosity density j_nu(lambda, z),
+                                 central values and 1-sigma uncertainties
+  s21_official_ebl.npz        -- the published EBL intensity lambda*I_lambda,
+                                 used only to validate this package
+
+  Source:   Saldana-Lopez, A., Dominguez, A., et al.
+            2021, MNRAS 507, 5144, doi:10.1093/mnras/stab2393
+            Data released at https://www.ucm.es/blazars/ebl
+  Terms:    The data page states no licence or terms of use. The tables are
+            redistributed here because the engine cannot run without them and
+            an installed package cannot rely on a third-party website staying
+            up. A request for explicit permission to redistribute is to be
+            sent to the authors; the outcome will be recorded here. Until
+            then: this redistribution is in good faith, for scientific use,
+            with full attribution.
+  Required: Any publication using cosmoebl must cite Saldana-Lopez et al.
+            (2021) for the EBL model, in addition to citing cosmoebl.
+
+------------------------------------------------------------------------------
+Shipped inside the package: src/cosmoebl/data/catalogues.zip
+------------------------------------------------------------------------------
+
+  The observational catalogues the joint fit reads by default, so that an
+  installation runs offline. The first four files are byte for byte the
+  publishers' own, and `cosmoebl fetch-data` downloads them again from there;
+  the other two were assembled for the original analysis from published data.
+
+  Terms:    Neither the Pantheon+ release nor the CCcovariance repository
+            states a licence (checked 2026-12-24). The files are redistributed
+            in good faith, for scientific use, with full attribution.
+  Required: Any publication using a catalogue must cite the papers below.
+
+  Pantheon+SH0ES.dat, Pantheon+SH0ES_STAT+SYS.cov
+    Brout, D., et al. 2022, ApJ 938, 110, doi:10.3847/1538-4357/ac8e04
+    Scolnic, D., et al. 2022, ApJ 938, 113, doi:10.3847/1538-4357/ac8b7a
+    https://github.com/PantheonPlusSH0ES/DataRelease
+
+  HzTable_MM_BC03.dat, data_MM20.dat
+    Moresco, M., Jimenez, R., Verde, L., Cimatti, A., Pozzetti, L. 2020,
+    ApJ 898, 82, doi:10.3847/1538-4357/ab9eb0
+    https://gitlab.com/mmoresco/CCcovariance
+
+  quasar_lusso2020_real.csv (derived; no canonical download of this file)
+    Lusso, E., Risaliti, G., Nardini, E., et al. 2020, A&A 642, A150,
+    doi:10.1051/0004-6361/202038899 -- VizieR J/A+A/642/A150
+
+  Hz_data_32points.xlsx (compiled for the original analysis)
+    A compilation of published cosmic-chronometer H(z) measurements; the
+    individual sources are listed in the file's Reference column.
+
+  Priors and reference posterior widths for the PAge parameters follow
+    Wang, B., Liu, Y., Yu, H., Wu, P. 2024, ApJ 962, 103,
+    doi:10.3847/1538-4357/ad1ab5
+
+------------------------------------------------------------------------------
+Software this package builds on
+------------------------------------------------------------------------------
+
+  PAge parameterisation of the expansion history
+    Huang, Z. 2020, ApJL 892, L28, doi:10.3847/2041-8213/ab8011
+  agnpy (BSD-3-Clause) -- synchrotron and synchrotron self-Compton
+    Nigro, C., et al. 2022, A&A 660, A18, doi:10.1051/0004-6361/202142000
+  emcee (MIT) -- affine-invariant ensemble sampling
+    Foreman-Mackey, D., Hogg, D. W., Lang, D., Goodman, J. 2013,
+    PASP 125, 306, doi:10.1086/670067
+  astropy (BSD-3-Clause), numpy (BSD-3-Clause), scipy (BSD-3-Clause),
+  pandas (BSD-3-Clause)
+
+All of the above licences are compatible with redistribution under BSD-3.
+Citation requests of the upstream projects are reproduced in CITATION.cff.

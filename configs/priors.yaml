@@ -1,0 +1,129 @@
+# Default priors for the general inference API.
+# Values retained from the original general-inference configuration.
+# legacy-fit uses its separate packaged priors in cosmoebl/data/defaults/.
+
+cosmology:
+  t0:
+    label: cosmic age
+    unit: Gyr
+    init: 13.72
+    prior:
+    - 11.5
+    - 15.5
+    walker_scatter: 0.03
+  H0:
+    label: Hubble constant
+    unit: km s^-1 Mpc^-1
+    init: 69.1
+    prior:
+    - 50.0
+    - 90.0
+    walker_scatter: 0.08
+  q0:
+    label: present-day deceleration parameter
+    init: -0.471
+    prior:
+    - -1.2
+    - 0.5
+    walker_scatter: 0.006
+nuisance:
+  MB:
+    label: SNe Ia absolute magnitude
+    init: -19.377
+    prior:
+    - -20.2
+    - -18.6
+    walker_scatter: 0.006
+  delta:
+    label: intrinsic dispersion of the quasar relation
+    init: 0.2248
+    prior:
+    - 0.01
+    - 0.5
+    walker_scatter: 0.002
+  beta:
+    label: quasar relation intercept
+    init: 7.68
+    prior:
+    - 4.0
+    - 15.0
+    walker_scatter: 0.03
+  gamma:
+    label: L_X-L_UV slope
+    init: 0.579
+    prior:
+    - 0.4
+    - 0.8
+    walker_scatter: 0.003
+  alpha:
+    label: quasar redshift-evolution coefficient
+    init: 0.672
+    prior:
+    - -1.0
+    - 3.0
+    walker_scatter: 0.01
+ssc:
+  log10_k:
+    label: electron distribution normalisation
+    init: -5.885
+    prior:
+    - -14.0
+    - 4.0
+  s:
+    label: low-energy electron spectral index
+    init: 2.558
+    prior:
+    - 1.0
+    - 4.0
+  r:
+    label: high-energy curvature
+    init: 0.645
+    prior:
+    - 0.01
+    - 2.0
+  log10_gamma_0:
+    label: break Lorentz factor
+    init: 4.253
+    prior:
+    - 2.0
+    - 7.0
+  log10_gamma_min:
+    label: minimum Lorentz factor
+    init: 1.631
+    prior:
+    - 0.0
+    - 3.5
+  log10_gamma_max:
+    label: maximum Lorentz factor
+    init: 7.295
+    prior:
+    - 4.0
+    - 8.5
+  delta_D:
+    label: Doppler factor
+    init: 29.005
+    prior:
+    - 5.0
+    - 70.0
+  log10_B:
+    label: magnetic field
+    unit: G
+    init: -0.584
+    prior:
+    - -4.0
+    - 1.0
+  log10_R:
+    label: emission region radius
+    unit: cm
+    init: 16.7
+    prior:
+    - 14.0
+    - 19.0
+ebl:
+  delta_comp:
+    label: S21 completeness residual amplitude
+    init: 0.0
+    prior:
+    - -0.9
+    - 0.9
+    walker_scatter: 0.05

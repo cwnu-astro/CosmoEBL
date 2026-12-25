@@ -1,0 +1,1274 @@
+{
+  "cosmoebl.ebl": {
+    "summary": {
+      "zh": "计算指定宇宙学下的 EBL 强度、光深及其不确定度。",
+      "en": "EBL intensity, opacity and uncertainties for a specified cosmology."
+    }
+  },
+  "cosmoebl.ebl.opacity": {
+    "summary": {
+      "zh": "计算 γγ 光深和透射率。",
+      "en": "Gamma-gamma optical depth and transmission."
+    }
+  },
+  "cosmoebl.ebl.opacity.DEFAULT_N_MU": {
+    "summary": {
+      "en": "Order of Gauss–Legendre integration over mu in [0, 2].",
+      "zh": "mu 在 [0, 2] 上的 Gauss-Legendre 阶数。"
+    }
+  },
+  "cosmoebl.ebl.opacity.DEFAULT_REDSHIFT_STEP": {
+    "summary": {
+      "en": "Spacing of the line-of-sight redshift grid.",
+      "zh": "视线红移网格的间距。"
+    }
+  },
+  "cosmoebl.ebl.opacity.ACCURACY_PROFILES": {
+    "summary": {
+      "zh": "光深计算的数值精度档位。",
+      "en": "Numerical-accuracy presets for opacity calculations."
+    }
+  },
+  "cosmoebl.ebl.opacity.pair_production_cross_section": {
+    "summary": {
+      "en": "Breit–Wheeler cross-section in m^2. It is zero below the pair-production threshold.",
+      "zh": "Breit-Wheeler 截面，单位 m^2，阈值以下为零。"
+    },
+    "parameters": {
+      "beta": {
+        "zh": "质心系中电子或正电子的速度与光速之比，范围 0–1。",
+        "en": "Pair speed divided by the speed of light in the centre-of-momentum frame, between 0 and 1.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "cross_section",
+      "zh": "与 beta 同形状的成对产生截面，阈值外为零。",
+      "en": "Pair-production cross-section matching beta; zero outside the physical threshold.",
+      "unit": "m²"
+    }
+  },
+  "cosmoebl.ebl.opacity.build_redshift_grid": {
+    "summary": {
+      "en": "Construct a line-of-sight grid extending to ``z_max`` and containing every required redshift.",
+      "zh": "一个到 ``z_max`` 为止、包含所有所需红移的视线网格。"
+    },
+    "parameters": {
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "step": {
+        "zh": "红移网格步长。",
+        "en": "Redshift-grid spacing.",
+        "unit": "1"
+      },
+      "required": {
+        "zh": "必须包含在输出网格中的红移；None 不插入额外节点。",
+        "en": "Required redshift nodes; None adds no extra nodes.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "redshift",
+      "zh": "包含所需节点、从零至 z_max 的红移网格。",
+      "en": "Redshift grid from zero to z_max including required nodes.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid": {
+    "summary": {
+      "en": "``tau(E, z)`` on a shared line-of-sight grid.",
+      "zh": "共享视线网格上的 ``tau(E, z)``。"
+    },
+    "parameters": {
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "tau": {
+        "zh": "γγ 光深数组。",
+        "en": "Gamma-gamma optical-depth array.",
+        "unit": "1"
+      },
+      "d_tau_dz": {
+        "zh": "光深对红移的导数，与 tau 同形状。",
+        "en": "Optical-depth derivative with redshift; same shape as tau.",
+        "unit": "1"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.energy_tev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.tau": {
+    "summary": {
+      "zh": "γγ 光深数组。",
+      "en": "Gamma-gamma optical-depth array."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.d_tau_dz": {
+    "summary": {
+      "zh": "光深对红移的导数，与 tau 同形状。",
+      "en": "Optical-depth derivative with redshift; same shape as tau."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.cosmology": {
+    "summary": {
+      "zh": "实现 Cosmology 接口的背景模型。",
+      "en": "Background model implementing the Cosmology interface."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.at_source_redshift": {
+    "summary": {
+      "en": "Interpolate optical depth to the source redshifts. The result has shape ``[source, energy]``.",
+      "zh": "插值到源红移；返回 ``[source, energy]``。"
+    },
+    "parameters": {
+      "z_source": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "tau",
+      "zh": "各源的光深，形状为 (源数, 能量数)。",
+      "en": "Source optical depths, shaped (source, energy).",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.ebl.opacity.OpacityGrid.attenuation": {
+    "summary": {
+      "zh": "返回各源的 EBL 透射率。",
+      "en": "Return EBL transmission fractions for the requested sources."
+    },
+    "parameters": {
+      "z_source": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "transmission",
+      "zh": "各源的透射率，形状为 (源数, 能量数)。",
+      "en": "Source transmission fractions, shaped (source, energy).",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.ebl.opacity.optical_depth_from_ebl": {
+    "summary": {
+      "en": "Integrate a precomputed evolving EBL into ``tau(E, z)``.",
+      "zh": "把预先算好的、随红移演化的 EBL 积分成 ``tau(E, z)``。"
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "lambda_i_lambda_nw": {
+        "zh": "共动归一化 EBL 强度 λIλ。",
+        "en": "Comoving-normalised EBL intensity λIλ.",
+        "unit": "nW m⁻² sr⁻¹"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "n_mu": {
+        "zh": "角度积分的节点数。",
+        "en": "Number of angular integration nodes.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "grid",
+      "zh": "光深网格；tau 的形状为 (能量数, 红移数)。",
+      "en": "Opacity grid with tau shaped (energy, redshift).",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.ebl.opacity.optical_depth": {
+    "summary": {
+      "zh": "计算目标红移范围内各能量处的光深网格。",
+      "en": "Compute an optical-depth grid over the target energy and redshift range."
+    },
+    "parameters": {
+      "luminosity_density": {
+        "zh": "按目标宇宙学重标定的 S21 光度密度对象。",
+        "en": "S21 luminosity density rescaled to the target cosmology.",
+        "unit": "—"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "source_redshifts": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      },
+      "redshift_step": {
+        "zh": "红移网格步长。",
+        "en": "Redshift-grid spacing.",
+        "unit": "1"
+      },
+      "n_mu": {
+        "zh": "角度积分的节点数。",
+        "en": "Number of angular integration nodes.",
+        "unit": "count"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "grid",
+      "zh": "光深网格；tau 的形状为 (能量数, 红移数)。",
+      "en": "Opacity grid with tau shaped (energy, redshift).",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.ebl.spectrum": {
+    "summary": {
+      "zh": "积分光度密度，得到各红移处的 EBL 强度。",
+      "en": "Integrate luminosity density into EBL intensity at requested redshifts."
+    }
+  },
+  "cosmoebl.ebl.spectrum.DEFAULT_N_INTEGRATION": {
+    "summary": {
+      "en": "Number of nodes spanning the full interval from z_obs to z_max.",
+      "zh": "覆盖整个 z_obs..z_max 区间的节点数。"
+    }
+  },
+  "cosmoebl.ebl.spectrum.wavelength_support_limits": {
+    "summary": {
+      "zh": "计算各观测波长的数据覆盖红移范围。",
+      "en": "Determine the redshift coverage supported at each observed wavelength."
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "z_observer": {
+        "zh": "观测者红移。",
+        "en": "Observer redshift.",
+        "unit": "1"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "limits, mask, wavelength",
+      "zh": "各波长最大源红移、全区间覆盖掩码，以及全覆盖起始波长。",
+      "en": "Maximum source redshift per wavelength, full-coverage mask and full-coverage threshold wavelength.",
+      "unit": "1; —; μm",
+      "items": [
+        {
+          "name": "limits",
+          "zh": "各波长支持的最大源红移。",
+          "en": "Maximum supported source redshift for each wavelength.",
+          "unit": "1"
+        },
+        {
+          "name": "mask",
+          "zh": "波长是否覆盖完整红移积分区间。",
+          "en": "Whether each wavelength covers the full redshift integration interval.",
+          "unit": "—"
+        },
+        {
+          "name": "wavelength",
+          "zh": "完整覆盖开始处的波长。",
+          "en": "Wavelength at which full coverage begins.",
+          "unit": "μm"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.spectrum.ebl_intensity": {
+    "summary": {
+      "zh": "计算指定观测者红移处的 EBL 强度。",
+      "en": "Compute EBL intensity at the requested observer redshifts."
+    },
+    "parameters": {
+      "luminosity_density": {
+        "zh": "按目标宇宙学重标定的 S21 光度密度对象。",
+        "en": "S21 luminosity density rescaled to the target cosmology.",
+        "unit": "—"
+      },
+      "output_redshifts": {
+        "zh": "输出 EBL 强度所用的观测者红移。",
+        "en": "Observer redshifts at which to return EBL intensity.",
+        "unit": "1"
+      },
+      "cosmology": {
+        "zh": "背景模型；None 使用光度密度对象的宇宙学。",
+        "en": "Background model; None uses the luminosity-density cosmology.",
+        "unit": "—"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      },
+      "z_max": {
+        "zh": "积分的最高源红移；None 使用输入表的最大红移。",
+        "en": "Maximum source redshift for integration; None uses the input table maximum.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "intensity",
+      "zh": "形状为 (输出红移数, 波长数)；无数据支持的波长为 NaN。",
+      "en": "EBL intensity with shape (output redshift, wavelength). Unsupported wavelengths are returned as NaN.",
+      "unit": "nW m⁻² sr⁻¹"
+    }
+  },
+  "cosmoebl.ebl.spectrum.ebl_intensity_fields": {
+    "summary": {
+      "en": "Integrate several luminosity-density fields at once.",
+      "zh": "一次积分多个光度密度场。"
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "j_fields": {
+        "zh": "光度密度场，形状为 (场数, 波长数, 红移数)。",
+        "en": "Luminosity-density fields, shaped (field, wavelength, redshift).",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      },
+      "output_redshifts": {
+        "zh": "输出 EBL 强度所用的观测者红移。",
+        "en": "Observer redshifts at which to return EBL intensity.",
+        "unit": "1"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      },
+      "z_max": {
+        "zh": "积分的最高源红移；None 使用输入表的最大红移。",
+        "en": "Maximum source redshift for integration; None uses the input table maximum.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "intensity",
+      "zh": "形状为 (场数, 输出红移数, 波长数) 的 EBL 强度。",
+      "en": "EBL intensities shaped (field, output redshift, wavelength).",
+      "unit": "nW m⁻² sr⁻¹"
+    }
+  },
+  "cosmoebl.ebl.photon_field": {
+    "summary": {
+      "zh": "将 EBL 强度转换为固有光子数密度。",
+      "en": "Convert EBL intensity to proper photon number density."
+    }
+  },
+  "cosmoebl.ebl.photon_field.PHOTON_DENSITY_CONVERSION": {
+    "summary": {
+      "en": "4 pi / (h c^2), in m^-4 per (W m^-2 sr^-1).",
+      "zh": "4 pi / (h c^2)，单位为 m^-4/(W m^-2 sr^-1)。"
+    }
+  },
+  "cosmoebl.ebl.photon_field.proper_spectral_photon_density": {
+    "summary": {
+      "zh": "将共动归一化 EBL 强度转换为固有谱光子密度。",
+      "en": "Convert comoving-normalised EBL intensity to proper spectral photon density."
+    },
+    "parameters": {
+      "lambda_i_lambda_nw": {
+        "zh": "共动归一化 EBL 强度 λIλ。",
+        "en": "Comoving-normalised EBL intensity λIλ.",
+        "unit": "nW m⁻² sr⁻¹"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "density",
+      "zh": "固有谱光子密度 dn/dλ；输入中的 NaN 按零处理。",
+      "en": "Proper spectral photon density dn/dλ. NaN values in the input contribute zero.",
+      "unit": "m⁻³ m⁻¹"
+    }
+  },
+  "cosmoebl.ebl.emulator": {
+    "summary": {
+      "zh": "构建、使用和验证 PAge 光深插值器。",
+      "en": "Build, evaluate and validate a PAge opacity interpolator."
+    }
+  },
+  "cosmoebl.ebl.emulator.PageBounds": {
+    "summary": {
+      "zh": "定义光深模拟器覆盖的 PAge 参数范围。",
+      "en": "Define PAge parameter bounds covered by the opacity emulator."
+    },
+    "parameters": {
+      "t0_gyr": {
+        "zh": "该参数的 (下界, 上界)。",
+        "en": "Lower and upper bounds for this parameter.",
+        "unit": "Gyr"
+      },
+      "h0": {
+        "zh": "该参数的 (下界, 上界)。",
+        "en": "Lower and upper bounds for this parameter.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "q0": {
+        "zh": "该参数的 (下界, 上界)。",
+        "en": "Lower and upper bounds for this parameter.",
+        "unit": "1"
+      }
+    }
+  },
+  "cosmoebl.ebl.emulator.PageBounds.t0_gyr": {
+    "summary": {
+      "zh": "该参数的 (下界, 上界)。",
+      "en": "Lower and upper bounds for this parameter."
+    },
+    "unit": "Gyr"
+  },
+  "cosmoebl.ebl.emulator.PageBounds.h0": {
+    "summary": {
+      "zh": "该参数的 (下界, 上界)。",
+      "en": "Lower and upper bounds for this parameter."
+    },
+    "unit": "km s⁻¹ Mpc⁻¹"
+  },
+  "cosmoebl.ebl.emulator.PageBounds.q0": {
+    "summary": {
+      "zh": "该参数的 (下界, 上界)。",
+      "en": "Lower and upper bounds for this parameter."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.emulator.PageBounds.as_dict": {
+    "summary": {
+      "zh": "将结果字段转换为字典。",
+      "en": "Convert result fields to a dictionary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "bounds",
+      "zh": "t0_gyr、h0、q0 的上下界字典。",
+      "en": "Bounds keyed by t0_gyr, h0 and q0.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.ebl.emulator.PageBounds.sample": {
+    "summary": {
+      "en": "Generate uniformly distributed points within the parameter bounds for validation.",
+      "zh": "范围内均匀分布的点，用于验证。"
+    },
+    "parameters": {
+      "n": {
+        "zh": "抽样点数。",
+        "en": "Number of sample points.",
+        "unit": "count"
+      },
+      "rng": {
+        "zh": "NumPy 随机数生成器。",
+        "en": "NumPy random-number generator.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "points",
+      "zh": "范围内的均匀随机样本，形状为 (n, 3)，列顺序为 t₀、H₀、q₀。",
+      "en": "Uniformly distributed points within the bounds, with shape (n, 3) and columns ordered as t₀, H₀, q₀.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator": {
+    "summary": {
+      "en": "Interpolates ``tau(E, z)`` and ``sigma_tau(E, z)`` over ``(t0, H0, q0)``.",
+      "zh": "在 ``(t0, H0, q0)`` 上插值 ``tau(E, z)`` 与 ``sigma_tau(E, z)``。"
+    },
+    "parameters": {
+      "bounds": {
+        "zh": "PAge 参数插值范围。",
+        "en": "PAge parameter interpolation bounds.",
+        "unit": "—"
+      },
+      "nodes": {
+        "zh": "依次为 t₀、H₀、q₀ 的三个参数轴网格。",
+        "en": "Grid axes for t₀, H₀ and q₀, respectively.",
+        "unit": "Gyr; km s⁻¹ Mpc⁻¹; 1"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "tau": {
+        "zh": "γγ 光深数组。",
+        "en": "Gamma-gamma optical-depth array.",
+        "unit": "1"
+      },
+      "sigma_tau": {
+        "zh": "光深的 1σ 不确定度。",
+        "en": "One-sigma optical-depth uncertainty.",
+        "unit": "1"
+      },
+      "metadata": {
+        "zh": "随结果保存的计算元数据。",
+        "en": "Calculation metadata stored with the result.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.bounds": {
+    "summary": {
+      "zh": "PAge 参数插值范围。",
+      "en": "PAge parameter interpolation bounds."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.nodes": {
+    "summary": {
+      "zh": "依次为 t₀、H₀、q₀ 的三个参数轴网格。",
+      "en": "Grid axes for t₀, H₀ and q₀, respectively."
+    },
+    "unit": "Gyr; km s⁻¹ Mpc⁻¹; 1"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.energy_tev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.metadata": {
+    "summary": {
+      "zh": "随结果保存的计算元数据。",
+      "en": "Calculation metadata stored with the result."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.method": {
+    "summary": {
+      "zh": "插值方法名称。",
+      "en": "Interpolation-method name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.build": {
+    "summary": {
+      "zh": "通过精确光深计算构建 PAge 参数网格插值器。",
+      "en": "Build a PAge parameter-grid interpolator from exact opacity calculations."
+    },
+    "parameters": {
+      "bounds": {
+        "zh": "PAge 参数插值范围。",
+        "en": "PAge parameter interpolation bounds.",
+        "unit": "—"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "n_nodes": {
+        "zh": "每个 PAge 参数轴的节点数，可传入三个整数。",
+        "en": "Nodes per PAge parameter axis, or a tuple of three counts.",
+        "unit": "count"
+      },
+      "accuracy": {
+        "zh": "精度档位：quick、standard 或 science。",
+        "en": "Accuracy preset: quick, standard or science.",
+        "unit": "—"
+      },
+      "redshift_step": {
+        "zh": "红移网格步长。 None 使用 accuracy 档位。",
+        "en": "Redshift-grid spacing. None uses the accuracy preset.",
+        "unit": "1"
+      },
+      "n_mu": {
+        "zh": "角度积分的节点数。 None 使用 accuracy 档位。",
+        "en": "Number of angular integration nodes. None uses the accuracy preset.",
+        "unit": "count"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。 None 使用 accuracy 档位。",
+        "en": "Number of integration-grid nodes. None uses the accuracy preset.",
+        "unit": "count"
+      },
+      "progress": {
+        "zh": "是否显示计算进度。",
+        "en": "Whether to display progress.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "emulator",
+      "zh": "包含光深、误差和元数据的插值器。",
+      "en": "Interpolator containing opacity, uncertainty and metadata.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.__call__": {
+    "summary": {
+      "en": "Return ``(tau, sigma_tau)`` on the ``(energy, redshift)`` grid.",
+      "zh": "返回 ``(energy, redshift)`` 网格上的 ``(tau, sigma_tau)``。"
+    },
+    "parameters": {
+      "t0_gyr": {
+        "zh": "当前宇宙年龄。",
+        "en": "Present cosmic age.",
+        "unit": "Gyr"
+      },
+      "h0": {
+        "zh": "当前哈勃常数。",
+        "en": "Present Hubble constant.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "q0": {
+        "zh": "当前减速参数。",
+        "en": "Present deceleration parameter.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "光深及误差，均为 (能量数, 红移数)；范围外查询报错。",
+      "en": "Optical depth and its uncertainty, each with shape (energy, redshift). Queries outside the interpolation bounds raise an exception.",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。 形状为 (能量数, 红移数)。",
+          "en": "Optical-depth array. Shape: (energy, redshift).",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。 形状为 (能量数, 红移数)。",
+          "en": "One-sigma optical-depth errors matching tau. Shape: (energy, redshift).",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.at_source_redshift": {
+    "summary": {
+      "en": "Return ``(tau, sigma_tau)`` at the source redshifts, each with shape ``[source, energy]``.",
+      "zh": "各源红移处的 ``(tau, sigma_tau)``，每个形状为 ``[source, energy]``。"
+    },
+    "parameters": {
+      "t0_gyr": {
+        "zh": "当前宇宙年龄。",
+        "en": "Present cosmic age.",
+        "unit": "Gyr"
+      },
+      "h0": {
+        "zh": "当前哈勃常数。",
+        "en": "Present Hubble constant.",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "q0": {
+        "zh": "当前减速参数。",
+        "en": "Present deceleration parameter.",
+        "unit": "1"
+      },
+      "z_source": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "光深及误差，均为 (源数, 能量数)。",
+      "en": "Optical depth and its uncertainty, each with shape (source, energy).",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。 形状为 (源数, 能量数)。",
+          "en": "Optical-depth array. Shape: (source, energy).",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。 形状为 (源数, 能量数)。",
+          "en": "One-sigma optical-depth errors matching tau. Shape: (source, energy).",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.validate": {
+    "summary": {
+      "zh": "用未参与建模的精确计算检查插值误差。",
+      "en": "Check interpolation errors against exact calculations at independent points."
+    },
+    "parameters": {
+      "n_samples": {
+        "zh": "抽样点数。",
+        "en": "Number of sample points.",
+        "unit": "count"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "tau_floor": {
+        "zh": "计算相对误差时采用的最小光深阈值。",
+        "en": "Minimum optical depth used for relative-error comparisons.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "metrics",
+      "zh": "光深及误差的相对插值误差、比较数和验证信息。",
+      "en": "Relative interpolation errors, comparison counts and validation metadata.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.save": {
+    "summary": {
+      "zh": "将光深模拟器及元数据保存到压缩文件。",
+      "en": "Save the opacity emulator and metadata to a compressed file."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "保存后的文件路径。",
+      "en": "Path of the saved file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.ebl.emulator.OpacityEmulator.load": {
+    "summary": {
+      "zh": "从文件恢复光深模拟器。",
+      "en": "Restore an opacity emulator from a file."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "emulator",
+      "zh": "从文件恢复的光深插值器。",
+      "en": "Opacity interpolator restored from the file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.ebl.uncertainty": {
+    "summary": {
+      "zh": "传播 S21 光度密度误差，计算光深不确定度。",
+      "en": "Propagate S21 luminosity-density errors to opacity uncertainties."
+    }
+  },
+  "cosmoebl.ebl.uncertainty.repair_sigma_table": {
+    "summary": {
+      "en": "Fill negative and non-finite entries in the published error table.",
+      "zh": "填补发布的误差表中的负值与非有限值。"
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "sigma": {
+        "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+        "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift).",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      }
+    },
+    "returns": {
+      "name": "sigma, count",
+      "zh": "修复后的误差表及被修复的元素数。",
+      "en": "Repaired uncertainty table and number of repaired entries.",
+      "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹; count",
+      "items": [
+        {
+          "name": "sigma",
+          "zh": "修复后的光度密度误差表。",
+          "en": "Repaired luminosity-density uncertainty table.",
+          "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+        },
+        {
+          "name": "count",
+          "zh": "被修复的无效误差元素数。",
+          "en": "Number of repaired invalid uncertainty entries.",
+          "unit": "count"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.uncertainty.uncertainty_response_fields": {
+    "summary": {
+      "zh": "构建各 S21 红移区间的独立 1σ 扰动场。",
+      "en": "Build independent one-sigma perturbation fields for the S21 redshift bins."
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "sigma": {
+        "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+        "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift).",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      }
+    },
+    "returns": {
+      "name": "fields, count",
+      "zh": "形状为 (区间, 波长, 红移) 的 1σ 扰动场，以及修复元素数。",
+      "en": "One-sigma perturbation fields with shape (bin, wavelength, redshift), and the number of repaired entries.",
+      "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹; count",
+      "items": [
+        {
+          "name": "fields",
+          "zh": "各红移区间的 1σ 光度密度扰动场。 形状为 (区间数, 波长数, 红移数)。",
+          "en": "One-sigma luminosity-density perturbation fields for the redshift bins. Shape: (bin, wavelength, redshift).",
+          "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+        },
+        {
+          "name": "count",
+          "zh": "被修复的无效误差元素数。",
+          "en": "Number of repaired invalid uncertainty entries.",
+          "unit": "count"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty": {
+    "summary": {
+      "en": "Central opacity plus its propagated S21 observational uncertainty.",
+      "zh": "中心光深及其传递得到的 S21 观测误差。"
+    },
+    "parameters": {
+      "grid": {
+        "zh": "中央值光深网格。",
+        "en": "Central optical-depth grid.",
+        "unit": "—"
+      },
+      "responses": {
+        "zh": "各独立 S21 误差场的光深响应，形状为 (区间, 能量, 红移)。",
+        "en": "Optical-depth responses to independent S21 error fields, shaped (bin, energy, redshift).",
+        "unit": "1"
+      },
+      "sigma_tau": {
+        "zh": "光深的 1σ 不确定度。",
+        "en": "One-sigma optical-depth uncertainty.",
+        "unit": "1"
+      },
+      "repaired_sigma_count": {
+        "zh": "修复的无效误差表元素数。",
+        "en": "Number of invalid uncertainty-table entries repaired.",
+        "unit": "count"
+      }
+    }
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.grid": {
+    "summary": {
+      "zh": "中央值光深网格。",
+      "en": "Central optical-depth grid."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.responses": {
+    "summary": {
+      "zh": "各独立 S21 误差场的光深响应，形状为 (区间, 能量, 红移)。",
+      "en": "Optical-depth responses to independent S21 error fields, shaped (bin, energy, redshift)."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.sigma_tau": {
+    "summary": {
+      "zh": "光深的 1σ 不确定度。",
+      "en": "One-sigma optical-depth uncertainty."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.repaired_sigma_count": {
+    "summary": {
+      "zh": "修复的无效误差表元素数。",
+      "en": "Number of invalid uncertainty-table entries repaired."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.energy_tev": {
+    "summary": {
+      "zh": "观测者系光子能量。",
+      "en": "Observer-frame photon energy."
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.uncertainty.OpacityWithUncertainty.at_source_redshift": {
+    "summary": {
+      "en": "Return ``(tau, sigma_tau)``, each with shape ``[source, energy]``.",
+      "zh": "返回 ``(tau, sigma_tau)``，每个形状为 ``[source, energy]``。"
+    },
+    "parameters": {
+      "z_source": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "tau, sigma_tau",
+      "zh": "光深及 1σ 误差，均为 (源数, 能量数)。",
+      "en": "Optical depth and one-sigma errors, each shaped (source, energy).",
+      "unit": "1",
+      "items": [
+        {
+          "name": "tau",
+          "zh": "光深数组。 形状为 (源数, 能量数)。",
+          "en": "Optical-depth array. Shape: (source, energy).",
+          "unit": "1"
+        },
+        {
+          "name": "sigma_tau",
+          "zh": "光深的 1σ 误差，与 tau 同形状。 形状为 (源数, 能量数)。",
+          "en": "One-sigma optical-depth errors matching tau. Shape: (source, energy).",
+          "unit": "1"
+        }
+      ]
+    }
+  },
+  "cosmoebl.ebl.uncertainty.optical_depth_with_uncertainty": {
+    "summary": {
+      "zh": "同时计算中央光深和传播后的 S21 误差。",
+      "en": "Compute central optical depth and propagated S21 errors together."
+    },
+    "parameters": {
+      "luminosity_density": {
+        "zh": "按目标宇宙学重标定的 S21 光度密度对象。",
+        "en": "S21 luminosity density rescaled to the target cosmology.",
+        "unit": "—"
+      },
+      "energy_tev": {
+        "zh": "观测者系光子能量。",
+        "en": "Observer-frame photon energy.",
+        "unit": "TeV"
+      },
+      "z_max": {
+        "zh": "计算或插值所覆盖的最高红移。",
+        "en": "Maximum redshift covered by the calculation or interpolation.",
+        "unit": "1"
+      },
+      "source_redshifts": {
+        "zh": "待计算的源红移。",
+        "en": "Source redshifts to evaluate.",
+        "unit": "1"
+      },
+      "redshift_step": {
+        "zh": "红移网格步长。",
+        "en": "Redshift-grid spacing.",
+        "unit": "1"
+      },
+      "n_mu": {
+        "zh": "角度积分的节点数。",
+        "en": "Number of angular integration nodes.",
+        "unit": "count"
+      },
+      "n_integration": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "opacity",
+      "zh": "中央光深网格、各误差响应及合成 1σ 误差。",
+      "en": "Central opacity grid, error responses and combined one-sigma uncertainty.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.ebl.luminosity_density": {
+    "summary": {
+      "zh": "将 S21 光度密度重标定到目标宇宙学。",
+      "en": "Rescale S21 luminosity density to a target cosmology."
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.S21_BIN_EDGES": {
+    "summary": {
+      "en": "Edges of the 15 non-overlapping redshift bins used in the S21 fit.",
+      "zh": "S21 拟合所用的 15 个互不重叠的红移区间的边界。"
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.S21_BIN_CENTERS": {
+    "summary": {
+      "en": "Midpoints of `S21_BIN_EDGES`, one per bin.",
+      "zh": "`S21_BIN_EDGES` 的中点，每个区间一个。"
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity": {
+    "summary": {
+      "en": "Luminosity density ``j_nu(lambda, z)`` rescaled to the selected cosmology.",
+      "zh": "换算到给定宇宙学下的 ``j_nu(lambda, z)``。"
+    },
+    "parameters": {
+      "wavelength_um": {
+        "zh": "波长网格。",
+        "en": "Wavelength grid.",
+        "unit": "μm"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "central": {
+        "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+        "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift).",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      },
+      "sigma": {
+        "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+        "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift).",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      },
+      "scale_per_bin": {
+        "zh": "各 S21 红移区间的几何重标定因子。",
+        "en": "Geometry-rescaling factors for the S21 redshift bins.",
+        "unit": "1"
+      },
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.wavelength_um": {
+    "summary": {
+      "zh": "波长网格。",
+      "en": "Wavelength grid."
+    },
+    "unit": "μm"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.central": {
+    "summary": {
+      "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+      "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift)."
+    },
+    "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.sigma": {
+    "summary": {
+      "zh": "光度密度中央值或 1σ 误差，形状为 (波长数, 红移数)。",
+      "en": "Central luminosity density or one-sigma errors, shaped (wavelength, redshift)."
+    },
+    "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.scale_per_bin": {
+    "summary": {
+      "zh": "各 S21 红移区间的几何重标定因子。",
+      "en": "Geometry-rescaling factors for the S21 redshift bins."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.cosmology": {
+    "summary": {
+      "zh": "实现 Cosmology 接口的背景模型。",
+      "en": "Background model implementing the Cosmology interface."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.luminosity_density.RescaledLuminosityDensity.unit": {
+    "summary": {
+      "zh": "数值采用的单位名称。",
+      "en": "Unit label for the numerical values."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.ebl.luminosity_density.redshift_hat_basis": {
+    "summary": {
+      "en": "Piecewise-linear partition of unity on ``centers``, evaluated at ``z_grid``.",
+      "zh": "``centers`` 上的分段线性单位分解，在 ``z_grid`` 处求值。"
+    },
+    "parameters": {
+      "z_grid": {
+        "zh": "待求值的红移网格。",
+        "en": "Redshift grid on which to evaluate the basis.",
+        "unit": "1"
+      },
+      "centers": {
+        "zh": "各红移区间的中心。",
+        "en": "Centres of the redshift bins.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "weights",
+      "zh": "形状为 (红移节点数, 区间数) 的分段线性权重。",
+      "en": "Piecewise-linear weights, shaped (redshift node, bin).",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.rescaling_factors": {
+    "summary": {
+      "en": "Compute the 15 geometric rescaling factors ``S_b``, one for each redshift bin.",
+      "zh": "15 个逐区间的几何因子 ``S_b``。"
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "fiducial": {
+        "zh": "参考宇宙学；None 使用 S21 的固定参考背景。",
+        "en": "Reference cosmology; None uses the fixed S21 reference background.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "factors",
+      "zh": "各 S21 红移区间的几何重标定因子。",
+      "en": "Geometry-rescaling factors for the S21 redshift bins.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.ebl.luminosity_density.rescale_to_cosmology": {
+    "summary": {
+      "en": "Apply the geometry correction to the packaged S21 table.",
+      "zh": "对包内自带的 S21 表施加几何修正。"
+    },
+    "parameters": {
+      "cosmology": {
+        "zh": "实现 Cosmology 接口的背景模型。",
+        "en": "Background model implementing the Cosmology interface.",
+        "unit": "—"
+      },
+      "table": {
+        "zh": "S21 光度密度表；None 加载软件包自带数据。",
+        "en": "S21 luminosity-density table; None loads the packaged table.",
+        "unit": "erg s⁻¹ Mpc⁻³ Hz⁻¹"
+      },
+      "fiducial": {
+        "zh": "参考宇宙学；None 使用 S21 的固定参考背景。",
+        "en": "Reference cosmology; None uses the fixed S21 reference background.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "density",
+      "zh": "重标定后的光度密度、误差及几何因子。",
+      "en": "Rescaled luminosity density, errors and geometry factors.",
+      "unit": "per field"
+    }
+  }
+}

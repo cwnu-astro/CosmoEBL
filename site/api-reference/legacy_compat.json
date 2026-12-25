@@ -1,0 +1,1758 @@
+{
+  "cosmoebl.legacy_compat": {
+    "summary": {
+      "zh": "提供参考分析的配置、预拟合与执行接口。",
+      "en": "Configuration, prefitting and execution interfaces for the reference analysis."
+    }
+  },
+  "cosmoebl.legacy_compat.prefit": {
+    "summary": {
+      "zh": "执行多轮 Nelder–Mead 预拟合。",
+      "en": "Run repeated Nelder–Mead prefitting passes."
+    }
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings": {
+    "summary": {
+      "zh": "定义 Nelder–Mead 预拟合的轮数、容差和求值上限。",
+      "en": "Configure Nelder–Mead passes, tolerances and evaluation limits."
+    },
+    "parameters": {
+      "n_runs": {
+        "zh": "Nelder–Mead 重复运行次数。",
+        "en": "Number of Nelder–Mead passes.",
+        "unit": "count"
+      },
+      "maxiter": {
+        "zh": "每轮优化的最大迭代次数。",
+        "en": "Maximum iterations per optimisation pass.",
+        "unit": "count"
+      },
+      "maxfev": {
+        "zh": "每轮优化的最大函数求值次数。",
+        "en": "Maximum function evaluations per optimisation pass.",
+        "unit": "count"
+      },
+      "adaptive": {
+        "zh": "是否使用自适应单纯形系数。",
+        "en": "Whether to use adaptive simplex coefficients.",
+        "unit": "—"
+      },
+      "xatol": {
+        "zh": "参数坐标的绝对收敛容差。",
+        "en": "Absolute convergence tolerance in parameter coordinates.",
+        "unit": "per parameter"
+      },
+      "fatol": {
+        "zh": "负对数后验的绝对收敛容差。",
+        "en": "Absolute convergence tolerance on the negative log posterior.",
+        "unit": "1"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.n_runs": {
+    "summary": {
+      "zh": "Nelder–Mead 重复运行次数。",
+      "en": "Number of Nelder–Mead passes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.maxiter": {
+    "summary": {
+      "zh": "每轮优化的最大迭代次数。",
+      "en": "Maximum iterations per optimisation pass."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.maxfev": {
+    "summary": {
+      "zh": "每轮优化的最大函数求值次数。",
+      "en": "Maximum function evaluations per optimisation pass."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.adaptive": {
+    "summary": {
+      "zh": "是否使用自适应单纯形系数。",
+      "en": "Whether to use adaptive simplex coefficients."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.xatol": {
+    "summary": {
+      "zh": "参数坐标的绝对收敛容差。",
+      "en": "Absolute convergence tolerance in parameter coordinates."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.legacy_compat.prefit.NelderMeadSettings.fatol": {
+    "summary": {
+      "zh": "负对数后验的绝对收敛容差。",
+      "en": "Absolute convergence tolerance on the negative log posterior."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.prefit.DEFAULT_NELDER_MEAD": {
+    "summary": {
+      "en": "Return `NelderMeadSettings` with the defaults used by the legacy prefit.",
+      "zh": "取原始研究代码预拟合所用默认值的 `NelderMeadSettings`。"
+    }
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult": {
+    "summary": {
+      "en": "Optimised parameter vector and objective changes from nelder_mead_prefit.",
+      "zh": "nelder_mead_prefit 返回的优化参数向量和目标函数变化。"
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "initial_objective": {
+        "zh": "预拟合前后的负对数后验。",
+        "en": "Negative log posterior before or after prefitting.",
+        "unit": "1"
+      },
+      "final_objective": {
+        "zh": "预拟合前后的负对数后验。",
+        "en": "Negative log posterior before or after prefitting.",
+        "unit": "1"
+      },
+      "passes_completed": {
+        "zh": "已完成的预拟合轮数。",
+        "en": "Number of completed prefit passes.",
+        "unit": "count"
+      },
+      "messages": {
+        "zh": "优化器返回的状态消息。",
+        "en": "Status messages returned by the optimiser.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult.theta": {
+    "summary": {
+      "zh": "按先验参数顺序排列的参数向量。",
+      "en": "Parameter vector in prior-set order."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult.initial_objective": {
+    "summary": {
+      "zh": "预拟合前后的负对数后验。",
+      "en": "Negative log posterior before or after prefitting."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult.final_objective": {
+    "summary": {
+      "zh": "预拟合前后的负对数后验。",
+      "en": "Negative log posterior before or after prefitting."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult.passes_completed": {
+    "summary": {
+      "zh": "已完成的预拟合轮数。",
+      "en": "Number of completed prefit passes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.prefit.LegacyPrefitResult.messages": {
+    "summary": {
+      "zh": "优化器返回的状态消息。",
+      "en": "Status messages returned by the optimiser."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.prefit.nelder_mead_prefit": {
+    "summary": {
+      "zh": "按参考分析设置执行 SED 的 Nelder–Mead 预拟合。",
+      "en": "Run SED Nelder–Mead prefitting with reference-analysis settings."
+    },
+    "parameters": {
+      "initial_theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "log_sed_posterior": {
+        "zh": "计算 SED 对数后验的回调。",
+        "en": "Callable evaluating the SED log posterior.",
+        "unit": "1"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      },
+      "settings": {
+        "zh": "预拟合或参考运行的设置对象。",
+        "en": "Prefit or reference-run settings object.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "result",
+      "zh": "优化后的参数、前后目标函数值和状态消息。",
+      "en": "Optimised parameters, initial/final objectives and status messages.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.legacy_compat.config": {
+    "summary": {
+      "zh": "加载、验证和保存参考拟合配置。",
+      "en": "Load, validate and save reference-fit configuration."
+    }
+  },
+  "cosmoebl.legacy_compat.config.PROFILE_PRESETS": {
+    "summary": {
+      "en": "Sampling settings for each run profile, matching the reference driver's `if QUICK_TEST:` block.",
+      "zh": "各运行档位的采样规模，与参考驱动脚本的 `if QUICK_TEST:` 块一致。"
+    }
+  },
+  "cosmoebl.legacy_compat.config.ACCURACY_PRESETS": {
+    "summary": {
+      "en": "Integration grid for the exact S21 chain, from the driver's `EXACT_EBL_PROFILES`.",
+      "zh": "精确 S21 链的积分网格，取自驱动脚本的 `EXACT_EBL_PROFILES`。"
+    }
+  },
+  "cosmoebl.legacy_compat.config.DATA_FILE_VARIABLES": {
+    "summary": {
+      "zh": "数据集名称与环境变量名的对应关系。",
+      "en": "Dataset names mapped to environment-variable names."
+    }
+  },
+  "cosmoebl.legacy_compat.config.DEFAULT_DATA_FILES": {
+    "summary": {
+      "zh": "默认观测数据文件名。",
+      "en": "Default observational data filenames."
+    }
+  },
+  "cosmoebl.legacy_compat.config.UNCERTAINTY_MODES": {
+    "summary": {
+      "zh": "支持的光深误差传播模式。",
+      "en": "Supported opacity-uncertainty propagation modes."
+    }
+  },
+  "cosmoebl.legacy_compat.config.OPACITY_ENGINES": {
+    "summary": {
+      "zh": "支持的光深引擎名称。",
+      "en": "Supported opacity-engine names."
+    }
+  },
+  "cosmoebl.legacy_compat.config.VISUALIZATION_PARAMETER_NAMES": {
+    "summary": {
+      "zh": "交互预拟合显示的参数名称。",
+      "en": "Parameter names displayed by the interactive prefit view."
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig": {
+    "summary": {
+      "en": "Configuration for a PAge (18-parameter) or flat LCDM (17-parameter) joint fit. See the configuration guide for YAML model groups and visualisation selection.",
+      "zh": "PAge（18 参数）或平直 LCDM（17 参数）联合拟合配置。YAML 模型分组和可视化选择见配置说明。"
+    },
+    "parameters": {
+      "profile": {
+        "zh": "参考采样档位：quick 或 science。",
+        "en": "Reference sampling profile: quick or science.",
+        "unit": "—"
+      },
+      "model": {
+        "en": "Cosmology: PAge (default; t0, H0, q0) or LCDM (H0, Om0).",
+        "zh": "宇宙学模型：PAge（默认；t0、H0、q0）或 LCDM（H0、Om0）。",
+        "unit": "—"
+      },
+      "source_name": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "redshift": {
+        "zh": "红移；数组逐元素计算。",
+        "en": "Redshift. Array inputs are evaluated element by element.",
+        "unit": "1"
+      },
+      "source_class": {
+        "zh": "天体分类标签。",
+        "en": "Source-class label.",
+        "unit": "—"
+      },
+      "sed_path": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      },
+      "data_root": {
+        "zh": "观测数据根目录。",
+        "en": "Root directory for observational data.",
+        "unit": "—"
+      },
+      "data_files": {
+        "zh": "观测数据名称到路径的映射。",
+        "en": "Mapping of data names to file paths.",
+        "unit": "—"
+      },
+      "walkers": {
+        "zh": "游走者集合中的游走者数。",
+        "en": "Number of ensemble walkers.",
+        "unit": "count"
+      },
+      "burn_in": {
+        "zh": "预热步数。",
+        "en": "Number of burn-in steps.",
+        "unit": "steps"
+      },
+      "steps": {
+        "zh": "正式采样步数。",
+        "en": "Number of production sampling steps.",
+        "unit": "steps"
+      },
+      "thin": {
+        "zh": "保存采样链时的抽稀间隔。",
+        "en": "Thinning interval when storing the chain.",
+        "unit": "steps"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "processes": {
+        "zh": "并行工作进程数。",
+        "en": "Number of worker processes.",
+        "unit": "count"
+      },
+      "prefit_enabled": {
+        "zh": "是否执行 Nelder–Mead 预拟合。",
+        "en": "Whether to run Nelder–Mead prefitting.",
+        "unit": "—"
+      },
+      "prefit_runs": {
+        "zh": "Nelder–Mead 重复运行次数。",
+        "en": "Number of Nelder–Mead passes.",
+        "unit": "count"
+      },
+      "prefit_maxiter": {
+        "zh": "每轮优化的最大迭代次数。",
+        "en": "Maximum iterations per optimisation pass.",
+        "unit": "count"
+      },
+      "prefit_maxfev": {
+        "zh": "每轮优化的最大函数求值次数。",
+        "en": "Maximum function evaluations per optimisation pass.",
+        "unit": "count"
+      },
+      "prefit_adaptive": {
+        "zh": "是否使用自适应单纯形系数。",
+        "en": "Whether to use adaptive simplex coefficients.",
+        "unit": "—"
+      },
+      "prefit_xatol": {
+        "zh": "参数坐标的绝对收敛容差。",
+        "en": "Absolute convergence tolerance in parameter coordinates.",
+        "unit": "per parameter"
+      },
+      "prefit_fatol": {
+        "zh": "负对数后验的绝对收敛容差。",
+        "en": "Absolute convergence tolerance on the negative log posterior.",
+        "unit": "1"
+      },
+      "walker_trials": {
+        "zh": "每个 walker 寻找有效初值的最大尝试次数。",
+        "en": "Maximum attempts to find a valid initial point per walker.",
+        "unit": "count"
+      },
+      "visualization_enabled": {
+        "zh": "是否打开交互预拟合窗口。",
+        "en": "Whether to open the interactive prefit window.",
+        "unit": "—"
+      },
+      "visualization_parameters": {
+        "zh": "交互界面中显示的参数名。",
+        "en": "Parameter names displayed in the interactive view.",
+        "unit": "—"
+      },
+      "visualization_save_file": {
+        "zh": "交互初值保存路径。",
+        "en": "Path for saved interactive initial values.",
+        "unit": "—"
+      },
+      "accuracy": {
+        "zh": "精度档位：quick、standard 或 science。",
+        "en": "Accuracy preset: quick, standard or science.",
+        "unit": "—"
+      },
+      "engine": {
+        "zh": "光深引擎：packaged 或 legacy。",
+        "en": "Opacity engine: packaged or legacy.",
+        "unit": "—"
+      },
+      "redshift_step": {
+        "zh": "红移网格步长。",
+        "en": "Redshift-grid spacing.",
+        "unit": "1"
+      },
+      "integration_points": {
+        "zh": "积分网格的节点数。",
+        "en": "Number of integration-grid nodes.",
+        "unit": "count"
+      },
+      "mu_points": {
+        "zh": "角度积分的节点数。",
+        "en": "Number of angular integration nodes.",
+        "unit": "count"
+      },
+      "min_energy_tev": {
+        "zh": "计算 EBL 吸收的最低光子能量。",
+        "en": "Minimum photon energy for EBL attenuation.",
+        "unit": "TeV"
+      },
+      "tau_scale": {
+        "zh": "施加于光深的固定缩放系数。",
+        "en": "Fixed multiplicative optical-depth scale.",
+        "unit": "1"
+      },
+      "attenuation": {
+        "zh": "是否施加 EBL 吸收。",
+        "en": "Whether to apply EBL attenuation.",
+        "unit": "—"
+      },
+      "cache_size": {
+        "zh": "缓存结果的最大条数。",
+        "en": "Maximum number of cached results.",
+        "unit": "count"
+      },
+      "propagate_uncertainty": {
+        "zh": "是否传播 S21 光度密度误差。",
+        "en": "Whether to propagate S21 luminosity-density errors.",
+        "unit": "—"
+      },
+      "uncertainty_mode": {
+        "zh": "S21 误差传播模式。",
+        "en": "S21 uncertainty-propagation mode.",
+        "unit": "—"
+      },
+      "uncertainty_tau_floor": {
+        "zh": "误差处理所用的光深下限。",
+        "en": "Optical-depth floor for uncertainty handling.",
+        "unit": "1"
+      },
+      "synchrotron_self_absorption": {
+        "zh": "是否计入同步自吸收。",
+        "en": "Whether to include synchrotron self-absorption.",
+        "unit": "—"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      },
+      "output_directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "corner_plot": {
+        "zh": "是否输出参数角图、SED 图或后验谱带。",
+        "en": "Whether to output the corner plot, SED plot or posterior spectral band.",
+        "unit": "—"
+      },
+      "sed_plot": {
+        "zh": "是否输出参数角图、SED 图或后验谱带。",
+        "en": "Whether to output the corner plot, SED plot or posterior spectral band.",
+        "unit": "—"
+      },
+      "supplementary_files": {
+        "zh": "是否额外输出独立统计表、诊断 CSV 和已有 PDF 对应的 PNG；false 仅保留主要输出。",
+        "en": "Whether to also write separate statistics tables, diagnostic CSVs and PNG copies of PDF plots; false keeps the main outputs only.",
+        "unit": "—"
+      },
+      "posterior_band": {
+        "zh": "是否输出参数角图、SED 图或后验谱带。",
+        "en": "Whether to output the corner plot, SED plot or posterior spectral band.",
+        "unit": "—"
+      },
+      "band_samples": {
+        "zh": "用于后验谱带的样本数。",
+        "en": "Number of samples for the posterior spectral band.",
+        "unit": "count"
+      },
+      "energy_points_plot": {
+        "zh": "绘图或峰值搜索能量网格的节点数。",
+        "en": "Number of energy-grid nodes for plotting or peak finding.",
+        "unit": "count"
+      },
+      "energy_points_peak": {
+        "zh": "绘图或峰值搜索能量网格的节点数。",
+        "en": "Number of energy-grid nodes for plotting or peak finding.",
+        "unit": "count"
+      },
+      "derived_chunk_size": {
+        "zh": "派生量分批计算的样本数。",
+        "en": "Samples per chunk when calculating derived quantities.",
+        "unit": "count"
+      },
+      "from_file": {
+        "zh": "该配置是否从 YAML 文件加载。",
+        "en": "Whether this configuration was loaded from YAML.",
+        "unit": "—"
+      },
+      "pinned": {
+        "zh": "配置文件中显式设置的字段名。",
+        "en": "Names of fields explicitly set in the configuration file.",
+        "unit": "—"
+      },
+      "background": {
+        "en": "Run in a detached background process with the interactive window disabled. The default is False.",
+        "zh": "后台运行并强制关闭交互窗口；默认 False。",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.profile": {
+    "summary": {
+      "zh": "参考采样档位：quick 或 science。",
+      "en": "Reference sampling profile: quick or science."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.source_name": {
+    "summary": {
+      "zh": "数据来源或天体名称。",
+      "en": "Data source or source name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.redshift": {
+    "summary": {
+      "zh": "红移；数组逐元素计算。",
+      "en": "Redshift. Array inputs are evaluated element by element."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.source_class": {
+    "summary": {
+      "zh": "天体分类标签。",
+      "en": "Source-class label."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.sed_path": {
+    "summary": {
+      "zh": "SED 数据文件路径。",
+      "en": "SED data-file path."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.data_root": {
+    "summary": {
+      "zh": "观测数据根目录。",
+      "en": "Root directory for observational data."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.data_files": {
+    "summary": {
+      "zh": "观测数据名称到路径的映射。",
+      "en": "Mapping of data names to file paths."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.walkers": {
+    "summary": {
+      "zh": "游走者集合中的游走者数。",
+      "en": "Number of ensemble walkers."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.burn_in": {
+    "summary": {
+      "zh": "预热步数。",
+      "en": "Number of burn-in steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.steps": {
+    "summary": {
+      "zh": "正式采样步数。",
+      "en": "Number of production sampling steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.thin": {
+    "summary": {
+      "zh": "保存采样链时的抽稀间隔。",
+      "en": "Thinning interval when storing the chain."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.seed": {
+    "summary": {
+      "zh": "随机数种子。",
+      "en": "Random seed."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.processes": {
+    "summary": {
+      "zh": "并行工作进程数。",
+      "en": "Number of worker processes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_enabled": {
+    "summary": {
+      "zh": "是否执行 Nelder–Mead 预拟合。",
+      "en": "Whether to run Nelder–Mead prefitting."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_runs": {
+    "summary": {
+      "zh": "Nelder–Mead 重复运行次数。",
+      "en": "Number of Nelder–Mead passes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_maxiter": {
+    "summary": {
+      "zh": "每轮优化的最大迭代次数。",
+      "en": "Maximum iterations per optimisation pass."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_maxfev": {
+    "summary": {
+      "zh": "每轮优化的最大函数求值次数。",
+      "en": "Maximum function evaluations per optimisation pass."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_adaptive": {
+    "summary": {
+      "zh": "是否使用自适应单纯形系数。",
+      "en": "Whether to use adaptive simplex coefficients."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_xatol": {
+    "summary": {
+      "zh": "参数坐标的绝对收敛容差。",
+      "en": "Absolute convergence tolerance in parameter coordinates."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.prefit_fatol": {
+    "summary": {
+      "zh": "负对数后验的绝对收敛容差。",
+      "en": "Absolute convergence tolerance on the negative log posterior."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.walker_trials": {
+    "summary": {
+      "zh": "每个 walker 寻找有效初值的最大尝试次数。",
+      "en": "Maximum attempts to find a valid initial point per walker."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.visualization_enabled": {
+    "summary": {
+      "zh": "是否打开交互预拟合窗口。",
+      "en": "Whether to open the interactive prefit window."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.visualization_parameters": {
+    "summary": {
+      "zh": "交互界面中显示的参数名。",
+      "en": "Parameter names displayed in the interactive view."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.visualization_save_file": {
+    "summary": {
+      "zh": "交互初值保存路径。",
+      "en": "Path for saved interactive initial values."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.accuracy": {
+    "summary": {
+      "zh": "精度档位：quick、standard 或 science。",
+      "en": "Accuracy preset: quick, standard or science."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.engine": {
+    "summary": {
+      "zh": "光深引擎：packaged 或 legacy。",
+      "en": "Opacity engine: packaged or legacy."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.redshift_step": {
+    "summary": {
+      "zh": "红移网格步长。",
+      "en": "Redshift-grid spacing."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.integration_points": {
+    "summary": {
+      "zh": "积分网格的节点数。",
+      "en": "Number of integration-grid nodes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.mu_points": {
+    "summary": {
+      "zh": "角度积分的节点数。",
+      "en": "Number of angular integration nodes."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.min_energy_tev": {
+    "summary": {
+      "zh": "计算 EBL 吸收的最低光子能量。",
+      "en": "Minimum photon energy for EBL attenuation."
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.tau_scale": {
+    "summary": {
+      "zh": "施加于光深的固定缩放系数。",
+      "en": "Fixed multiplicative optical-depth scale."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.attenuation": {
+    "summary": {
+      "zh": "是否施加 EBL 吸收。",
+      "en": "Whether to apply EBL attenuation."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.cache_size": {
+    "summary": {
+      "zh": "缓存结果的最大条数。",
+      "en": "Maximum number of cached results."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.propagate_uncertainty": {
+    "summary": {
+      "zh": "是否传播 S21 光度密度误差。",
+      "en": "Whether to propagate S21 luminosity-density errors."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.uncertainty_mode": {
+    "summary": {
+      "zh": "S21 误差传播模式。",
+      "en": "S21 uncertainty-propagation mode."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.uncertainty_tau_floor": {
+    "summary": {
+      "zh": "误差处理所用的光深下限。",
+      "en": "Optical-depth floor for uncertainty handling."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.synchrotron_self_absorption": {
+    "summary": {
+      "zh": "是否计入同步自吸收。",
+      "en": "Whether to include synchrotron self-absorption."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.priors": {
+    "summary": {
+      "zh": "参数先验集合。",
+      "en": "Parameter prior set."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.corner_plot": {
+    "summary": {
+      "zh": "是否输出参数角图、SED 图或后验谱带。",
+      "en": "Whether to output the corner plot, SED plot or posterior spectral band."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.sed_plot": {
+    "summary": {
+      "zh": "是否输出参数角图、SED 图或后验谱带。",
+      "en": "Whether to output the corner plot, SED plot or posterior spectral band."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.posterior_band": {
+    "summary": {
+      "zh": "是否输出参数角图、SED 图或后验谱带。",
+      "en": "Whether to output the corner plot, SED plot or posterior spectral band."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.band_samples": {
+    "summary": {
+      "zh": "用于后验谱带的样本数。",
+      "en": "Number of samples for the posterior spectral band."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.energy_points_plot": {
+    "summary": {
+      "zh": "绘图或峰值搜索能量网格的节点数。",
+      "en": "Number of energy-grid nodes for plotting or peak finding."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.energy_points_peak": {
+    "summary": {
+      "zh": "绘图或峰值搜索能量网格的节点数。",
+      "en": "Number of energy-grid nodes for plotting or peak finding."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.derived_chunk_size": {
+    "summary": {
+      "zh": "派生量分批计算的样本数。",
+      "en": "Samples per chunk when calculating derived quantities."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.from_file": {
+    "summary": {
+      "zh": "该配置是否从 YAML 文件加载。",
+      "en": "Whether this configuration was loaded from YAML."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.pinned": {
+    "summary": {
+      "zh": "配置文件中显式设置的字段名。",
+      "en": "Names of fields explicitly set in the configuration file."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.resolved_priors": {
+    "summary": {
+      "zh": "应用配置后的先验集合。",
+      "en": "Prior set after applying configuration."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.resolved_data_files": {
+    "summary": {
+      "zh": "解析后的数据文件路径映射。",
+      "en": "Resolved data-file paths."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.environment": {
+    "summary": {
+      "zh": "生成参考驱动使用的环境变量字典。",
+      "en": "Build environment variables for the reference driver."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "environment",
+      "zh": "传递给参考驱动的环境变量字典。",
+      "en": "Environment variables passed to the reference driver.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.overrides": {
+    "summary": {
+      "zh": "生成参考驱动的结构化配置覆盖项。",
+      "en": "Build structured configuration overrides for the reference driver."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "overrides",
+      "zh": "传递给参考驱动的结构化配置覆盖项。",
+      "en": "Structured configuration overrides for the reference driver.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.write_overrides": {
+    "summary": {
+      "zh": "将参考驱动覆盖配置写入 JSON 文件。",
+      "en": "Write reference-driver configuration overrides to JSON."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "覆盖配置 JSON 文件路径。",
+      "en": "Path to the override-configuration JSON file.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.with_command_line": {
+    "summary": {
+      "en": "Apply command-line options, which take precedence over settings in the configuration file.",
+      "zh": "应用用户输入的命令行选项，它们优先于文件。"
+    },
+    "parameters": {
+      "sed": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "参考采样档位名称（quick 或 science）；可选时 None 保留配置值。",
+        "en": "Reference profile name (quick or science); when optional, None keeps the configured value.",
+        "unit": "—"
+      },
+      "nm_runs": {
+        "zh": "Nelder–Mead 重复运行次数。",
+        "en": "Number of Nelder–Mead passes.",
+        "unit": "count"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "processes": {
+        "zh": "并行工作进程数。",
+        "en": "Number of worker processes.",
+        "unit": "count"
+      },
+      "visualize": {
+        "zh": "是否打开交互预拟合窗口。",
+        "en": "Whether to open the interactive prefit window.",
+        "unit": "—"
+      },
+      "output_directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "configuration",
+      "zh": "应用命令行覆盖项后的配置副本。",
+      "en": "Configuration copy with command-line overrides applied.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.to_yaml": {
+    "summary": {
+      "en": "Serialise a complete, reusable YAML configuration with model and flattened active parameters.",
+      "zh": "序列化为完整、可复用的 YAML 配置，包含 model 和平铺的当前模型参数。"
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "可重新解析的 YAML 配置文本。",
+      "en": "YAML configuration text that can be saved and loaded again.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.config.load_legacy_fit_config": {
+    "summary": {
+      "en": "Read a legacy-fit YAML file, or return the profile's defaults.",
+      "zh": "读取一个 legacy-fit YAML 文件，或返回该档位的默认值。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "参考采样档位名称（quick 或 science）；可选时 None 保留配置值。",
+        "en": "Reference profile name (quick or science); when optional, None keeps the configured value.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "configuration",
+      "zh": "加载并验证后的参考拟合配置。",
+      "en": "Loaded and validated reference-fit configuration.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.visualization": {
+    "summary": {
+      "zh": "保存交互预拟合中的参数配置。",
+      "en": "Save parameter settings from the interactive prefit view."
+    }
+  },
+  "cosmoebl.legacy_compat.visualization.save_visual_initial_parameters": {
+    "summary": {
+      "en": "Save the displayed initial values as reusable YAML. Retain the model selection and flatten only the parameters active in that model.",
+      "zh": "将显示的初值保存为可复用 YAML，保留 model，并仅平铺保存当前模型的有效参数。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "base_configuration": {
+        "zh": "基础拟合配置文件路径。",
+        "en": "Base fit-configuration path.",
+        "unit": "—"
+      },
+      "values": {
+        "zh": "待保存的参数名称和值。",
+        "en": "Parameter names and values to save.",
+        "unit": "per parameter"
+      },
+      "visible_parameters": {
+        "zh": "交互界面中显示的参数名。",
+        "en": "Parameter names displayed in the interactive view.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "保存后的交互初值配置文件路径。",
+      "en": "Path to the saved interactive-initial-values configuration.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters": {
+    "summary": {
+      "zh": "管理参考拟合的参数顺序、先验和初始 walker。",
+      "en": "Reference-fit parameter order, priors and initial walkers."
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.LEGACY_BACKGROUND_NAMES": {
+    "summary": {
+      "en": "Names of the first eight background parameters in the legacy 18-element vector, in order.",
+      "zh": "原始研究代码 18 维向量开头八个背景参数的名称，按顺序排列。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.LEGACY_SED_NAMES": {
+    "summary": {
+      "en": "Names of the nine SSC parameters in the legacy 18-element vector, in order.",
+      "zh": "原始研究代码 18 维向量中九个 SSC 参数的名称，按顺序排列。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.LEGACY_PARAMETER_NAMES": {
+    "summary": {
+      "en": "Order of the full legacy 18-element vector: background parameters, SSC parameters, then `delta_comp`.",
+      "zh": "原始研究代码完整 18 维向量的顺序：背景参数、SSC 参数，然后是 `delta_comp`。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.LEGACY_PRIOR_FILE": {
+    "summary": {
+      "en": "Bundled PAge and shared-parameter defaults; LCDM cosmology defaults are in the adjacent priors_lcdm.yaml.",
+      "zh": "内置 PAge 及共有参数默认值文件；LCDM 宇宙学默认值在同目录的 priors_lcdm.yaml 中。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.load_legacy_priors": {
+    "summary": {
+      "en": "Return model-specific priors in chain order: 18 for PAge or 17 for LCDM.",
+      "zh": "按采样链顺序返回当前模型的先验：PAge 18 个，LCDM 17 个。"
+    },
+    "parameters": {
+      "path": {
+        "en": "Optional prior YAML containing all active parameters. None uses bundled defaults, including LCDM H0 and Om0 defaults when selected.",
+        "zh": "可选先验 YAML，须包含全部当前模型参数。None 使用内置默认值，选择 LCDM 时包含其 H0、Om0 默认值。",
+        "unit": "—"
+      },
+      "model": {
+        "en": "Cosmology: PAge (default; t0, H0, q0) or LCDM (H0, Om0).",
+        "zh": "宇宙学模型：PAge（默认；t0、H0、q0）或 LCDM（H0、Om0）。",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "priors",
+      "zh": "按参考分析顺序排列的先验集合。",
+      "en": "Prior set in reference-analysis order.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.gamma_order_is_valid": {
+    "summary": {
+      "en": "Whether ``gamma_min < gamma_0 < gamma_max`` (optionally with a gap).",
+      "zh": "是否满足 ``gamma_min < gamma_0 < gamma_max``（可选地要求留有间隔）。"
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "名称到参数值的映射，单位由各参数定义。",
+        "en": "Mapping of parameter names to values in their defined units.",
+        "unit": "per parameter"
+      },
+      "gap": {
+        "zh": "相邻电子能量边界之间的最小十进对数间隔。",
+        "en": "Minimum base-10 logarithmic gap between adjacent electron-energy bounds.",
+        "unit": "dex"
+      }
+    },
+    "returns": {
+      "name": "valid",
+      "zh": "电子能量边界是否满足指定的顺序与间隔。",
+      "en": "Whether electron-energy bounds satisfy the required order and gap.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.in_legacy_prior": {
+    "summary": {
+      "zh": "检查参考分析的参数边界和电子能量约束。",
+      "en": "Check reference-analysis parameter bounds and electron-energy constraints."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "valid",
+      "zh": "参数点是否满足参考分析先验及电子能量约束。",
+      "en": "Whether the point meets reference priors and electron-energy constraints.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.repair_joint_theta": {
+    "summary": {
+      "zh": "将参数移回先验范围并修复电子能量边界顺序。",
+      "en": "Move parameter values within their prior bounds and enforce the required order of the electron-energy bounds."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      },
+      "eps_frac": {
+        "zh": "先验边界内缩的相对幅度。",
+        "en": "Fractional inward offset from prior bounds.",
+        "unit": "1"
+      },
+      "gamma_gap": {
+        "zh": "相邻电子能量边界之间的最小十进对数间隔。",
+        "en": "Minimum base-10 logarithmic gap between adjacent electron-energy bounds.",
+        "unit": "dex"
+      }
+    },
+    "returns": {
+      "name": "theta",
+      "zh": "投影到先验内部并修复电子能量顺序的参数向量。",
+      "en": "Parameter vector within the prior bounds, with the electron-energy bounds in the required order.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.initialise_walkers_joint": {
+    "summary": {
+      "en": "Initialise walkers with the exact legacy scatter and repair rules.",
+      "zh": "用与原始研究代码完全一致的散布与修复规则初始化 walker。"
+    },
+    "parameters": {
+      "centre": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "rng": {
+        "zh": "NumPy 随机数生成器。",
+        "en": "NumPy random-number generator.",
+        "unit": "—"
+      },
+      "n_walkers": {
+        "zh": "游走者集合中的游走者数。",
+        "en": "Number of ensemble walkers.",
+        "unit": "count"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      },
+      "log_probability": {
+        "zh": "对数后验概率数组或计算回调。",
+        "en": "Log-posterior values or an evaluation callback.",
+        "unit": "1"
+      },
+      "max_trials_per_walker": {
+        "zh": "每个 walker 寻找有效初值的最大尝试次数。",
+        "en": "Maximum attempts to find a valid initial point per walker.",
+        "unit": "count"
+      }
+    },
+    "returns": {
+      "name": "positions",
+      "zh": "满足先验和可选后验检查的初始 walker，形状为 (walker 数, 参数数)。",
+      "en": "Initial walkers passing prior and optional posterior checks, shaped (walker, parameter).",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.legacy_compat.runner": {
+    "summary": {
+      "zh": "启动参考拟合并收集输出文件。",
+      "en": "Launch a reference fit and collect output files."
+    }
+  },
+  "cosmoebl.legacy_compat.runner.FL16Y_SOURCE": {
+    "summary": {
+      "en": "Name of the example source whose SED is included with the package.",
+      "zh": "示例源的名称，它的 SED 随包附带。"
+    }
+  },
+  "cosmoebl.legacy_compat.runner.FL16Y_REDSHIFT": {
+    "summary": {
+      "en": "Redshift of `FL16Y_SOURCE`.",
+      "zh": "`FL16Y_SOURCE` 的红移。"
+    }
+  },
+  "cosmoebl.legacy_compat.runner.REQUIRED_MODULES": {
+    "summary": {
+      "en": "Optional dependencies required to run the reference driver.",
+      "zh": "参考驱动脚本要能运行起来就必需的可选依赖。"
+    }
+  },
+  "cosmoebl.legacy_compat.runner.legacy_output_manifest": {
+    "summary": {
+      "zh": "列出参考拟合的预期输出文件。",
+      "en": "List expected output files for a reference fit."
+    },
+    "parameters": {
+      "directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "参考采样档位名称（quick 或 science）；可选时 None 保留配置值。",
+        "en": "Reference profile name (quick or science); when optional, None keeps the configured value.",
+        "unit": "—"
+      },
+      "source": {
+        "zh": "数据来源或天体名称。",
+        "en": "Data source or source name.",
+        "unit": "—"
+      },
+      "supplementary_files": {
+        "zh": "是否在预期文件清单中包含补充输出。",
+        "en": "Whether to include supplementary outputs in the expected file list.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "products",
+      "zh": "预期输出产品名称到路径的映射。",
+      "en": "Expected output-product names mapped to paths.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts": {
+    "summary": {
+      "zh": "保存参考拟合的输出路径、文件和退出码。",
+      "en": "Store output paths, files and exit code from a reference fit."
+    },
+    "parameters": {
+      "output_directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "sed_path": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      },
+      "log_path": {
+        "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+        "en": "Path to the log, configuration, chain, provenance or parameter table.",
+        "unit": "—"
+      },
+      "products": {
+        "zh": "输出产品名称到文件路径的映射。",
+        "en": "Mapping of output-product names to paths.",
+        "unit": "—"
+      },
+      "returncode": {
+        "en": "Exit code for a completed foreground run; None when a background run has just been launched.",
+        "zh": "前台运行完成后的退出码；刚启动后台任务时为 None。",
+        "unit": "—"
+      },
+      "configuration": {
+        "zh": "拟合配置对象。",
+        "en": "Fit configuration object.",
+        "unit": "—"
+      },
+      "configuration_path": {
+        "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+        "en": "Path to the log, configuration, chain, provenance or parameter table.",
+        "unit": "—"
+      },
+      "pid": {
+        "en": "Detached process ID; None for a foreground run.",
+        "zh": "后台进程编号；前台运行时为 None。",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.output_directory": {
+    "summary": {
+      "zh": "输出目录。",
+      "en": "Output directory."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.sed_path": {
+    "summary": {
+      "zh": "SED 数据文件路径。",
+      "en": "SED data-file path."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.log_path": {
+    "summary": {
+      "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+      "en": "Path to the log, configuration, chain, provenance or parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.products": {
+    "summary": {
+      "zh": "输出产品名称到文件路径的映射。",
+      "en": "Mapping of output-product names to paths."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.returncode": {
+    "summary": {
+      "en": "Exit code for a completed foreground run; None when a background run has just been launched.",
+      "zh": "前台运行完成后的退出码；刚启动后台任务时为 None。"
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.configuration": {
+    "summary": {
+      "zh": "拟合配置对象。",
+      "en": "Fit configuration object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.configuration_path": {
+    "summary": {
+      "zh": "日志、配置、采样链、运行记录或参数表文件路径。",
+      "en": "Path to the log, configuration, chain, provenance or parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.missing": {
+    "summary": {
+      "zh": "缺失的预期输出文件路径。",
+      "en": "Paths of expected output files that are missing."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.complete": {
+    "summary": {
+      "zh": "所有预期输出文件是否齐全。",
+      "en": "Whether all expected output files are present."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.run_fl16y_legacy_fit": {
+    "summary": {
+      "en": "Run the FL16Y reference workflow using PAge by default, or LCDM when selected with configuration.model. With configuration.background=True, launch a detached process, disable the window and return immediately with its PID.",
+      "zh": "按配置的宇宙学运行 FL16Y 参考流程：默认 PAge，也可通过 configuration.model 选择 LCDM。 configuration.background=True 时关闭窗口、在后台启动，并立即返回 PID。"
+    },
+    "parameters": {
+      "configuration": {
+        "zh": "拟合配置对象。",
+        "en": "Fit configuration object.",
+        "unit": "—"
+      },
+      "sed_path": {
+        "zh": "SED 数据文件路径。",
+        "en": "SED data-file path.",
+        "unit": "—"
+      },
+      "output_directory": {
+        "zh": "输出目录。",
+        "en": "Output directory.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "参考采样档位名称（quick 或 science）；可选时 None 保留配置值。",
+        "en": "Reference profile name (quick or science); when optional, None keeps the configured value.",
+        "unit": "—"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "n_processes": {
+        "zh": "并行工作进程数。",
+        "en": "Number of worker processes.",
+        "unit": "count"
+      },
+      "nm_runs": {
+        "zh": "Nelder–Mead 重复运行次数。",
+        "en": "Number of Nelder–Mead passes.",
+        "unit": "count"
+      },
+      "python_executable": {
+        "zh": "运行参考分析的 Python 解释器路径。",
+        "en": "Python interpreter path for the reference analysis.",
+        "unit": "—"
+      },
+      "echo": {
+        "zh": "是否将子进程输出显示到终端。 后台运行时忽略此值，输出直接写入日志。",
+        "en": "Whether to echo subprocess output. Ignored for background runs, which write directly to the log.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "artifacts",
+      "zh": "输出目录、产品路径和子进程退出状态。 后台启动时 pid 有值、returncode 为 None，尚未检查运行完成情况。",
+      "en": "Output directory, product paths and subprocess exit status. For background launches, pid is set and returncode is None. This does not confirm that the fit has completed.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.output_directory": {
+    "summary": {
+      "zh": "本次运行的输出目录。",
+      "en": "Output directory for this run."
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.supplementary_files": {
+    "summary": {
+      "zh": "是否额外输出独立统计表、诊断 CSV 和已有 PDF 对应的 PNG；false 仅保留主要输出。",
+      "en": "Whether to also write separate statistics tables, diagnostic CSVs and PNG copies of PDF plots; false keeps the main outputs only."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.model": {
+    "summary": {
+      "en": "Cosmology: PAge (default; t0, H0, q0) or LCDM (H0, Om0).",
+      "zh": "宇宙学模型：PAge（默认；t0、H0、q0）或 LCDM（H0、Om0）。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.LCDM_PARAMETER_NAMES": {
+    "summary": {
+      "en": "LCDM chain order: H0, Om0, the five supernova/quasar nuisance parameters, nine SSC parameters and delta_comp (17 total).",
+      "zh": "LCDM 采样顺序：H0、Om0、五个超新星/类星体参数、九个 SSC 参数及 delta_comp（共 17 个）。"
+    }
+  },
+  "cosmoebl.legacy_compat.parameters.parameter_names": {
+    "summary": {
+      "en": "Return the ordered active parameter names for PAge or LCDM.",
+      "zh": "返回 PAge 或 LCDM 当前参数的有序名称。"
+    },
+    "parameters": {
+      "model": {
+        "en": "Cosmology: PAge (default; t0, H0, q0) or LCDM (H0, Om0).",
+        "zh": "宇宙学模型：PAge（默认；t0、H0、q0）或 LCDM（H0、Om0）。",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "names",
+      "en": "Ordered tuple of 18 PAge or 17 LCDM parameter names.",
+      "zh": "按顺序排列的 18 个 PAge 或 17 个 LCDM 参数名。",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm": {
+    "summary": {
+      "en": "Flat LCDM adapters for legacy-fit background distances and cosmology-dependent S21 opacity. The core engine interface is cosmology.FlatLambdaCDM.",
+      "zh": "legacy-fit 的平直 LCDM 距离和随宇宙学重算的 S21 光深适配器。核心引擎接口为 cosmology.FlatLambdaCDM。"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.C_KMS": {
+    "summary": {
+      "en": "Speed of light used in the distance integral.",
+      "zh": "距离积分使用的光速。"
+    },
+    "unit": "km s⁻¹"
+  },
+  "cosmoebl.legacy_compat.lcdm.DL_ZMAX_CAP": {
+    "summary": {
+      "en": "Upper redshift limit of the reference luminosity-distance grid.",
+      "zh": "参考光度距离网格的红移上限。"
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM": {
+    "summary": {
+      "en": "Flat matter-plus-Lambda background with no radiation, preserving the reference distance grid and Pantheon redshift convention. H0 must be positive and 0 < Om0 < 1.",
+      "zh": "忽略辐射的平直物质加 Λ 背景，保留参考距离网格及 Pantheon 红移约定。要求 H0 为正且 0 < Om0 < 1。"
+    },
+    "parameters": {
+      "H0": {
+        "en": "Present Hubble constant.",
+        "zh": "当前哈勃常数。",
+        "unit": "km s⁻¹ Mpc⁻¹"
+      },
+      "Om0": {
+        "en": "Present matter density fraction.",
+        "zh": "当前物质密度占比。",
+        "unit": "1"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.Ode0": {
+    "summary": {
+      "en": "Dark-energy density fraction, 1 − Om0.",
+      "zh": "暗能量密度占比，1 − Om0。"
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.zmax": {
+    "summary": {
+      "en": "Redshift clipping limit for Hz; dL clips at 0.995 times this value.",
+      "zh": "Hz 的红移截断上限；dL 在此值的 0.995 倍处截断。"
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.Hz": {
+    "summary": {
+      "en": "Evaluate the expansion rate after clipping redshift to [0, zmax].",
+      "zh": "将红移截断到 [0, zmax] 后计算膨胀率。"
+    },
+    "parameters": {
+      "z": {
+        "en": "Redshift, scalar or array; scalar input returns a length-one array.",
+        "zh": "红移标量或数组；标量输入返回长度为 1 的数组。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      }
+    },
+    "returns": {
+      "name": "values",
+      "en": "Evaluate the expansion rate after clipping redshift to [0, zmax].",
+      "zh": "将红移截断到 [0, zmax] 后计算膨胀率。",
+      "unit": "km s⁻¹ Mpc⁻¹",
+      "type": "numpy.ndarray"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.dL": {
+    "summary": {
+      "en": "Interpolate luminosity distance, clipping redshift to the reference grid [0, 8.5].",
+      "zh": "将红移截断到参考网格 [0, 8.5] 后插值光度距离。"
+    },
+    "parameters": {
+      "z": {
+        "en": "Redshift, scalar or array; scalar input returns a length-one array.",
+        "zh": "红移标量或数组；标量输入返回长度为 1 的数组。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      }
+    },
+    "returns": {
+      "name": "values",
+      "en": "Interpolate luminosity distance, clipping redshift to the reference grid [0, 8.5].",
+      "zh": "将红移截断到参考网格 [0, 8.5] 后插值光度距离。",
+      "unit": "Mpc",
+      "type": "numpy.ndarray"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.mu": {
+    "summary": {
+      "en": "Evaluate 5 log10(max(dL / Mpc, 1)) + 25 using the reference distance convention.",
+      "zh": "按参考距离约定计算 5 log10(max(dL / Mpc, 1)) + 25。"
+    },
+    "parameters": {
+      "z": {
+        "en": "Redshift, scalar or array; scalar input returns a length-one array.",
+        "zh": "红移标量或数组；标量输入返回长度为 1 的数组。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      }
+    },
+    "returns": {
+      "name": "values",
+      "en": "Evaluate 5 log10(max(dL / Mpc, 1)) + 25 using the reference distance convention.",
+      "zh": "按参考距离约定计算 5 log10(max(dL / Mpc, 1)) + 25。",
+      "unit": "mag",
+      "type": "numpy.ndarray"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.luminosity_distance": {
+    "summary": {
+      "en": "Return the luminosity distance as an Astropy quantity for agnpy; requires the SED dependencies.",
+      "zh": "以 Astropy 量返回 agnpy 所需的光度距离；需要 SED 依赖。"
+    },
+    "parameters": {
+      "z": {
+        "en": "Redshift, scalar or array; scalar input returns a length-one array.",
+        "zh": "红移标量或数组；标量输入返回长度为 1 的数组。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      }
+    },
+    "returns": {
+      "name": "values",
+      "en": "Return the luminosity distance as an Astropy quantity for agnpy; requires the SED dependencies.",
+      "zh": "以 Astropy 量返回 agnpy 所需的光度距离；需要 SED 依赖。",
+      "unit": "Mpc",
+      "type": "astropy.units.Quantity"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.FlatLCDM.mu_pantheon": {
+    "summary": {
+      "en": "Distance modulus using zHD for the integral and zHEL for the luminosity-distance prefactor.",
+      "zh": "距离模数：积分使用 zHD，光度距离前因子使用 zHEL。"
+    },
+    "parameters": {
+      "zHD": {
+        "en": "Hubble-diagram redshift.",
+        "zh": "哈勃图红移。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      },
+      "zHEL": {
+        "en": "Heliocentric redshift, broadcastable with zHD.",
+        "zh": "日心红移，须与 zHD 可广播匹配。",
+        "unit": "1",
+        "type": "float | numpy.ndarray"
+      }
+    },
+    "returns": {
+      "name": "modulus",
+      "en": "Distance modulus with the heliocentric prefactor correction.",
+      "zh": "含日心红移前因子修正的距离模数。",
+      "unit": "mag",
+      "type": "numpy.ndarray"
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity": {
+    "summary": {
+      "en": "Per-run LCDM opacity adapter with exact-value caches; supports packaged/legacy engines and both uncertainty modes.",
+      "zh": "LCDM 光深运行适配器及精确值缓存；支持 packaged/legacy 引擎和两种误差模式。"
+    },
+    "parameters": {
+      "namespace": {
+        "en": "Driver settings: EXACT_EBL_ENGINE, EXACT_EBL_SETTINGS (redshift_step, n_mu, ebl_integration), EXACT_EBL_MIN_ENERGY_TEV, EXACT_EBL_CACHE_SIZE, S21_UNCERTAINTY_MODE and S21_UNCERTAINTY_TAU_FLOOR. Usually created by legacy-fit.",
+        "zh": "驱动设置：EXACT_EBL_ENGINE、EXACT_EBL_SETTINGS（redshift_step、n_mu、ebl_integration）、EXACT_EBL_MIN_ENERGY_TEV、EXACT_EBL_CACHE_SIZE、S21_UNCERTAINTY_MODE 和 S21_UNCERTAINTY_TAU_FLOOR。通常由 legacy-fit 创建。",
+        "unit": "—",
+        "type": "dict"
+      }
+    }
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.engine": {
+    "summary": {
+      "en": "Opacity engine name: packaged or legacy.",
+      "zh": "光深引擎名：packaged 或 legacy。"
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.settings": {
+    "summary": {
+      "en": "Integration settings copied from the driver.",
+      "zh": "从驱动复制的积分设置。"
+    },
+    "unit": "per field"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.minimum": {
+    "summary": {
+      "en": "Photon energy below which opacity and uncertainty are zero.",
+      "zh": "低于此光子能量时，光深及其误差设为零。"
+    },
+    "unit": "TeV"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.mode": {
+    "summary": {
+      "en": "Uncertainty propagation mode; defaults to exact_linear_response.",
+      "zh": "误差传播模式，默认使用 exact_linear_response。"
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.floor": {
+    "summary": {
+      "en": "Reference optical-depth threshold for stable fractional-error scaling.",
+      "zh": "稳定缩放相对误差所需的参考光深阈值。"
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.reference": {
+    "summary": {
+      "en": "Cached reference tau and sigma_tau for each source redshift and energy tuple.",
+      "zh": "按源红移及能量元组缓存的参考 tau 和 sigma_tau。"
+    },
+    "unit": "1"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.request": {
+    "summary": {
+      "en": "Cached callable taking H0, Om0, redshift, energies in TeV and an uncertainty flag; returns tau and sigma_tau arrays.",
+      "zh": "缓存调用接口，输入 H0、Om0、红移、TeV 能量元组及误差开关，返回 tau、sigma_tau 数组。"
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.lcdm.LcdmOpacity.evaluate": {
+    "summary": {
+      "en": "Evaluate optical depth for the requested LCDM background, optionally returning its S21 uncertainty.",
+      "zh": "计算指定 LCDM 背景下的光深，可选返回其 S21 不确定性。"
+    },
+    "parameters": {
+      "cosmology": {
+        "en": "Background object exposing H0 and Om0.",
+        "zh": "提供 H0、Om0 属性的背景对象。",
+        "unit": "—",
+        "type": "FlatLCDM"
+      },
+      "energy": {
+        "en": "Finite positive observed photon energies.",
+        "zh": "有限且为正的观测光子能量。",
+        "unit": "TeV",
+        "type": "numpy.ndarray"
+      },
+      "redshift": {
+        "en": "Source redshift.",
+        "zh": "源红移。",
+        "unit": "1",
+        "type": "float"
+      },
+      "uncertainty": {
+        "en": "Return (tau, sigma_tau) when true; otherwise return tau only.",
+        "zh": "true 返回 (tau, sigma_tau)，否则仅返回 tau。",
+        "unit": "—",
+        "type": "bool"
+      }
+    },
+    "returns": {
+      "name": "opacity",
+      "en": "Optical-depth array, or (tau, sigma_tau), preserving the energy shape. Below the minimum energy, both are zero.",
+      "zh": "光深数组或 (tau, sigma_tau)，形状与能量相同；低于最低能量的值均为零。",
+      "unit": "1",
+      "type": "numpy.ndarray | tuple[numpy.ndarray, numpy.ndarray]"
+    }
+  },
+  "cosmoebl.legacy_compat.config.LegacyFitConfig.background": {
+    "summary": {
+      "en": "Run in a detached background process with the interactive window disabled. The default is False.",
+      "zh": "后台运行并强制关闭交互窗口；默认 False。"
+    },
+    "unit": "—"
+  },
+  "cosmoebl.legacy_compat.runner.LegacyFitArtifacts.pid": {
+    "summary": {
+      "en": "Detached process ID; None for a foreground run.",
+      "zh": "后台进程编号；前台运行时为 None。"
+    },
+    "unit": "—"
+  }
+}

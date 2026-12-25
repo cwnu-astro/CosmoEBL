@@ -1,0 +1,131 @@
+---
+title: 安装教程
+description: 从创建 Python 环境、安装 CosmoEBL，到验证安装和启动交互式拟合的完整步骤。
+---
+
+本页介绍如何在自己的电脑上安装 CosmoEBL，并运行示例。按“准备环境 → 安装 → 验证 → 运行”的顺序操作即可。
+
+:::note[源码安装]
+尚未发布到 PyPI。请使用下方的源码安装方式：用 Git 克隆 GitHub 仓库；也可以在仓库页面下载 ZIP 压缩包，解压后进入包含 `pyproject.toml` 的目录。
+:::
+
+## 环境要求
+
+- **Python 3.11–3.13**；完整安装建议使用 Python 3.12，以满足当前 SED 依赖的版本要求。**暂不支持 Python 3.14**：SED 依赖 agnpy 目前只支持到 3.13，在 3.14 上安装会报 `No matching distribution found for agnpy`。遇到这条报错时，请按下文用 3.12 新建环境。
+- Linux、macOS 或 Windows；交互式初值窗口需要桌面显示环境和 Matplotlib 图形后端。
+- 使用独立的 Conda 环境或 venv，避免与已有科研软件的依赖冲突。
+
+## 1. 创建独立环境
+
+下面两种方式任选一种，不需要叠加使用。
+
+### 方式 A：Conda
+
+适合已经使用 Anaconda 或 Miniconda 的用户。在终端中执行：
+
+```bash
+conda create -n cosmo_env python=3.12 pip
+conda activate cosmo_env
+```
+
+以后每次打开新终端，先执行 `conda activate cosmo_env`，再运行软件。
+
+### 方式 B：Python venv
+
+先获取源码并进入项目目录（见下一节），再创建环境。
+
+**Linux / macOS：**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows PowerShell：**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+如果 PowerShell 限制运行激活脚本，可直接用 `.\.venv\Scripts\python.exe` 代替后文的 `python`，用 `.\.venv\Scripts\cosmoebl.exe` 代替 `cosmoebl`。
+
+venv 使用系统里已安装的 Python，不会自动下载，因此要先装好 3.12：
+
+- **Windows**：从 python.org 安装 Python 3.12；`py` 命令随该安装包提供。
+- **Ubuntu 24.04 / Debian**：执行 `sudo apt install python3.12-venv python3-tk`。缺少前者时创建环境会提示 `ensurepip is not available`；缺少后者时不会弹出交互窗口。Ubuntu 22.04 等系统自带的 Python 低于 3.11，建议改用方式 A。
+- **macOS（Homebrew）**：执行 `brew install python@3.12 python-tk@3.12`。python.org 安装包已自带图形界面支持。
+
+Conda 环境自带上述组件，不需要另行安装。
+
+## 2. 安装 CosmoEBL
+
+### 获取源码
+
+已在本地保存源码的用户，直接进入项目目录，无需重复下载。使用 Git 获取源码：
+
+```bash
+git clone https://github.com/cwnu-astro/CosmoEBL.git
+cd CosmoEBL
+```
+
+如果使用源码压缩包，解压后在包含 `pyproject.toml` 的目录打开终端。使用 venv 的用户，此时按上一节创建并激活环境。
+
+### 完整安装
+
+在已激活的环境、项目根目录中执行：
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+```
+
+`[all]` 包含 SED 建模、数据读取、MCMC 和绘图依赖；`-e` 将安装关联到当前源码目录，修改代码后无需重复安装。请保留该源码目录。
+
+:::tip[下载较慢时]
+在中国大陆访问 PyPI 较慢时，可在安装命令末尾加上国内镜像，例如 `-i https://pypi.tuna.tsinghua.edu.cn/simple`。
+:::
+
+## 3. 验证安装
+
+```bash
+python -m pip check
+python -c "import cosmoebl; print(cosmoebl.__version__)"
+cosmoebl --help
+```
+
+第一条检查依赖是否兼容；第二条应输出版本号；第三条应列出命令帮助。完整安装还可以检查拟合与绘图依赖：
+
+```bash
+python -c "import agnpy, astropy, emcee, pandas, matplotlib; print('CosmoEBL dependencies OK')"
+```
+
+## 4. 运行示例
+
+在项目根目录执行（配置中的示例数据路径以项目根目录为起点）：
+
+```bash
+cosmoebl legacy-fit --config configs/legacy_fit.yaml
+```
+
+运行后先弹出初值窗口，调整方法见[快速入门](/zh-cn/tutorials/#run)；点击 `Save and start run` 后开始采样，终端显示进度。结果默认写入 `results/FL16Y_J0159_yaml_visual/`。
+
+没有桌面显示的环境（远程服务器、SSH）请在命令末尾加 `--no-visualize`，跳过窗口直接采样。示例使用 quick 档位，仅用于检查流程；在一台台式机上实测，跳过窗口后约 7 分钟完成。
+
+## 更新与卸载
+
+如果使用 Git 获取源码，在项目根目录、已激活的环境中更新：
+
+```bash
+git pull
+python -m pip install -e ".[all]"
+python -m pip check
+```
+
+有本地修改时，请先保存自己的修改，再处理 Git 提示的冲突。使用源码压缩包的用户，获取新版本后在新目录重新执行安装命令。
+
+卸载当前环境中的软件：
+
+```bash
+python -m pip uninstall cosmoebl
+```

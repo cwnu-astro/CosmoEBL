@@ -1,0 +1,344 @@
+cosmoebl.cosmology:
+  en: |-
+    PAge expansion history and the common cosmology interface.
+
+    `PageCosmology` provides the expansion rate, cosmological distances, comoving
+    volumes and cosmic time factors used by the PAge + SED + EBL analysis.
+    Downstream modules access these quantities through the `Cosmology` protocol.
+  zh: |-
+    PAge 膨胀历史与统一宇宙学接口。
+
+    `PageCosmology` 为 PAge + SED + EBL 联合分析提供膨胀率、宇宙学距离、
+    共动体积及宇宙时间因子。下游模块通过 `Cosmology` 接口调用这些量。
+cosmoebl.cosmology.base:
+  en: |-
+    The cosmology interface every other module depends on.
+
+    This is the one abstraction that makes the package what it is: the EBL and
+    opacity chain never names a specific expansion history, so PAge, flat LCDM,
+    wCDM or a tabulated ``H(z)`` are all interchangeable inputs rather than
+    assumptions baked into a precomputed table.
+
+    Units are fixed by this protocol and are not negotiable per implementation,
+    because the EBL integrals combine several of these quantities:
+
+    ===========================  ==================  ============================
+    quantity                     unit                note
+    ===========================  ==================  ============================
+    ``hubble_parameter``         km s^-1 Mpc^-1      the observational convention
+    ``comoving_distance``        Mpc                 line-of-sight, flat geometry
+    ``luminosity_distance``      Mpc                 ``(1 + z) * D_C``
+    ``abs_dt_dz``                s                   ``|dt/dz| = 1/[(1+z)H(z)]``
+    ``comoving_shell_volume``    Mpc^3               all-sky shell between two z
+    ===========================  ==================  ============================
+
+    ``abs_dt_dz`` is returned in seconds rather than Gyr because it is multiplied
+    by a luminosity density in erg s^-1 Mpc^-3 Hz^-1 inside the EBL integral; the
+    conversion belongs here, once, rather than at every call site.
+  zh: |-
+    其他所有模块都依赖的宇宙学接口。
+
+    这个包之所以成立，靠的就是这一个抽象：EBL 与光深链从不点名某个具体的膨胀历史，
+    因此 PAge、平直 ΛCDM、wCDM 或列表给出的 ``H(z)`` 都是可互换的输入，
+    而不是写死在预计算表里的假设。
+
+    单位由本协议固定，不允许各实现自行其是，因为 EBL 积分会把其中几个量组合在一起：
+
+    ===========================  ==================  ============================
+    quantity                     unit                note
+    ===========================  ==================  ============================
+    ``hubble_parameter``         km s^-1 Mpc^-1      the observational convention
+    ``comoving_distance``        Mpc                 line-of-sight, flat geometry
+    ``luminosity_distance``      Mpc                 ``(1 + z) * D_C``
+    ``abs_dt_dz``                s                   ``|dt/dz| = 1/[(1+z)H(z)]``
+    ``comoving_shell_volume``    Mpc^3               all-sky shell between two z
+    ===========================  ==================  ============================
+
+    ``abs_dt_dz`` 以秒而不是 Gyr 为单位返回，因为在 EBL 积分中它要乘以
+    单位为 erg s^-1 Mpc^-3 Hz^-1 的光度密度；单位换算应在这里做一次，
+    而不是在每个调用处各做一次。
+cosmoebl.cosmology.base.DEFAULT_N_DISTANCE_GRID:
+  en: |-
+    Trapezoid nodes for the comoving-distance lookup, spaced uniformly in sqrt(z).
+
+    See `FlatCosmology._tabulate_comoving_distance` for why sqrt.
+  zh: |-
+    共动距离查找表的梯形积分节点，在 sqrt(z) 上均匀分布。
+
+    为什么用 sqrt，见 `FlatCosmology._tabulate_comoving_distance`。
+cosmoebl.cosmology.base.Cosmology:
+  en: Everything the EBL and opacity chain needs from a background model.
+  zh: |-
+    EBL 与光深链需要从背景模型取得的全部量。
+cosmoebl.cosmology.base.Cosmology.hubble_parameter:
+  en: H(z) in km s^-1 Mpc^-1.
+  zh: |-
+    H(z)，单位 km s^-1 Mpc^-1。
+cosmoebl.cosmology.base.Cosmology.comoving_distance:
+  en: Line-of-sight comoving distance in Mpc.
+  zh: |-
+    视线方向的共动距离，单位 Mpc。
+cosmoebl.cosmology.base.Cosmology.luminosity_distance:
+  en: Luminosity distance in Mpc.
+  zh: |-
+    光度距离，单位 Mpc。
+cosmoebl.cosmology.base.Cosmology.abs_dt_dz:
+  en: '|dt/dz| in seconds.'
+  zh: |-
+    |dt/dz|，单位秒。
+cosmoebl.cosmology.base.Cosmology.comoving_shell_volume:
+  en: All-sky comoving volume between two redshifts, in Mpc^3.
+  zh: |-
+    两个红移之间的全天共动体积，单位 Mpc^3。
+cosmoebl.cosmology.base.FlatCosmology:
+  en: |-
+    Base class for spatially flat models.
+
+    A subclass supplies ``hubble_parameter`` and ``comoving_distance``; the
+    remaining three quantities follow from flat geometry and are implemented
+    here so that no subclass can derive them inconsistently.
+
+    Instances are immutable: a subclass calls `_freeze` at the end of its
+    ``__init__``, after which any attribute assignment raises. Interpolation
+    tables are therefore built once and never rebuilt, which is what allows a
+    cosmology object to be shared between worker processes without the
+    global-state hazards of the original scripts -- there, a forward model
+    reconfigured 13 module-level globals per sample and was safe only because
+    every MCMC worker happened to be a separate process.
+
+    Subclasses must declare ``__slots__``; with the empty slots here that keeps
+    instances free of a ``__dict__``, so the freeze cannot be sidestepped by
+    setting an attribute nobody declared.
+  zh: |-
+    空间平直模型的基类。
+
+    子类提供 ``hubble_parameter`` 与 ``comoving_distance``；其余三个量由平直几何推出，
+    在这里实现，这样任何子类都无法以不一致的方式推导它们。
+
+    实例不可变：子类在其 ``__init__`` 末尾调用 `_freeze`，此后任何属性赋值都会报错。
+    因此插值表只构建一次、永不重建，这使得一个宇宙学对象可以在工作进程之间共享，
+    而没有原始脚本那种全局状态隐患——在原始脚本里，正向模型每个样本都要重新配置
+    13 个模块级全局变量，之所以安全，只是因为每个 MCMC 工作进程恰好都是独立进程。
+
+    子类必须声明 ``__slots__``；配合这里的空 slots，实例就不会带 ``__dict__``，
+    因此无法通过给一个没人声明过的属性赋值来绕开冻结。
+cosmoebl.cosmology.base.FlatCosmology.hubble_parameter:
+  en: H(z) in km s^-1 Mpc^-1.
+  zh: |-
+    H(z)，单位 km s^-1 Mpc^-1。
+cosmoebl.cosmology.base.FlatCosmology.comoving_distance:
+  en: Line-of-sight comoving distance in Mpc.
+  zh: |-
+    视线方向的共动距离，单位 Mpc。
+cosmoebl.cosmology.lcdm:
+  en: |-
+    Flat LambdaCDM: the cosmology S21 assumed, and the reference PAge is checked against.
+
+    Present for two reasons, neither of them "the default cosmology":
+
+    * S21 derived their luminosity density under a specific flat LCDM, and undoing
+      that geometry is the first step of rescaling their table to anything else.
+      `s21_fiducial` is that cosmology.
+    * It gives `cosmoebl.cosmology.page` something independent to be checked
+      against, since PAge and LCDM agree closely for suitable parameters.
+  zh: |-
+    平直 ΛCDM：S21 所采用的宇宙学，也是检验 PAge 的参照。
+
+    它存在有两个原因，两者都不是「默认宇宙学」：
+
+    * S21 是在一个特定的平直 ΛCDM 下推出其光度密度的，要把他们的表换算到其他任何
+      宇宙学，第一步就是撤销这个几何。`s21_fiducial` 就是这个宇宙学。
+    * 它给 `cosmoebl.cosmology.page` 提供一个独立的参照来检验，因为在参数合适时，
+      PAge 与 ΛCDM 符合得很好。
+cosmoebl.cosmology.lcdm.FlatLambdaCDM:
+  en: |-
+    Flat LCDM with matter and a cosmological constant, no radiation.
+
+    Radiation is omitted deliberately: the tables this is used with stop at
+    z = 6, where the radiation term is below 1e-3 of the matter term and far
+    under the numerical tolerance the rest of the chain works to.
+  zh: |-
+    含物质与宇宙学常数、不含辐射的平直 ΛCDM。
+
+    有意略去辐射：与本类配合使用的表止于 z = 6，在那里辐射项不到物质项的 1e-3，
+    远低于链中其余部分所采用的数值容差。
+cosmoebl.cosmology.lcdm.s21_fiducial:
+  en: |-
+    The cosmology S21 assumed: flat LCDM, H0 = 70, Omega_m = 0.3.
+
+    Every rescaling of their luminosity density divides by this geometry, so it
+    is a property of the published table, not a choice.
+  zh: |-
+    S21 所采用的宇宙学：平直 ΛCDM，H0 = 70，Omega_m = 0.3。
+
+    对他们光度密度的每一次换算都要除以这个几何，所以它是已发表表格本身的属性，
+    而不是一个可选项。
+cosmoebl.cosmology.page:
+  en: |-
+    The PAge background: three numbers instead of a dark-energy model.
+
+    PAge (Parameterisation based on cosmic Age, Huang 2020) describes the whole
+    late-time expansion history with the cosmic age ``t0``, the Hubble constant
+    ``H0`` and the present-day deceleration ``q0``, without committing to a form
+    for dark energy. Writing ``p_age = H0 t0`` and
+
+        eta   = 1 - (3/2) p_age^2 (1 + q0)
+        a(x)  = x^(2/3) exp[(x - 1)(eta x + 3 p_age - eta - 2) / 3]
+        H(x)  = H0 [1 + (2 / 3 p_age)(1 - eta x)(1/x - 1)]
+
+    with ``x = t / t0``, redshift follows from ``a(x) = 1 / (1 + z)``, which has no
+    closed-form inverse and is inverted here through a monotonic lookup.
+
+    This replaces two independent implementations of the same equations: ``class
+    PAge`` in ``PAge_SED_EBL_visualization_on.py`` and the module-level ``page_*``
+    functions in ``s21_page_tau_exact_core.py``. They were measured to agree to
+    0.3 ppm in D_L, so the merge fixes a maintenance hazard rather than a wrong
+    number -- but they differed in three ways worth recording:
+
+    * the visualisation script hard-coded ``Gyr_per_H0 = 977.792`` where the exact
+      value is 977.7922216807891, so the SED branch and the EBL branch were running
+      marginally different cosmologies;
+    * their inversion lookups used 20,000 and 200,000 nodes;
+    * their distance grids used 8,000 piecewise and 120,001 uniform nodes.
+
+    None of those choices was written down or justified anywhere. The defaults
+    here were picked from a convergence study and are stated in the constants
+    below.
+
+    Instances are immutable and hashable, so they can be used as cache keys and
+    passed to worker processes. That is the point: the legacy engine reconfigured
+    13 module-level globals per sample and was safe only because every MCMC worker
+    happened to be a separate process.
+  zh: |-
+    PAge 背景：用三个数代替暗能量模型。
+
+    PAge（Parameterisation based on cosmic Age，基于宇宙年龄的参数化，Huang 2020）
+    用宇宙年龄 ``t0``、哈勃常数 ``H0`` 和当前减速参数 ``q0`` 描述整个晚期膨胀历史，
+    而不预设暗能量的形式。记 ``p_age = H0 t0``，并有
+
+        eta   = 1 - (3/2) p_age^2 (1 + q0)
+        a(x)  = x^(2/3) exp[(x - 1)(eta x + 3 p_age - eta - 2) / 3]
+        H(x)  = H0 [1 + (2 / 3 p_age)(1 - eta x)(1/x - 1)]
+
+    其中 ``x = t / t0``，红移由 ``a(x) = 1 / (1 + z)`` 得出；这个式子没有闭式反函数，
+    这里通过单调查找表求逆。
+
+    它取代了同一组方程的两个独立实现：``PAge_SED_EBL_visualization_on.py`` 中的 ``class
+    PAge``，以及 ``s21_page_tau_exact_core.py`` 中模块级的 ``page_*`` 函数。
+    实测两者的 D_L 一致到 0.3 ppm，所以这次合并修复的是维护隐患，而不是一个错误的数值——
+    但它们有三处差异值得记录：
+
+    * 可视化脚本把 ``Gyr_per_H0 = 977.792`` 写死了，而精确值是 977.7922216807891，
+      因此 SED 分支和 EBL 分支运行的宇宙学略有不同；
+    * 二者的求逆查找表分别用了 20,000 和 200,000 个节点；
+    * 二者的距离网格分别用了 8,000 个分段节点和 120,001 个均匀节点。
+
+    这些选择都没有在任何地方写明或论证过。这里的默认值是根据一项收敛性研究选定的，
+    并在下面的常量中写明。
+
+    实例不可变且可哈希，因此可以用作缓存键，也可以传给工作进程。这正是关键所在：
+    原始引擎每个样本都要重新配置 13 个模块级全局变量，之所以安全，
+    只是因为每个 MCMC 工作进程恰好都是独立进程。
+cosmoebl.cosmology.page.DEFAULT_N_TIME_LOOKUP:
+  en: |-
+    Nodes used to invert a(x) = 1/(1+z).
+
+    Measured against a 4e6-node reference at z in {0.1, 1, 1.68, 3, 6, 8.5}:
+
+          5,000 -> 1.0e-06        50,000 -> 9.8e-09   (this default)
+         20,000 -> 6.8e-08       200,000 -> 6.9e-10
+
+    Combined with the distance grid this lands near 1e-8 overall, two orders
+    below anything the data can resolve. An instance costs 0.99 ms to build,
+    which an MCMC over the background pays once per proposal -- see
+    `_time_nodes` for why it is not twice that.
+  zh: |-
+    用于对 a(x) = 1/(1+z) 求逆的节点数。
+
+    以 4e6 个节点的结果为参照，在 z 取 {0.1, 1, 1.68, 3, 6, 8.5} 处实测：
+
+          5,000 -> 1.0e-06        50,000 -> 9.8e-09   (this default)
+         20,000 -> 6.8e-08       200,000 -> 6.9e-10
+
+    与距离网格合起来，总体误差落在 1e-8 附近，比数据能分辨的任何量都低两个数量级。
+    构建一个实例耗时 0.99 ms，对背景做 MCMC 时每个提议点要付一次这个代价——
+    为什么不是两倍，见 `_time_nodes`。
+cosmoebl.cosmology.page.DEFAULT_Z_MAX:
+  en: |-
+    Highest redshift the background is tabulated to.
+
+    The SED, SN and quasar branches reach z ~ 7.5; the EBL tables stop at z = 6.
+    Ten covers everything with room to spare.
+  zh: |-
+    背景制表所到的最高红移。
+
+    SED、超新星和类星体分支最高到 z ~ 7.5；EBL 表止于 z = 6。
+    取 10 足以覆盖全部，并留有充分余量。
+cosmoebl.cosmology.page.PageCosmology:
+  en: |-
+    A PAge background specified by ``(t0, H0, q0)``.
+
+    Parameters
+    ----------
+    t0_gyr
+        Cosmic age today, in Gyr.
+    h0
+        Hubble constant today, in km s^-1 Mpc^-1.
+    q0
+        Present-day deceleration parameter.
+    z_max
+        Highest redshift this instance may be queried at. Queries beyond it
+        raise rather than extrapolate.
+    n_time_lookup, n_distance_grid
+        Resolution of the two internal lookups. The defaults come from the
+        convergence study quoted above; raise them only with a measurement.
+
+    Raises
+    ------
+    ValueError
+        If the parameters are unphysical, or if they give a non-monotonic
+        ``a(x)`` -- which happens for extreme ``(t0, H0, q0)`` combinations and
+        means the expansion history is not invertible, not that the code is
+        wrong.
+  zh: |-
+    由 ``(t0, H0, q0)`` 指定的 PAge 背景。
+
+    参数
+    ----------
+    t0_gyr
+        今天的宇宙年龄，单位 Gyr。
+    h0
+        今天的哈勃常数，单位 km s^-1 Mpc^-1。
+    q0
+        当前减速参数。
+    z_max
+        本实例允许查询的最高红移。超出它的查询会报错，而不是外推。
+    n_time_lookup, n_distance_grid
+        两个内部查找表的分辨率。默认值来自上文引用的收敛性研究；
+        只有在有实测依据时才调高。
+
+    异常
+    ------
+    ValueError
+        参数不符合物理，或给出的 ``a(x)`` 不单调时抛出——后者发生在极端的
+        ``(t0, H0, q0)`` 组合下，意味着该膨胀历史不可求逆，而不是代码有错。
+cosmoebl.cosmology.page.PageCosmology.p_age:
+  en: '``H0 * t0``, dimensionless.'
+  zh: |-
+    ``H0 * t0``，无量纲。
+cosmoebl.cosmology.page.PageCosmology.eta:
+  en: '``1 - (3/2) p_age^2 (1 + q0)``.'
+  zh: |-
+    ``1 - (3/2) p_age^2 (1 + q0)``。
+cosmoebl.cosmology.page.PageCosmology.scale_factor:
+  en: '``a(x)`` for ``x = t/t0``, normalised so ``a(1) = 1``.'
+  zh: |-
+    ``x = t/t0`` 处的 ``a(x)``，归一化使 ``a(1) = 1``。
+cosmoebl.cosmology.page.PageCosmology.hubble_ratio:
+  en: '``H(x) / H0`` for ``x = t/t0``.'
+  zh: |-
+    ``x = t/t0`` 处的 ``H(x) / H0``。
+cosmoebl.cosmology.page.PageCosmology.time_fraction:
+  en: Invert ``a(x) = 1/(1+z)`` and return ``x = t/t0``.
+  zh: |-
+    对 ``a(x) = 1/(1+z)`` 求逆，返回 ``x = t/t0``。

@@ -1,0 +1,689 @@
+---
+/**
+ * The technical roadmap of the method (the paper's Fig. 4), drawn for the web.
+ *
+ * The boxes, their labels and the arrows are the figure's own, in its layout,
+ * so a reader who knows the paper recognises it at once. What the web adds:
+ * pointing at a box lights up everything upstream and downstream of it;
+ * selecting one says what the quantity is and which part of cosmoebl computes
+ * it, with links to its section on the Modules page and its API page; and the
+ * figure can be opened full screen. Colours follow the paper's legend
+ * (observational inputs, intermediate steps, the goal), with the site's amber
+ * marking the EBL chain, as it does everywhere else on the site.
+ *
+ * Layout: boxes are HTML laid over an SVG of the arrows, both in one
+ * 1000 x 670 coordinate system. Boxes are placed in percentages of it and
+ * their text is sized in container units (cqw), so the whole figure scales as
+ * one picture, and KaTeX renders the symbols as ordinary HTML (inside an SVG
+ * foreignObject, Safari misplaces positioned elements, which KaTeX uses for
+ * every sub- and superscript). Nothing needs JavaScript to be read or printed;
+ * the script only adds the highlighting, the descriptions and full screen.
+ */
+import katex from 'katex';
+import { withBase } from '../lib/base';
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-CN';
+
+const W = 1000;
+const H = 670;
+
+type Kind = 'input' | 'step' | 'ebl' | 'goal';
+interface Box {
+  id: string;
+  kind: Kind;
+  /** Centre and size in the 1000 x 670 frame. */
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  /** The figure's label; $...$ is TeX, \n a line break. */
+  label: string;
+  en: string;
+  zh: string;
+  /** Module category and the API pages that compute it. */
+  section: string;
+  api: { name: string; href: string }[];
+}
+
+// The figure's boxes, in reading order (inputs, the cosmology, the SED, the EBL chain).
+const BOXES: Box[] = [
+  {
+    id: 'hz', kind: 'input', cx: 76, cy: 36, w: 140, h: 50,
+    label: '$H(z)$\nmeasurements',
+    en: '32 cosmic-chronometer measurements of the expansion rate. The 15 measurements from Moresco et al. (2020) use their full covariance matrix. The other 17 are treated as independent.',
+    zh: '32 个宇宙学时钟测得的膨胀率。其中 Moresco 等（2020）的 15 个点带完整协方差，其余 17 个按独立测量处理。',
+    section: 'constraints', api: [{ name: 'cosmoebl.likelihood.hz', href: '/api/cosmoebl/likelihood/hz/' }],
+  },
+  {
+    id: 'sn', kind: 'input', cx: 76, cy: 140, w: 140, h: 50,
+    label: 'Pantheon+\nSNe Ia',
+    en: 'The Pantheon+ Type Ia supernova sample includes the 1590 objects with $z_{\\rm HD} \\ge 0.01$. The fit includes their statistical and systematic covariance and jointly fits the absolute magnitude $M_B$.',
+    zh: 'Pantheon+ Ia 型超新星及其统计 + 系统协方差：取 $z_{\\rm HD} \\ge 0.01$ 的 1590 颗，绝对星等 $M_B$ 一同拟合。',
+    section: 'constraints', api: [{ name: 'cosmoebl.likelihood.sn', href: '/api/cosmoebl/likelihood/sn/' }],
+  },
+  {
+    id: 'qso', kind: 'input', cx: 76, cy: 245, w: 140, h: 56,
+    label: 'QSO $L_X - L_{\\rm UV}$\nrelation',
+    en: 'The Lusso et al. (2020) quasars, through the PAge Type-I relation of Wang et al. (2024), $\\log F_X = \\beta + \\gamma \\log F_{\\rm UV} + \\alpha \\ln(5 + z) + (\\gamma - 1)\\log 4\\pi D_L^2$. These observations extend the distance constraints to higher redshifts.',
+    zh: 'Lusso 等（2020）的类星体样本，采用 Wang 等（2024）的 PAge Type-I 关系 $\\log F_X = \\beta + \\gamma \\log F_{\\rm UV} + \\alpha \\ln(5 + z) + (\\gamma - 1)\\log 4\\pi D_L^2$，把距离约束延伸到更高红移。',
+    section: 'constraints', api: [{ name: 'cosmoebl.likelihood.qso', href: '/api/cosmoebl/likelihood/qso/' }],
+  },
+  {
+    id: 'pagec', kind: 'step', cx: 246, cy: 140, w: 150, h: 70,
+    label: 'PAge parameter\nconstraints\n$(t_0, H_0, q_0)$',
+    en: 'The three datasets constrain the PAge parameters: the cosmic age $t_0$, the Hubble constant $H_0$ and the deceleration parameter $q_0$. In the joint fit they are sampled together with the SED parameters rather than fixed.',
+    zh: '三类观测共同约束 PAge 参数：宇宙年龄 $t_0$、哈勃常数 $H_0$ 与减速参数 $q_0$。联合拟合中它们与 SED 参数一起采样，而不是固定。',
+    section: 'constraints',
+    api: [
+      { name: 'cosmoebl.likelihood', href: '/api/cosmoebl/likelihood/' },
+      { name: 'cosmoebl.inference', href: '/api/cosmoebl/inference/' },
+    ],
+  },
+  {
+    id: 'h', kind: 'step', cx: 383, cy: 140, w: 86, h: 46,
+    label: '$H^{\\rm PAge}(z)$',
+    en: 'The expansion history the PAge parameters define, $H/H_0 = 1 + \\tfrac{2}{3p_{\\rm age}}(1 - \\eta x)(1/x - 1)$ with $x = t/t_0$, $p_{\\rm age} = H_0 t_0$. The subsequent calculations depend on cosmology only through this expansion history.',
+    zh: 'PAge 参数确定的膨胀历史，$H/H_0 = 1 + \\tfrac{2}{3p_{\\rm age}}(1 - \\eta x)(1/x - 1)$，其中 $x = t/t_0$，$p_{\\rm age} = H_0 t_0$。后续每一步都只通过它接触宇宙学。',
+    section: 'cosmology', api: [{ name: 'PageCosmology', href: '/api/cosmoebl/cosmology/page/' }],
+  },
+  {
+    id: 'dl', kind: 'step', cx: 478, cy: 140, w: 84, h: 46,
+    label: '$D_L^{\\rm PAge}(z)$',
+    en: 'The luminosity distance of the source, $D_L = (1 + z)\\,c\\int_0^z dz^\\prime / H(z^\\prime)$. It converts the model luminosity to the observed flux, $F = L / 4\\pi D_L^2$.',
+    zh: '源的光度距离 $D_L = (1 + z)\\,c\\int_0^z dz^\\prime / H(z^\\prime)$，把模型发出的光度换算成观测流量 $F = L / 4\\pi D_L^2$。',
+    section: 'cosmology', api: [{ name: 'Cosmology.luminosity_distance', href: '/api/cosmoebl/cosmology/base/' }],
+  },
+  {
+    id: 'params', kind: 'step', cx: 632, cy: 36, w: 260, h: 44,
+    label: '$B,\\ \\delta_D,\\ n_e(\\gamma),\\ R_b,\\ \\delta_{\\rm comp}$',
+    en: 'Emission region: magnetic field $B$, Doppler factor $\\delta_D$ and radius $R_b$.\n\nElectron spectrum: $n_e(\\gamma)$ follows a log-parabolic-power-law (LPPL) distribution, joining a low-energy power law to a curved high-energy branch. Its six parameters are the normalisation $k$, index $s$, curvature $r$, break Lorentz factor $\\gamma_0$ and bounds $\\gamma_{\\min},\\gamma_{\\max}$.\n\nEBL attenuation: $\\delta_{\\rm comp}$ rescales the optical depth as $\\tau_{\\rm eff}=(1+\\delta_{\\rm comp})\\tau_{\\gamma\\gamma}$. Zero retains the baseline; negative values reduce absorption and positive values increase it. Ten parameters are fitted together.',
+    zh: '辐射区：磁场 $B$、多普勒因子 $\\delta_D$ 和半径 $R_b$。\n\n电子能谱：$n_e(\\gamma)$ 采用幂律与对数抛物线连接的 LPPL 分布，低能段为幂律，高能段引入谱弯曲。六个参数分别为归一化 $k$、幂律指数 $s$、曲率 $r$、转折洛伦兹因子 $\\gamma_0$ 及上下限 $\\gamma_{\\min},\\gamma_{\\max}$。\n\nEBL 吸收：$\\delta_{\\rm comp}$ 将光深修正为 $\\tau_{\\rm eff}=(1+\\delta_{\\rm comp})\\tau_{\\gamma\\gamma}$；零值保留基准，负值减弱吸收，正值增强吸收。以上共十个参数一同拟合。',
+    section: 'sed', api: [
+      { name: 'SscParameters', href: '/api/cosmoebl/sed/model/' },
+      { name: 'LogParabolicPowerLaw', href: '/api/cosmoebl/sed/electron/' },
+      { name: 'apply_attenuation (δcomp)', href: '/api/cosmoebl/sed/model/#cosmoebl.sed.model.apply_attenuation' },
+    ],
+  },
+  {
+    id: 'model', kind: 'step', cx: 632, cy: 140, w: 190, h: 56,
+    label: 'PAge + Syn + SSC\n+ EBL modelling',
+    en: 'The model SED: one-zone synchrotron and synchrotron self-Compton emission placed at the PAge distance, then attenuated during propagation by $e^{-(1 + \\delta_{\\rm comp})\\,\\tau_{\\gamma\\gamma}}$.',
+    zh: '模型 SED：单区同步辐射与同步自康普顿辐射，按 PAge 距离换算到地球，再经 $e^{-(1 + \\delta_{\\rm comp})\\,\\tau_{\\gamma\\gamma}}$ 的传播吸收。',
+    section: 'sed',
+    api: [
+      { name: 'intrinsic_sed', href: '/api/cosmoebl/sed/model/' },
+      { name: 'cosmoebl.likelihood.sed', href: '/api/cosmoebl/likelihood/sed/' },
+    ],
+  },
+  {
+    id: 'explain', kind: 'goal', cx: 922, cy: 140, w: 150, h: 64,
+    label: 'Explain BL Lac\nmultiwavelength SEDs',
+    en: 'The joint fit samples all eighteen parameters (three PAge, five supernova/quasar nuisance parameters, nine SSC and $\\delta_{\\rm comp}$) together using MCMC and the joint likelihood of the SED and the three cosmological datasets.',
+    zh: '最终目标：十八个参数（三个 PAge、五个超新星/类星体附加参数、九个 SSC 参数与 $\\delta_{\\rm comp}$）在 SED 与三类宇宙学观测的联合似然上用 MCMC 一起采样。',
+    section: 'joint-fit', api: [{ name: 'cosmoebl.inference', href: '/api/cosmoebl/inference/' }],
+  },
+  {
+    id: 'tau', kind: 'ebl', cx: 632, cy: 245, w: 100, h: 42,
+    label: '$\\tau_{\\gamma\\gamma}(E, z_s)$',
+    en: 'The pair-production optical depth for a photon observed at energy $E$ from a source at redshift $z_s$, integrated along the PAge line of sight, $dl/dz = c / [(1 + z)H(z)]$; with its uncertainty $\\sigma_\\tau$ from the S21 errors.',
+    zh: '红移 $z_s$ 处的源发出、在能量 $E$ 被观测到的光子的对产生光深，沿 PAge 视线积分（$dl/dz = c / [(1 + z)H(z)]$），并附带由 S21 误差传递得到的 $\\sigma_\\tau$。',
+    section: 'ebl', api: [{ name: 'cosmoebl.ebl.opacity', href: '/api/cosmoebl/ebl/opacity/' }],
+  },
+  {
+    id: 'nebl', kind: 'ebl', cx: 632, cy: 318, w: 100, h: 42,
+    label: '$n_{\\rm EBL}(\\epsilon, z)$',
+    en: 'The proper number density of background photons per unit energy at each redshift. These are the target photons for gamma-gamma pair production.',
+    zh: '各红移处背景光子单位能量的固有数密度，即伽马光子遇到的靶光子。',
+    section: 'ebl', api: [{ name: 'cosmoebl.ebl.photon_field', href: '/api/cosmoebl/ebl/photon_field/' }],
+  },
+  {
+    id: 'i', kind: 'ebl', cx: 632, cy: 391, w: 70, h: 42,
+    label: '$I_\\lambda$',
+    en: 'The EBL intensity combines redshifted emission from higher redshifts, integrated using the PAge $|dt/dz|$.',
+    zh: 'EBL 强度：更高红移处全部辐射经红移后的累积，积分用的是 PAge 的 $|dt/dz|$。',
+    section: 'ebl', api: [{ name: 'cosmoebl.ebl.spectrum', href: '/api/cosmoebl/ebl/spectrum/' }],
+  },
+  {
+    id: 'jpage', kind: 'ebl', cx: 632, cy: 462, w: 110, h: 44,
+    label: '$j_\\nu^{\\rm PAge}(\\lambda, z)$',
+    en: 'The S21 luminosity density rescaled to the PAge cosmology.',
+    zh: '换算到 PAge 宇宙学下的 S21 光度密度。',
+    section: 'ebl', api: [{ name: 'rescale_to_cosmology', href: '/api/cosmoebl/ebl/luminosity_density/' }],
+  },
+  {
+    id: 's21', kind: 'ebl', cx: 632, cy: 545, w: 250, h: 70,
+    label: 'S21 EBL recalibration and\n$\\gamma\\gamma$ optical-depth calculation\nin PAge cosmology',
+    en: 'Each S21 redshift bin is rescaled from the fiducial ΛCDM cosmology to PAge using $(D_L^{\\rm PAge}/D_L^{\\rm fid})^2\\,\\Delta V_C^{\\rm fid}/\\Delta V_C^{\\rm PAge}$. The S21 errors are propagated through the calculation to $\\sigma_\\tau$ by exact linear response.',
+    zh: 'S21 的每个红移区间按 $(D_L^{\\rm PAge}/D_L^{\\rm fid})^2\\,\\Delta V_C^{\\rm fid}/\\Delta V_C^{\\rm PAge}$ 从基准 ΛCDM 换算到 PAge，S21 的误差以精确线性响应沿整条链传递到 $\\sigma_\\tau$。',
+    section: 'ebl',
+    api: [
+      { name: 'cosmoebl.ebl.luminosity_density', href: '/api/cosmoebl/ebl/luminosity_density/' },
+      { name: 'cosmoebl.ebl.uncertainty', href: '/api/cosmoebl/ebl/uncertainty/' },
+    ],
+  },
+  {
+    id: 'dlv', kind: 'step', cx: 383, cy: 545, w: 146, h: 50,
+    label: '$D_L^{\\rm PAge}(z),\\ \\Delta V_{C,b}$',
+    en: 'The luminosity distance and the comoving volume of each S21 redshift bin $b$ under PAge. These are the two geometric quantities used to derive luminosity density.',
+    zh: 'PAge 下的光度距离与 S21 各红移区间 $b$ 的共动体积：推导光度密度时用到的两个几何因子。',
+    section: 'ebl', api: [{ name: 'Cosmology.comoving_shell_volume', href: '/api/cosmoebl/cosmology/base/' }],
+  },
+  {
+    id: 'jfid', kind: 'input', cx: 632, cy: 636, w: 250, h: 44,
+    label: '$j_\\nu^{\\rm fid}(\\lambda, z)$ and $\\sigma_{j_\\nu}^{\\rm fid}(\\lambda, z)$',
+    en: 'The comoving luminosity density of galaxies measured by Saldaña-López et al. (2021) in 15 redshift bins, with its uncertainty, derived under flat ΛCDM ($H_0 = 70$, $\\Omega_m = 0.3$). The tables are included with the package.',
+    zh: 'Saldaña-López 等（2021）在 15 个红移区间测得的星系共动光度密度及其误差，在平直 ΛCDM（$H_0 = 70$，$\\Omega_m = 0.3$）下导出。这些表随软件包分发。',
+    section: 'ebl', api: [{ name: 'cosmoebl.data', href: '/api/cosmoebl/data/' }],
+  },
+];
+
+// Localise prose labels while sharing the diagram geometry and mathematical symbols.
+const LABELS_ZH: Record<string, string> = {
+  hz: '$H(z)$\n观测数据',
+  sn: 'Pantheon+\nIa 型超新星',
+  qso: '类星体\n$L_X - L_{\\rm UV}$ 关系',
+  pagec: 'PAge 参数\n约束\n$(t_0, H_0, q_0)$',
+  model: 'PAge + Syn + SSC\n+ EBL 建模',
+  explain: '解释 BL Lac\n多波段 SED',
+  s21: 'PAge 宇宙学下的\nS21 EBL 重标定与\n$\\gamma\\gamma$ 光深计算',
+  jfid: '$j_\\nu^{\\rm fid}(\\lambda, z)$ 与 $\\sigma_{j_\\nu}^{\\rm fid}(\\lambda, z)$',
+};
+const boxLabel = (box: Box) => zh ? (LABELS_ZH[box.id] ?? box.label) : box.label;
+
+const byId = Object.fromEntries(BOXES.map((box) => [box.id, box]));
+const L = (id: string, dy = 0): [number, number] => [byId[id].cx - byId[id].w / 2, byId[id].cy + dy];
+const R = (id: string, dy = 0): [number, number] => [byId[id].cx + byId[id].w / 2, byId[id].cy + dy];
+const T = (id: string, dx = 0): [number, number] => [byId[id].cx + dx, byId[id].cy - byId[id].h / 2];
+const B = (id: string, dx = 0): [number, number] => [byId[id].cx + dx, byId[id].cy + byId[id].h / 2];
+const corner = (id: string): [number, number] => [byId[id].cx + byId[id].w / 2, byId[id].cy + byId[id].h / 2];
+
+/** The figure's arrows, each a polyline ending in an arrowhead. */
+const EDGES: { from: string; to: string; points: [number, number][] }[] = [
+  { from: 'hz', to: 'pagec', points: [R('hz'), [246, 36], T('pagec')] },
+  { from: 'sn', to: 'pagec', points: [R('sn'), L('pagec')] },
+  { from: 'qso', to: 'pagec', points: [R('qso'), [246, 245], B('pagec')] },
+  { from: 'pagec', to: 'h', points: [R('pagec'), L('h')] },
+  { from: 'h', to: 'dl', points: [R('h'), L('dl')] },
+  { from: 'dl', to: 'model', points: [R('dl'), L('model')] },
+  { from: 'params', to: 'model', points: [B('params'), T('model')] },
+  { from: 'model', to: 'explain', points: [R('model'), L('explain')] },
+  { from: 'h', to: 'tau', points: [[corner('h')[0], corner('h')[1] - 5], L('tau')] },
+  { from: 'h', to: 'i', points: [corner('h'), L('i')] },
+  { from: 'h', to: 'dlv', points: [B('h'), T('dlv')] },
+  { from: 'dlv', to: 's21', points: [R('dlv'), L('s21')] },
+  { from: 'jfid', to: 's21', points: [T('jfid'), B('s21')] },
+  { from: 's21', to: 'jpage', points: [T('s21'), B('jpage')] },
+  { from: 'jpage', to: 'i', points: [T('jpage'), B('i')] },
+  { from: 'i', to: 'nebl', points: [T('i'), B('nebl')] },
+  { from: 'nebl', to: 'tau', points: [T('nebl'), B('tau')] },
+  { from: 'tau', to: 'model', points: [T('tau'), B('model')] },
+];
+
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Text with $...$ rendered by KaTeX and \n as line breaks. */
+const rich = (text: string) =>
+  text
+    .split(/(\$[^$]+\$)/)
+    .map((part) =>
+      part.startsWith('$') && part.endsWith('$') && part.length > 1
+        ? katex.renderToString(part.slice(1, -1), { output: 'htmlAndMathml', throwOnError: true })
+        : escape(part).replace(/\n/g, '<br />'),
+    )
+    .join('');
+
+const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+const path = (points: [number, number][]) => points.map(([x, y], k) => `${k === 0 ? 'M' : 'L'}${x} ${y}`).join(' ');
+
+const T_ = zh
+  ? {
+      caption:
+        'PAge 宇宙学背景下 BL Lac 多波段 SED 建模的技术路线（论文图 4）。绿色为外部输入的观测数据，灰色为中间过程（PAge 参数约束、宇宙学几何量计算、S21 EBL 重标定与 γγ 光深计算），蓝色为最终目标。琥珀色左边线标出 EBL 计算链。',
+      hint: '指向任一方框可看到它的上下游；选中后在下方显示它是什么、由哪部分代码计算。',
+      legend: ['观测输入', '计算步骤', 'EBL 计算链', '最终目标'],
+      edge: 'MCMC 联合\n似然拟合',
+      fullscreen: '全屏查看',
+      exit: '退出全屏',
+      original: '论文原图（PDF）',
+      module: '所在模块',
+      code: '实现代码',
+      moduleNames: { cosmology: 'PAge 宇宙学', constraints: '宇宙学约束', ebl: 'EBL 重标定与光深', sed: '同步 + SSC 辐射', 'joint-fit': '联合 MCMC 拟合' } as Record<string, string>,
+    }
+  : {
+      caption:
+        'Technical roadmap of BL Lac multiwavelength SED modelling in the PAge cosmology (Fig. 4 of the paper). Green: external observational inputs. Grey: intermediate steps, the PAge parameter constraints, the cosmological distances and volumes, the S21 EBL recalibration and the γγ optical depth. Blue: the final goal. The amber edge marks the EBL chain.',
+      hint: 'Hover over a box to highlight its inputs and outputs. Select it to read an explanation and find the relevant code below.',
+      legend: ['Observational input', 'Calculation', 'EBL calculation', 'Goal'],
+      edge: 'MCMC with joint\nlikelihood fitting',
+      fullscreen: 'Full screen',
+      exit: 'Exit full screen',
+      original: 'Original figure (PDF)',
+      module: 'Module',
+      code: 'Computed by',
+      moduleNames: { cosmology: 'PAge cosmology', constraints: 'Cosmological constraints', ebl: 'EBL recalibration and opacity', sed: 'Synchrotron + SSC emission', 'joint-fit': 'Joint MCMC fit' } as Record<string, string>,
+    };
+const [edgeX, edgeY] = [(R('model')[0] + L('explain')[0]) / 2, byId.model.cy - 12];
+---
+
+<figure class="ce-rm not-content" data-roadmap>
+  <div class="ce-rm__bar">
+    <ul class="ce-rm__legend">
+      <li><span class="ce-rm__chip ce-rm__chip--input"></span>{T_.legend[0]}</li>
+      <li><span class="ce-rm__chip ce-rm__chip--step"></span>{T_.legend[1]}</li>
+      <li><span class="ce-rm__chip ce-rm__chip--ebl"></span>{T_.legend[2]}</li>
+      <li><span class="ce-rm__chip ce-rm__chip--goal"></span>{T_.legend[3]}</li>
+    </ul>
+    <div class="ce-rm__tools ce-web-only">
+      <a href={withBase('/downloads/cosmoebl-roadmap-fig4.pdf')} download>{T_.original}</a>
+      <button type="button" class="ce-btn ce-btn--quiet" data-rm-fullscreen data-enter={T_.fullscreen} data-exit={T_.exit}>
+        {T_.fullscreen}
+      </button>
+    </div>
+  </div>
+  <div class="ce-rm__scroll">
+    <div class="ce-rm__canvas" style={`aspect-ratio: ${W} / ${H}`}>
+      <svg class="ce-rm__edges" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <defs>
+          <marker id={`ce-rm-arrow-${lang}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" class="ce-rm__head" />
+          </marker>
+          <marker id={`ce-rm-arrow-on-${lang}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" class="ce-rm__head ce-rm__head--on" />
+          </marker>
+        </defs>
+        {
+          EDGES.map((edge) => (
+            <path
+              class="ce-rm__edge"
+              data-from={edge.from}
+              data-to={edge.to}
+              d={path(edge.points)}
+              style={`--rm-head: url(#ce-rm-arrow-${lang}); --rm-head-on: url(#ce-rm-arrow-on-${lang})`}
+            />
+          ))
+        }
+      </svg>
+      <p
+        class="ce-rm__edge-label"
+        style={`left: ${pct(edgeX, W)}; top: ${pct(edgeY, H)}`}
+        set:html={escape(T_.edge).replace(/\n/g, '<br />')}
+      />
+      {
+        BOXES.map((box) => (
+          <button
+            type="button"
+            class={`ce-rm__node ce-rm__node--${box.kind}`}
+            data-id={box.id}
+            aria-controls={`ce-rm-info-${lang}`}
+            style={`left: ${pct(box.cx - box.w / 2, W)}; top: ${pct(box.cy - box.h / 2, H)}; width: ${pct(box.w, W)}; height: ${pct(box.h, H)}`}
+          >
+            <span set:html={rich(boxLabel(box))} />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption>
+    <span>{T_.caption}</span>
+    <span class="ce-web-only"> {T_.hint}</span>
+  </figcaption>
+  <div class="ce-rm__info ce-web-only" id={`ce-rm-info-${lang}`} aria-live="polite" data-rm-info></div>
+  {
+    BOXES.map((box) => (
+      <template data-rm-for={box.id}>
+        <p class="ce-rm__info-title" set:html={rich(boxLabel(box).replace(/\n/g, ' '))} />
+        {(zh ? box.zh : box.en).split('\n\n').map((paragraph) => <p set:html={rich(paragraph)} />)}
+        <p class="ce-rm__info-links">
+          <span>
+            {T_.module}: {T_.moduleNames[box.section]}
+          </span>
+          <span>
+            {T_.code}:{' '}
+            {box.api.map((item, k) => (
+              <>
+                {k > 0 && ', '}
+                <a href={withBase(zh ? `/zh-cn${item.href}` : item.href)}>
+                  <code>{item.name}</code>
+                </a>
+              </>
+            ))}
+          </span>
+        </p>
+      </template>
+    ))
+  }
+</figure>
+
+<style>
+  .ce-rm {
+    --rm-input-bg: #e3f1e7;
+    --rm-input-line: #6aa57e;
+    --rm-goal-bg: var(--ce-accent);
+    --rm-goal-ink: #ffffff;
+    margin: 1.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  :global(:root:not([data-theme='light'])) .ce-rm {
+    --rm-input-bg: rgb(106 165 126 / 0.16);
+    --rm-input-line: #5f9a73;
+    --rm-goal-ink: #0c141b;
+  }
+  .ce-rm__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+  .ce-rm__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ce-rm__legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .ce-rm__chip {
+    width: 0.95rem;
+    height: 0.65rem;
+    border: 1px solid var(--sl-color-gray-4);
+  }
+  .ce-rm__chip--input {
+    background: var(--rm-input-bg);
+    border-color: var(--rm-input-line);
+  }
+  .ce-rm__chip--step {
+    background: var(--sl-color-gray-6);
+  }
+  .ce-rm__chip--ebl {
+    background: var(--sl-color-gray-6);
+    border-left: 3px solid var(--ce-amber);
+  }
+  .ce-rm__chip--goal {
+    background: var(--rm-goal-bg);
+    border-color: var(--rm-goal-bg);
+  }
+  .ce-rm a,
+  .ce-rm__info :global(a) {
+    color: var(--sl-color-text-accent);
+  }
+  .ce-rm__tools {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--sl-text-sm);
+  }
+
+  /* Narrow screens scroll the figure sideways rather than shrink its text away. */
+  .ce-rm__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--ce-radius);
+    background: var(--ce-plot-bg);
+  }
+  .ce-rm__canvas {
+    position: relative;
+    min-width: 40rem;
+    container-type: inline-size;
+    margin: 1.2cqw 1.2cqw;
+  }
+  .ce-rm__edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ce-rm__edge {
+    fill: none;
+    stroke: var(--sl-color-gray-3);
+    stroke-width: 1.6;
+    marker-end: var(--rm-head);
+    transition: stroke 0.15s, opacity 0.15s;
+  }
+  .ce-rm__head {
+    fill: var(--sl-color-gray-3);
+  }
+  .ce-rm__head--on {
+    fill: var(--ce-accent);
+  }
+  .ce-rm__edge-label {
+    position: absolute;
+    margin: 0;
+    transform: translate(-50%, -100%);
+    font-size: 1.35cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ce-rm__node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.4cqw;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.3cqw;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 1.65cqw;
+    font-weight: 600;
+    line-height: 1.22;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .ce-rm__node :global(.katex) {
+    font-size: 1.08em;
+  }
+  .ce-rm__node--input {
+    background: var(--rm-input-bg);
+    border-color: var(--rm-input-line);
+  }
+  .ce-rm__node--ebl {
+    border-left: 0.35cqw solid var(--ce-amber);
+  }
+  .ce-rm__node--goal {
+    background: var(--rm-goal-bg);
+    border-color: var(--rm-goal-bg);
+    color: var(--rm-goal-ink);
+  }
+  .ce-rm__node:focus-visible {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: 2px;
+  }
+  .ce-rm__node[aria-pressed='true'] {
+    box-shadow: 0 0 0 0.3cqw var(--ce-accent-soft);
+    border-color: var(--ce-accent);
+  }
+
+  /* While a box is pointed at or selected, everything off its paths recedes. */
+  .ce-rm.is-tracing .ce-rm__node:not(.is-on) {
+    opacity: 0.32;
+  }
+  .ce-rm.is-tracing .ce-rm__edge:not(.is-on) {
+    opacity: 0.22;
+  }
+  .ce-rm.is-tracing .ce-rm__edge.is-on {
+    stroke: var(--ce-accent);
+    stroke-width: 2.2;
+    marker-end: var(--rm-head-on);
+  }
+
+  .ce-rm figcaption {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    line-height: 1.55;
+  }
+  .ce-rm__info {
+    min-height: 7.5rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--ce-accent);
+    background: var(--sl-color-gray-6);
+    font-size: var(--sl-text-sm);
+  }
+  .ce-rm__info:empty {
+    display: none;
+  }
+  .ce-rm__info :global(p) {
+    margin: 0 0 0.45rem;
+  }
+  .ce-rm__info :global(.ce-rm__info-title) {
+    font-family: var(--ce-font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .ce-rm__info :global(.ce-rm__info-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+
+  /* Full screen: the browser's, or a fixed overlay where it has none. */
+  .ce-rm:fullscreen,
+  .ce-rm.is-expanded {
+    padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
+    background: var(--sl-color-black);
+    overflow: auto;
+    justify-content: safe center;
+  }
+  .ce-rm.is-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    margin: 0;
+  }
+  /* A fixed-height column would otherwise squeeze the figure and clip its foot. */
+  .ce-rm:fullscreen > *,
+  .ce-rm.is-expanded > * {
+    flex-shrink: 0;
+  }
+  .ce-rm:fullscreen .ce-rm__scroll,
+  .ce-rm.is-expanded .ce-rm__scroll {
+    max-width: calc((100vh - 13rem) * 1000 / 670);
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  @media print {
+    .ce-rm__scroll {
+      overflow: visible;
+      break-inside: avoid;
+    }
+    .ce-rm__canvas {
+      min-width: 0;
+    }
+    .ce-rm__node {
+      cursor: default;
+    }
+  }
+</style>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-roadmap]')) {
+    const nodes = [...figure.querySelectorAll<HTMLButtonElement>('.ce-rm__node')];
+    const edges = [...figure.querySelectorAll<SVGPathElement>('.ce-rm__edge')];
+    const info = figure.querySelector<HTMLElement>('[data-rm-info]');
+    const toggle = figure.querySelector<HTMLButtonElement>('[data-rm-fullscreen]');
+
+    const next = new Map<string, string[]>();
+    const prev = new Map<string, string[]>();
+    for (const edge of edges) {
+      const { from = '', to = '' } = edge.dataset;
+      next.set(from, [...(next.get(from) ?? []), to]);
+      prev.set(to, [...(prev.get(to) ?? []), from]);
+    }
+    const reach = (start: string, links: Map<string, string[]>) => {
+      const seen = new Set<string>();
+      const stack = [...(links.get(start) ?? [])];
+      while (stack.length > 0) {
+        const id = stack.pop()!;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        stack.push(...(links.get(id) ?? []));
+      }
+      return seen;
+    };
+
+    let selected: string | null = null;
+    /** Light the box, everything it depends on and everything that depends on it. */
+    const trace = (id: string | null) => {
+      figure.classList.toggle('is-tracing', id !== null);
+      if (id === null) return;
+      const up = reach(id, prev);
+      const down = reach(id, next);
+      for (const node of nodes) {
+        const own = node.dataset.id!;
+        node.classList.toggle('is-on', own === id || up.has(own) || down.has(own));
+      }
+      for (const edge of edges) {
+        const { from = '', to = '' } = edge.dataset;
+        const onUpstream = up.has(from) && (to === id || up.has(to));
+        const onDownstream = down.has(to) && (from === id || down.has(from));
+        edge.classList.toggle('is-on', onUpstream || onDownstream);
+      }
+    };
+    const select = (id: string) => {
+      selected = selected === id ? null : id;
+      for (const node of nodes) node.setAttribute('aria-pressed', String(node.dataset.id === selected));
+      if (info) {
+        info.replaceChildren();
+        const template = figure.querySelector<HTMLTemplateElement>(`template[data-rm-for="${selected}"]`);
+        if (selected && template) info.append(template.content.cloneNode(true));
+      }
+      trace(selected);
+    };
+
+    for (const node of nodes) {
+      node.setAttribute('aria-pressed', 'false');
+      node.addEventListener('pointerenter', () => trace(node.dataset.id!));
+      node.addEventListener('pointerleave', () => trace(selected));
+      node.addEventListener('focus', () => trace(node.dataset.id!));
+      node.addEventListener('blur', () => trace(selected));
+      node.addEventListener('click', () => select(node.dataset.id!));
+    }
+
+    const expanded = () => document.fullscreenElement === figure || figure.classList.contains('is-expanded');
+    const label = () => {
+      if (toggle) toggle.textContent = expanded() ? toggle.dataset.exit! : toggle.dataset.enter!;
+    };
+    toggle?.addEventListener('click', async () => {
+      if (expanded()) {
+        if (document.fullscreenElement === figure) await document.exitFullscreen();
+        figure.classList.remove('is-expanded');
+      } else if (figure.requestFullscreen) {
+        await figure.requestFullscreen().catch(() => figure.classList.add('is-expanded'));
+      } else {
+        figure.classList.add('is-expanded');
+      }
+      label();
+    });
+    document.addEventListener('fullscreenchange', label);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && figure.classList.contains('is-expanded')) {
+        figure.classList.remove('is-expanded');
+        label();
+      }
+    });
+  }
+</script>

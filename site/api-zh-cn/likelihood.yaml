@@ -1,0 +1,539 @@
+cosmoebl.likelihood:
+  en: |-
+    Composable per-dataset likelihoods (SED, H(z), supernovae, quasars) joined by `JointLikelihood`.
+
+    One class per dataset, combined by `JointLikelihood`. Keeping them
+    separate is what makes ablations ("drop the quasars", "swap the EBL model",
+    "use LCDM instead of PAge") a matter of configuration rather than editing.
+
+    The SED term additionally needs an opacity source -- either the exact chain or
+    the emulator -- so that "how much does the emulator cost us?" is a measurement
+    rather than an argument.
+  zh: |-
+    按数据集拆分、可自由组合的似然（SED、H(z)、超新星、类星体），由 `JointLikelihood` 合并。
+
+    每个数据集一个类，由 `JointLikelihood` 组合。正因为它们彼此分开，
+    消融实验（「去掉类星体」「换一个 EBL 模型」「用 ΛCDM 代替 PAge」）
+    才只是改配置的事，而不必改代码。
+
+    SED 项另外需要一个光深来源——精确链或仿真器——这样
+    「仿真器让我们损失多少？」就成了可以测量的问题，而不是争论的话题。
+cosmoebl.likelihood.base:
+  en: |-
+    Composable likelihoods over a shared background cosmology.
+
+    Each dataset owns its own loading, covariance handling and chi-square, and
+    declares which nuisance parameters it needs beyond the cosmology.
+    `JointLikelihood` adds them up.
+
+    That composability is the point. In the original code the four datasets were
+    welded into one function reading four module-level globals, so "drop the
+    quasars", "use LCDM instead of PAge" or "swap the EBL model" all meant editing
+    the likelihood. Here they are arguments:
+
+        JointLikelihood([hubble, supernovae])              # cosmology only
+        JointLikelihood([hubble, supernovae, quasars, sed])
+
+    Every component returns a `LogLikelihood` carrying its chi-square and
+    point count alongside the log-probability, because a joint fit that goes wrong
+    usually goes wrong in one term, and a single summed number cannot say which.
+  zh: |-
+    可组合的似然，共享同一个背景宇宙学。
+
+    每个数据集自己负责加载、协方差处理和卡方，
+    并声明除宇宙学之外它还需要哪些附加参数。
+    `JointLikelihood` 把它们相加。
+
+    关键就在这种可组合性。在原始代码里，四个数据集被焊死在一个函数中，
+    读取四个模块级全局变量，所以「去掉类星体」「用 ΛCDM 代替 PAge」
+    或「换一个 EBL 模型」都意味着要改似然函数。在这里它们只是参数：
+
+        JointLikelihood([hubble, supernovae])              # cosmology only
+        JointLikelihood([hubble, supernovae, quasars, sed])
+
+    每个组成部分都返回一个 `LogLikelihood`，除对数概率外还带着它的卡方和点数，
+    因为联合拟合出问题时通常只出在某一项上，而单个求和后的数字说不出是哪一项。
+cosmoebl.likelihood.base.LogLikelihood:
+  en: One dataset's contribution, with enough context to diagnose it.
+  zh: 单个数据集的贡献，附带足以诊断它的上下文。
+cosmoebl.likelihood.base.LogLikelihood.rejected:
+  en: |-
+    A parameter point this dataset cannot be evaluated at.
+
+    Carries the reason: a sampler that stalls is usually being rejected for
+    one specific cause, and ``-inf`` alone never says which.
+  zh: |-
+    本数据集无法在其上求值的参数点。
+
+    它记录原因：采样器停滞不前时，通常是在因某一个特定原因被拒，
+    而单凭 ``-inf`` 永远说不出是哪个原因。
+cosmoebl.likelihood.base.Likelihood:
+  en: What every dataset term looks like from the outside.
+  zh: 每个数据集项对外呈现的统一形态。
+cosmoebl.likelihood.base.Likelihood.name:
+  en: Short identifier, used as the key in a joint result.
+  zh: 简短标识符，用作联合结果中的键。
+cosmoebl.likelihood.base.Likelihood.parameter_names:
+  en: Nuisance parameters this term needs, beyond the cosmology.
+  zh: 本项在宇宙学之外还需要的附加参数。
+cosmoebl.likelihood.base.Likelihood.n_points:
+  en: Observations entering the chi-square.
+  zh: 进入卡方的观测数。
+cosmoebl.likelihood.base.JointLikelihood:
+  en: The sum of several dataset terms over one cosmology.
+  zh: 同一宇宙学下若干数据集项之和。
+cosmoebl.likelihood.base.JointLikelihood.parameter_names:
+  en: Union of what the components need, in first-seen order.
+  zh: 各组成部分所需参数的并集，按首次出现的顺序排列。
+cosmoebl.likelihood.base.JointLikelihood.evaluate:
+  en: |-
+    Return the total log-likelihood and every term that made it up.
+
+    Evaluation stops at the first rejection: the terms are summed, so once
+    one is ``-inf`` the total is settled, and the remaining ones can be
+    expensive.
+  zh: |-
+    返回总对数似然，以及构成它的每一项。
+
+    求值在第一次被拒时停止：各项是相加的，一旦某项为 ``-inf``，
+    总和就已确定，而剩下的项计算起来可能很昂贵。
+cosmoebl.likelihood.hz:
+  en: |-
+    Cosmic-chronometer H(z) likelihood: 32 points, with the Moresco covariance where it applies.
+
+    Thirty-two points, split by provenance rather than by convenience: the
+    fifteen from Moresco et al. share stellar-population systematics and carry a
+    covariance built from them, while the other seventeen are independent
+    measurements and use their quoted errors alone.
+
+        chi2 = sum_i (dH_i / sigma_i)^2  +  dH^T C_Moresco^-1 dH
+
+    The split matters. Treating all thirty-two as independent understates the
+    Moresco errors, and applying the covariance to all of them overstates the
+    others'. The counts are asserted on load, because a mis-parsed Reference
+    column would silently move points between the two treatments.
+
+    This term needs no nuisance parameters: H(z) constrains the expansion history
+    directly.
+  zh: |-
+    宇宙学时钟 H(z) 似然：32 个点，在适用处使用 Moresco 协方差。
+
+    32 个点按溯源划分，而不是图方便：Moresco 等的 15 个点
+    共享恒星族系统误差，带有由这些系统误差构建的协方差；
+    其余 17 个是独立测量，只用各自给出的误差。
+
+        chi2 = sum_i (dH_i / sigma_i)^2  +  dH^T C_Moresco^-1 dH
+
+    这种划分很重要。把 32 个点全当作独立测量，会低估 Moresco 的误差；
+    把协方差套用到所有点上，又会高估其余点的误差。加载时会断言各组计数，
+    因为 Reference 列一旦解析出错，就会悄无声息地把点从一种处理挪到另一种。
+
+    本项不需要附加参数：H(z) 直接约束膨胀历史。
+cosmoebl.likelihood.hz.DEFAULT_MORESCO_COMPONENTS:
+  en: |-
+    Systematic components summed into the Moresco covariance.
+
+    The published table also carries `slib` (stellar library) and `sps`
+    (population-synthesis model), which the original analysis left out; only
+    the diagonal, the initial-mass-function term and the "SPS other" term are
+    included. Kept as a default argument so the choice is visible and can be
+    varied, rather than being a constant nobody notices.
+  zh: |-
+    计入 Moresco 协方差的系统误差分量。
+
+    发表的表中还有 `slib`（恒星库）和 `sps`（星族合成模型），
+    原始分析没有纳入它们；这里只包含对角项、初始质量函数项和「SPS other」项。
+    之所以做成默认参数，是为了让这一选择看得见、可以改动，
+    而不是成为一个没人注意的常量。
+cosmoebl.likelihood.hz.build_moresco_covariance:
+  en: |-
+    Diagonal statistical errors plus fully correlated systematic terms.
+
+    Each systematic is quoted as a percentage of ``H`` at a given redshift and
+    is taken to move every point together, so it enters as an outer product
+    ``s s^T`` rather than on the diagonal.
+  zh: |-
+    对角统计误差，加上完全相关的系统误差项。
+
+    每项系统误差都以给定红移处 ``H`` 的百分比给出，并假定它让所有点一起移动，
+    因此它以外积 ``s s^T`` 的形式计入，而不是放在对角线上。
+cosmoebl.likelihood.hz.HubbleData:
+  en: The 32 measurements, already split by treatment.
+  zh: 32 个测量，已按处理方式分好组。
+cosmoebl.likelihood.hz.load_hubble_data:
+  en: Read the H(z) compilation and build the Moresco covariance.
+  zh: 读取 H(z) 汇编表并构建 Moresco 协方差。
+cosmoebl.likelihood.hz.HubbleLikelihood:
+  en: Gaussian in H(z), with the Moresco subset correlated.
+  zh: 对 H(z) 取高斯似然，Moresco 子集内部相关。
+cosmoebl.likelihood.io:
+  en: |-
+    Finding and conditioning the observational data files.
+
+    Explicit paths and local catalogues take precedence over the versioned data
+    bundled with the package. The search order lives here once.
+  zh: |-
+    查找并整理观测数据文件。
+
+    明确指定的路径和本地星表优先于软件包附带的版本化数据。搜索顺序在此统一定义。
+cosmoebl.likelihood.io.DATA_SEARCH_DIRECTORIES:
+  en: Where a data file is looked for, relative to the search root, in order.
+  zh: 查找数据文件的目录，相对于搜索根目录，按先后顺序排列。
+cosmoebl.likelihood.io.resolve_data_file:
+  en: Locate a catalogue by name, or explain where it was looked for.
+  zh: 按名称定位星表；找不到时说明在哪些地方找过。
+cosmoebl.likelihood.io.invert_covariance:
+  en: |-
+    Invert a symmetric covariance and report how well it went.
+
+    A chi-square built on a badly conditioned inverse is wrong in a way that
+    produces plausible numbers, so the conditioning is measured and returned
+    rather than assumed. Falls back to a pseudo-inverse only when the direct
+    inverse fails outright.
+  zh: |-
+    对对称协方差矩阵求逆，并报告求逆的效果。
+
+    基于病态逆矩阵算出的卡方是错的，而且错得能给出看似合理的数字，
+    所以矩阵的病态程度要实测并返回，而不是想当然。
+    只有当直接求逆彻底失败时，才退回到伪逆。
+cosmoebl.likelihood.qso:
+  en: |-
+    Quasars as standardisable candles through the L_X - L_UV relation.
+
+    X-ray and ultraviolet luminosities of quasars follow a non-linear relation.
+    Because the slope is not one, the relation between the *fluxes* carries the
+    luminosity distance and can be turned into a distance indicator -- one that
+    reaches z ~ 7, well beyond where supernovae stop.
+
+    In flux form, with the Type-I three-dimensional relation that adds a redshift
+    term:
+
+        log10 F_X = beta + gamma log10 F_UV + alpha ln(a_bar + z)
+                    + (gamma - 1) log10(4 pi D_L^2)
+
+    The distance enters only through ``gamma - 1``. A relation with unit slope
+    would carry no cosmological information at all, and the constraint weakens as
+    ``gamma`` approaches one -- worth remembering when reading how well this term
+    does.
+
+    The likelihood is D'Agostini's, for a relation with scatter and errors on both
+    variables:
+
+        s_i^2 = delta^2 + sigma_{log F_X,i}^2 + gamma^2 sigma_{log F_UV,i}^2
+
+    Because ``s_i`` depends on the fitted ``delta`` and ``gamma``, the Gaussian
+    normalisation is *not* constant and has to be carried:
+
+        ln L = -0.5 sum_i [ residual_i^2 / s_i^2 + ln(2 pi s_i^2) ]
+
+    Dropping it would push the fit towards ever larger scatter.
+  zh: |-
+    通过 L_X - L_UV 关系把类星体用作可标准化烛光。
+
+    类星体的 X 射线光度与紫外光度遵循一个非线性关系。由于斜率不等于一，
+    *流量* 之间的关系中带有光度距离，可以转化为距离指标——
+    它能达到 z ~ 7，远超超新星所及的范围。
+
+    写成流量形式，并采用增加了红移项的 Type-I 三维关系：
+
+        log10 F_X = beta + gamma log10 F_UV + alpha ln(a_bar + z)
+                    + (gamma - 1) log10(4 pi D_L^2)
+
+    距离只通过 ``gamma - 1`` 进入。斜率为一的关系完全不携带宇宙学信息，
+    而且 ``gamma`` 越接近一，约束越弱——看这一项的约束效果时值得记住这一点。
+
+    似然采用 D'Agostini 的形式，适用于带弥散、两个变量都有误差的关系：
+
+        s_i^2 = delta^2 + sigma_{log F_X,i}^2 + gamma^2 sigma_{log F_UV,i}^2
+
+    由于 ``s_i`` 依赖拟合的 ``delta`` 和 ``gamma``，高斯归一化 *不是* 常数，
+    必须保留：
+
+        ln L = -0.5 sum_i [ residual_i^2 / s_i^2 + ln(2 pi s_i^2) ]
+
+    去掉它会把拟合推向越来越大的弥散。
+cosmoebl.likelihood.qso.DEFAULT_A_BAR:
+  en: The offset in the `ln(a_bar + z)` evolution term of the Type-I relation.
+  zh: Type-I 关系的演化项 `ln(a_bar + z)` 中的偏移量。
+cosmoebl.likelihood.qso.QuasarData:
+  en: 'A quasar sample: redshifts and UV and X-ray log fluxes with their uncertainties.'
+  zh: 类星体样本：红移，以及紫外与 X 射线对数流量及其误差。
+cosmoebl.likelihood.qso.load_quasar_data:
+  en: Read the Lusso et al. (2020) quasar sample.
+  zh: 读取 Lusso 等（2020）的类星体样本。
+cosmoebl.likelihood.qso.QuasarLikelihood:
+  en: D'Agostini likelihood for the Type-I three-dimensional relation.
+  zh: Type-I 三维关系的 D'Agostini 似然。
+cosmoebl.likelihood.sed:
+  en: |-
+    The BL Lac SED likelihood: an intrinsic one-zone Syn+SSC spectrum attenuated by exp(-tau).
+
+    The model is an intrinsic one-zone Syn+SSC spectrum attenuated in transit:
+
+        F_model = F_int(theta_SSC) exp[-(1 + delta_comp) tau(E, z)]
+
+    and the variance carries two independent contributions -- the quoted flux
+    errors, and the S21 luminosity-density uncertainty propagated through the
+    opacity:
+
+        s_i^2 = sigma_obs,i^2 + (F_model,i sigma_tau,eff,i)^2
+        ln L  = -0.5 sum_i [ (F_obs,i - F_model,i)^2 / s_i^2 + ln(2 pi s_i^2) ]
+
+    The second term follows from first-order propagation through
+    ``F = F_int exp(-tau)``, where ``|dF/dtau| = F``. Because ``s_i`` depends on
+    the model, the Gaussian normalisation is not constant and has to be carried.
+
+    Where tau comes from
+    --------------------
+    The opacity is supplied by an `OpacitySource`, so the same likelihood
+    runs against the exact chain or the emulator without knowing which. That is
+    what makes "how much does the emulator cost us?" a measurement rather than an
+    argument -- see `ExactOpacity` and `EmulatedOpacity`.
+
+    A caution about delta_comp
+    --------------------------
+    It multiplies an optical depth that reaches ~20 at 1 TeV for a z ~ 1.7 source,
+    so it is an exponentially strong lever on the highest-energy points. A fit
+    that prefers it strongly negative is saying those points cannot be reproduced
+    any other way, which may be a statement about the EBL, about a missing
+    emission component, or about those points. The likelihood cannot distinguish
+    those; it only reports the number.
+  zh: |-
+    BL Lac 的 SED 似然：固有单区 Syn+SSC 谱，经 exp(-tau) 衰减。
+
+    模型是在传播途中被衰减的固有单区 Syn+SSC 谱：
+
+        F_model = F_int(theta_SSC) exp[-(1 + delta_comp) tau(E, z)]
+
+    方差包含两项相互独立的贡献——给出的流量误差，
+    以及经光深传递过来的 S21 光度密度误差：
+
+        s_i^2 = sigma_obs,i^2 + (F_model,i sigma_tau,eff,i)^2
+        ln L  = -0.5 sum_i [ (F_obs,i - F_model,i)^2 / s_i^2 + ln(2 pi s_i^2) ]
+
+    第二项来自对 ``F = F_int exp(-tau)`` 的一阶误差传递，其中 ``|dF/dtau| = F``。
+    由于 ``s_i`` 依赖模型，高斯归一化不是常数，必须保留。
+
+    tau 从哪里来
+    --------------------
+    光深由一个 `OpacitySource` 提供，因此同一个似然可以接精确链或仿真器运行，
+    而不需要知道接的是哪个。正因如此，「仿真器让我们损失多少？」
+    才成为可以测量的问题，而不是争论——见 `ExactOpacity` 和 `EmulatedOpacity`。
+
+    关于 delta_comp 的提醒
+    --------------------------
+    它乘的是一个光深，对 z ~ 1.7 的源在 1 TeV 处可达 ~20，
+    因此它对最高能的那些点是指数级的强杠杆。拟合若强烈偏好它取负值，
+    就是在说那些点无法用其他方式复现，这可能反映的是 EBL，
+    也可能是缺了某个辐射成分，或是那些点本身。
+    似然无法区分这几种情况；它只报告这个数。
+cosmoebl.likelihood.sed.MINIMUM_ATTENUATED_ENERGY_TEV:
+  en: |-
+    Energy in TeV below which the EBL opacity is not computed.
+
+    Below 1 GeV there is no EBL photon energetic enough to pair-produce against
+    a gamma ray, so tau is set to exactly zero rather than computed. Keeps the
+    expensive chain off points where the answer is known.
+  zh: |-
+    低于此能量（单位 TeV）就不计算 EBL 光深。
+
+    低于 1 GeV 时，没有哪个 EBL 光子的能量足以与伽马射线发生对产生，
+    因此 tau 直接精确设为零，而不去计算。这样昂贵的链就不会花在答案已知的点上。
+cosmoebl.likelihood.sed.SedData:
+  en: |-
+    One source's multiwavelength spectrum.
+
+    ``energy_ev`` and ``flux`` are the detections that enter the likelihood.
+    Upper limits are kept separately: they are not Gaussian measurements and
+    turning them into one would invent flux that was never observed.
+  zh: |-
+    单个源的多波段能谱。
+
+    ``energy_ev`` 和 ``flux`` 是进入似然的探测点。上限单独保存：
+    它们不是高斯测量，硬当成高斯测量就会凭空造出从未观测到的流量。
+cosmoebl.likelihood.sed.load_sed:
+  en: |-
+    Read a per-source SED CSV.
+
+    A row is a detection when it has a positive error **and** is not flagged as
+    an upper limit. The original loader tested only the error, ignoring the
+    ``is_upper`` column the files already carry -- so any catalogue quoting an
+    upper limit alongside a nonzero error would have been fitted as a
+    detection.
+  zh: |-
+    读取单个源的 SED CSV 文件。
+
+    误差为正 **并且** 未被标记为上限的行，才算探测点。
+    原来的加载函数只检查误差，忽略了文件里本就有的 ``is_upper`` 列——
+    所以任何星表只要在上限旁给出了非零误差，这个上限就会被当作探测点拟合。
+cosmoebl.likelihood.sed.OpacitySource:
+  en: Supplies ``tau`` and its S21 uncertainty for one source and energy grid.
+  zh: 为一个源和一套能量网格提供 ``tau`` 及其 S21 误差。
+cosmoebl.likelihood.sed.ExactOpacity:
+  en: |-
+    Runs the full chain, memoised on the exact parameter values.
+
+    The cache is exact-value: nothing is rounded and nothing is interpolated.
+    It only stops a repeated identical request -- plotting, diagnostics, a
+    sampler proposing the same point -- from recomputing.
+
+    Inside an MCMC that samples the background, every proposal is a cache miss,
+    which is the situation `EmulatedOpacity` exists for.
+  zh: |-
+    运行完整的链，按精确参数值缓存结果。
+
+    缓存按精确值匹配：不做任何舍入，也不做任何插值。
+    它的作用只是让重复的相同请求——作图、诊断、采样器提议了同一个点——
+    不必重新计算。
+
+    在对背景宇宙学采样的 MCMC 中，每次提议都会缓存未命中，
+    `EmulatedOpacity` 正是为这种情况而设。
+cosmoebl.likelihood.sed.EmulatedOpacity:
+  en: |-
+    Reads tau out of a prebuilt interpolator over ``(t0, H0, q0)``.
+
+    Only meaningful for a PAge background, since that is what the emulator is
+    trained on; anything else raises rather than silently falling back.
+  zh: |-
+    从预先构建的 ``(t0, H0, q0)`` 插值器中读出 tau。
+
+    只对 PAge 背景有意义，因为仿真器就是在它上面训练的；
+    其他背景会直接报错，而不是悄悄回退。
+cosmoebl.likelihood.sed.SedLikelihood:
+  en: Gaussian in flux, with the S21 opacity uncertainty carried in the variance.
+  zh: 对流量取高斯似然，方差中计入 S21 光深误差。
+cosmoebl.likelihood.sed.SedLikelihood.model_flux:
+  en: Return ``(F_model, tau_effective, sigma_tau_effective)``.
+  zh: 返回 ``(F_model, tau_effective, sigma_tau_effective)``。
+cosmoebl.likelihood.sed_quality:
+  en: |-
+    What an SED file says about itself, reported without judgement.
+
+    The per-source CSVs carry more than flux and error: which catalogue each row
+    came from, the publication year, MJD bounds, an upper-limit flag, and how many
+    observations were averaged. None of that enters the likelihood, and none of it
+    should -- what to fit is the analyst's decision. But a tool that fits the data
+    without reporting what it was given hides exactly the facts a referee asks for
+    first: how many catalogues contribute at high energy, how significant the
+    highest-energy detections are, whether the epochs overlap.
+
+    So every load produces a `SedQuality` and every run writes it into the
+    provenance record. It counts; it does not grade.
+
+    Two flag inconsistencies are counted separately because they matter for
+    reproducing the original analysis. The original loader classified a row as a
+    detection whenever ``err_flux > 0`` and never read ``is_upper``; this package
+    honours the flag. A row flagged as an upper limit *with* a positive error is
+    therefore a row the two implementations treat differently, and a row with no
+    positive error that is *not* flagged is a non-detection nobody labelled.
+  zh: |-
+    SED 文件自身记录的信息，只报告、不评判。
+
+    单个源的 CSV 包含的不只是流量和误差：每一行来自哪个星表、发表年份、
+    MJD 范围、上限标记，以及平均了多少次观测。这些都不进入似然，
+    也都不应该进入——拟合什么由分析者决定。但一个拟合数据却不报告
+    自己拿到了什么的工具，恰恰隐藏了审稿人最先会问的事实：
+    高能段有多少个星表贡献数据，最高能探测点的显著性有多高，各观测时段是否重叠。
+
+    因此每次加载都会生成一个 `SedQuality`，每次运行都会把它写入溯源记录。
+    它只计数，不打分。
+
+    有两种标记不一致被单独计数，因为它们对复现原始分析很重要。
+    原来的加载函数只要 ``err_flux > 0`` 就把一行归为探测点，从不读取 ``is_upper``；
+    本包则遵从这个标记。因此，标记为上限 *而又* 带正误差的行，
+    是两种实现处理方式不同的行；而没有正误差、却 *未* 被标记的行，
+    是一个没人标注的非探测点。
+cosmoebl.likelihood.sed_quality.SedQuality:
+  en: Facts about one SED file, as loaded.
+  zh: 一个 SED 文件加载后的各项事实。
+cosmoebl.likelihood.sed_quality.describe_sed_table:
+  en: |-
+    Build the report from the parsed table and the loader's masks.
+
+    ``table`` is the pandas frame the loader read; the optional columns are
+    looked up by name and skipped when absent, so a minimal
+    ``freq,flux,err_flux`` file still gets a report.
+  zh: |-
+    根据解析出的表格和加载函数的掩码生成报告。
+
+    ``table`` 是加载函数读入的 pandas 数据框；可选列按名称查找，缺失时跳过，
+    因此只有 ``freq,flux,err_flux`` 三列的最简文件也能得到报告。
+cosmoebl.likelihood.sn:
+  en: |-
+    Pantheon+ / SH0ES type Ia supernova likelihood with the full statistical+systematic covariance.
+
+    Standardisable candles give a distance modulus, and the full statistical plus
+    systematic covariance ties them together:
+
+        mu_obs = m_b_corr - M_B
+        chi2   = (mu_obs - mu_th)^T C^-1 (mu_obs - mu_th)
+
+    Two conventions worth stating rather than leaving in the algebra.
+
+    The theoretical distance uses two redshifts, not one:
+
+        D_L = (1 + zHEL) * c * integral_0^zHD dz / H(z)
+
+    ``zHD`` is the Hubble-diagram redshift, corrected to the CMB frame and for
+    peculiar velocities, and is what the expansion history should be integrated
+    over. ``zHEL`` is heliocentric and belongs in the ``(1 + z)`` prefactor, which
+    is a relativistic beaming factor in the observer's frame. Using one for both
+    is a real, if small, error.
+
+    ``M_B`` is degenerate with ``H_0`` in supernova data alone -- the pair is
+    constrained only in the combination that sets the absolute distance scale --
+    so it is sampled as a nuisance parameter and only becomes separable when
+    another dataset pins the expansion rate.
+  zh: |-
+    Pantheon+ / SH0ES Ia 型超新星似然，使用完整的统计 + 系统协方差。
+
+    可标准化烛光给出距离模数，完整的统计加系统协方差把它们联系在一起：
+
+        mu_obs = m_b_corr - M_B
+        chi2   = (mu_obs - mu_th)^T C^-1 (mu_obs - mu_th)
+
+    有两个约定值得明说，而不是埋在公式里。
+
+    理论距离用到两个红移，而不是一个：
+
+        D_L = (1 + zHEL) * c * integral_0^zHD dz / H(z)
+
+    ``zHD`` 是哈勃图红移，已改正到 CMB 参考系并扣除了本动速度，
+    膨胀历史应当对它积分。``zHEL`` 是日心红移，属于 ``(1 + z)`` 前置因子，
+    那是观测者参考系中的一个相对论聚束因子。两处用同一个红移，
+    是一个虽小但真实存在的错误。
+
+    单靠超新星数据，``M_B`` 与 ``H_0`` 是简并的——两者只以设定绝对距离尺度的
+    那个组合受到约束——因此把它作为附加参数采样，
+    只有当另一个数据集确定了膨胀速率时，它才能被单独分离出来。
+cosmoebl.likelihood.sn.MINIMUM_REDSHIFT:
+  en: |-
+    Lowest Hubble-diagram redshift kept.
+
+    Below this the peculiar-velocity correction dominates the cosmological
+    signal, so Pantheon+ analyses cut there.
+  zh: |-
+    保留的最低哈勃图红移。
+
+    低于这个值，本动速度改正压过宇宙学信号，所以 Pantheon+ 的分析在此截断。
+cosmoebl.likelihood.sn.SupernovaData:
+  en: 'A supernova sample: redshifts, apparent magnitudes, errors and inverse covariance.'
+  zh: 超新星样本：红移、视星等、误差和逆协方差。
+cosmoebl.likelihood.sn.load_supernova_data:
+  en: |-
+    Read the catalogue and the matching covariance sub-matrix.
+
+    The covariance is published for the full sample, so the redshift cut has
+    to select the same rows and columns out of it -- which is why the original
+    row indices are tracked rather than the post-cut ones.
+  zh: |-
+    读取星表及与之对应的协方差子矩阵。
+
+    协方差是针对完整样本发表的，所以红移截断必须从中选出相同的行和列——
+    这就是为什么记录的是原始行号，而不是截断后的行号。
+cosmoebl.likelihood.sn.SupernovaLikelihood:
+  en: Gaussian in distance modulus with the full published covariance.
+  zh: 对距离模数取高斯似然，使用完整的已发表协方差。
+cosmoebl.likelihood.sn.SupernovaLikelihood.distance_modulus:
+  en: '``5 log10(D_L / Mpc) + 25`` in the Pantheon+ two-redshift convention.'
+  zh: Pantheon+ 双红移约定下的 ``5 log10(D_L / Mpc) + 25``。

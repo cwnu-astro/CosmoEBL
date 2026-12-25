@@ -1,0 +1,492 @@
+---
+/**
+ * The user manual as one printable page: a cover and the contents, then one
+ * chapter per entry of the site's navigation, in its order (sections.mjs,
+ * which also names the entries left out), the last being the API reference.
+ * The chapters are rendered from the same content entries and the same
+ * starlight-pydocs model the site renders, so the PDF and the web say the same
+ * thing by construction; src/lib/manual-html.ts makes them one document.
+ * scripts/manual-pdf.mjs prints it with headless Chrome, and prints it again
+ * with the page numbers the first print gave the contents.
+ *
+ * What only works on screen is marked `ce-web-only` where it is defined (the
+ * online tests, the video, the roadmap's controls) and hidden by the print
+ * rules in custom.css.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getEntry, render } from 'astro:content';
+import { createRenderScope } from 'starlight-pydocs/render';
+import pydocs from 'virtual:starlight-pydocs/context';
+import { INSTITUTION, REPO, REPO_IS_PUBLIC } from '../../project.mjs';
+import { API_CORE, NAV, NOT_IN_MANUAL } from '../../sections.mjs';
+import { chapterAnchor, moduleAnchor, rewriteManual, sectionAnchor, type ManualChapter } from '../lib/manual-html';
+import { PACKAGE_VERSION } from '../lib/version';
+import mark from '../assets/mark.svg?raw';
+// The module component the API pages render with (`components.ModuleDoc` in astro.config.mjs).
+import ModuleDoc from './ApiModuleDoc.astro';
+import RewriteHtml from './RewriteHtml.astro';
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-CN';
+
+/** One line of the contents; `parent` marks a third-level heading, listed only when its section is not printed. */
+interface ContentsEntry {
+  target: string;
+  text: string;
+  parent?: string;
+}
+
+const items = NAV.filter((item) => !NOT_IN_MANUAL.includes(item.id));
+
+// A page chapter: its content entry ('/install/' -> 'zh-cn/install'), and its
+// second- and third-level headings for the contents.
+const pages = await Promise.all(
+  items
+    .filter((item) => item.id !== 'api')
+    .map(async (item) => {
+      const slug = item.link.replace(/^\/|\/$/g, '');
+      const id = zh ? (slug ? `zh-cn/${slug}` : 'zh-cn') : slug || 'index';
+      const entry = await getEntry('docs', id);
+      if (!entry) throw new Error(`ManualPrint: no content entry '${id}'`);
+      const { Content, headings } = await render(entry);
+      const contents: ContentsEntry[] = [];
+      let section: string | undefined;
+      for (const heading of headings) {
+        const target = sectionAnchor(item.id, heading.slug);
+        if (heading.depth === 2) {
+          section = target;
+          contents.push({ target, text: heading.text });
+        } else if (heading.depth === 3) {
+          contents.push({ target, text: heading.text, parent: section });
+        }
+      }
+      // The home page's lede is its hero tagline; the other pages open with their own text.
+      return { item, Content, contents, lede: entry.data.hero?.tagline };
+    }),
+);
+
+// The API chapter: every generated module page, the package first, then the
+// technical modules in API_CORE's order, then the rest by name, each followed
+// by its submodules as the generated tree orders them.
+const scope = await createRenderScope(pydocs, zh ? 'zh-cn/api/cosmoebl' : 'api/cosmoebl');
+const topLevel = (title: string) => title.split('.')[1] ?? '';
+const rank = (title: string) => {
+  const top = topLevel(title);
+  if (top === '') return -1;
+  const k = API_CORE.indexOf(top);
+  return k === -1 ? API_CORE.length : k;
+};
+const modules = scope.model.pages
+  .map((page, order) => ({ page, order }))
+  .sort(
+    (a, b) =>
+      rank(a.page.title) - rank(b.page.title) ||
+      topLevel(a.page.title).localeCompare(topLevel(b.page.title)) ||
+      a.order - b.order,
+  )
+  .map(({ page }) => ({ page, top: page.title.split('.').length <= 2 }));
+// A package page re-exports objects its submodules' pages document where they
+// are defined; the manual prints those once, there (src/lib/manual-html.ts).
+const documented = new Set(scope.model.pages.flatMap((page) => page.object.members.map((member) => member.path)));
+const reexports = new Map(
+  scope.model.pages.flatMap((page) =>
+    page.object.members
+      .filter(
+        (member) =>
+          member.reexportedFrom !== undefined && member.canonicalPath !== member.path && documented.has(member.canonicalPath),
+      )
+      .map((member) => [member.path, member.canonicalPath] as const),
+  ),
+);
+
+const api = items.find((item) => item.id === 'api');
+const label = (item: (typeof NAV)[number]) => (zh ? item.label['zh-CN'] : item.label.en);
+const chapters: (ManualChapter & { title: string; contents: ContentsEntry[] })[] = [
+  ...pages.map(({ item, contents }) => ({ key: item.id, path: item.link, kind: 'page' as const, title: label(item), contents })),
+  ...(api
+    ? [
+        {
+          key: api.id,
+          path: api.link,
+          kind: 'api' as const,
+          title: label(api),
+          contents: modules.filter(({ top }) => top).map(({ page }) => ({ target: moduleAnchor(page.title), text: page.title })),
+        },
+      ]
+    : []),
+];
+
+const title = zh ? 'CosmoEBL 使用说明书' : 'CosmoEBL User Manual';
+const date = new Date().toISOString().slice(0, 10);
+// The site's public address when the print is made for one (SITE_URL, see
+// astro.config.mjs); without it the manual names no address.
+const site = process.env.SITE_URL?.replace(/\/$/, '');
+const footer = `@page { @bottom-left { content: ${JSON.stringify(`${title} · ${PACKAGE_VERSION}`)}; } }`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title,
+    description: zh ? 'CosmoEBL 使用说明书（PDF 版的打印视图）' : 'CosmoEBL user manual (print view of the PDF)',
+    template: 'doc',
+    pagefind: false,
+    tableOfContents: false,
+    lastUpdated: false,
+    editUrl: false,
+    prev: false,
+    next: false,
+  }}
+  hasSidebar={false}
+>
+  <Fragment set:html={`<style>${footer}</style>`} />
+  <RewriteHtml rewrite={(html: string) => rewriteManual(html, { chapters, site, reexports })}>
+    <div class="ce-manual">
+      <section class="ce-manual__cover">
+        <div class="ce-manual__mark" set:html={mark} />
+        <p class="ce-manual__name">CosmoEBL</p>
+        <p class="ce-manual__title">{zh ? '使用说明书' : 'User Manual'}</p>
+        <p class="ce-manual__sub">
+          {zh
+            ? '在同一个自洽模型里处理耀变体 SED、宇宙学距离与 EBL 吸收'
+            : 'Blazar SEDs, cosmological distances and EBL absorption in one self-consistent model'}
+        </p>
+        <dl class="ce-manual__meta">
+          <dt>{zh ? '软件版本' : 'Software version'}</dt>
+          <dd>cosmoebl {PACKAGE_VERSION}</dd>
+          <dt>{zh ? '生成日期' : 'Generated'}</dt>
+          <dd>{date}</dd>
+          {site && (<><dt>{zh ? '网站' : 'Website'}</dt><dd>{site}{zh ? '/zh-cn/' : '/'}</dd></>)}
+          {REPO_IS_PUBLIC && (<><dt>{zh ? '源代码' : 'Source code'}</dt><dd>{REPO}</dd></>)}
+        </dl>
+        <p class="ce-manual__org">{zh ? INSTITUTION['zh-CN'] : INSTITUTION.en}</p>
+      </section>
+
+      <nav class="ce-manual__toc not-content" aria-labelledby="ce-manual-contents">
+        <h1 id="ce-manual-contents" class="ce-manual__toc-title">{zh ? '目录' : 'Contents'}</h1>
+        <ol class="ce-toc">
+          {
+            chapters.map((chapter, k) => (
+              <li class="ce-toc__chapter">
+                <a class="ce-toc__line" href={`#${chapterAnchor(chapter.key)}`}>
+                  <span class="ce-toc__num">{k + 1}</span>
+                  <span class="ce-toc__text">{chapter.title}</span>
+                  <span class="ce-toc__leader" />
+                  <span class="ce-toc__page" data-toc-page={chapterAnchor(chapter.key)} />
+                </a>
+                {chapter.contents.length > 0 && (
+                  <ol>
+                    {chapter.contents.map((entry) => (
+                      <li class="ce-toc__entry" data-toc-target={entry.target} data-toc-parent={entry.parent}>
+                        <a class="ce-toc__line" href={`#${entry.target}`}>
+                          <span class:list={['ce-toc__text', { 'ce-toc__text--code': chapter.kind === 'api' }]}>{entry.text}</span>
+                          <span class="ce-toc__leader" />
+                          <span class="ce-toc__page" data-toc-page={entry.target} />
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      {
+        pages.map(({ item, Content, lede }, k) => (
+          <section class="ce-manual__chapter" id={chapterAnchor(item.id)} data-chapter={item.id}>
+            <h1 class="ce-manual__chapter-title">
+              <span>{k + 1}</span> {label(item)}
+            </h1>
+            {lede && <p class="ce-manual__lede" set:html={lede} />}
+            <div class="sl-markdown-content">
+              <Content />
+            </div>
+          </section>
+        ))
+      }
+
+      {
+        api && (
+          <section class="ce-manual__chapter ce-manual__api" id={chapterAnchor(api.id)} data-chapter={api.id}>
+            <h1 class="ce-manual__chapter-title">
+              <span>{pages.length + 1}</span> {label(api)}
+            </h1>
+            <div class="sl-markdown-content">
+              {modules.map(({ page, top }) => (
+                <section class:list={['ce-manual__module', { 'ce-manual__module--top': top }]}>
+                  <h2 class="ce-manual__module-title" id={moduleAnchor(page.title)}>
+                    <code>{page.title}</code>
+                  </h2>
+                  <ModuleDoc doc={page.object} scope={scope} headingLevel={3} />
+                </section>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </RewriteHtml>
+</StarlightPage>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm;
+    @bottom-left {
+      font-family: 'Atkinson Hyperlegible Next Variable', sans-serif;
+      font-size: 8.5pt;
+      color: #5d7080;
+    }
+    @bottom-right {
+      content: counter(page);
+      font-family: 'Atkinson Hyperlegible Next Variable', sans-serif;
+      font-size: 9pt;
+      color: #5d7080;
+    }
+  }
+  @page :first {
+    @bottom-left {
+      content: none;
+    }
+    @bottom-right {
+      content: none;
+    }
+  }
+  @media print {
+    html,
+    body {
+      background: #ffffff !important;
+    }
+    html {
+      font-size: 13px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    header.header,
+    .content-panel:has(> .sl-container > h1#_top),
+    .right-sidebar,
+    footer,
+    .sl-skip-link {
+      display: none !important;
+    }
+    .main-frame {
+      padding: 0 !important;
+    }
+    .sl-container {
+      max-width: none !important;
+    }
+
+    /* What the site's pages do on screen and a printed page cannot. */
+    .ce-manual .sl-anchor-link,
+    .ce-manual .expressive-code .copy,
+    .ce-manual :is(.ce-result-figure figcaption, .ce-tutorial-image-links) {
+      display: none !important;
+    }
+    .ce-manual details > summary {
+      list-style: none;
+    }
+    .ce-manual details > summary::-webkit-details-marker {
+      display: none;
+    }
+    /* Code prints whole: long lines wrap instead of running off the page. */
+    .ce-manual .expressive-code pre {
+      overflow: visible !important;
+    }
+    .ce-manual .expressive-code .ec-line .code {
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere;
+    }
+    /* A short listing moves to the next page whole (Starlight's print styles
+       and custom.css); a long one (src/lib/manual-html.ts marks it) runs on,
+       breaking between lines. */
+    .ce-manual
+      .sl-markdown-content
+      :is(.expressive-code:has(> figure.ce-manual__long), figure.ce-manual__long, figure.ce-manual__long pre) {
+      break-inside: auto;
+    }
+    .ce-manual .expressive-code .ec-line {
+      break-inside: avoid;
+    }
+    /* Tables are tables again (Starlight makes them scrollable blocks),
+       run across pages row by row and repeat their header row. */
+    .ce-manual .sl-markdown-content table {
+      display: table;
+      overflow: visible;
+      break-inside: auto;
+    }
+    .ce-manual .sl-markdown-content thead {
+      display: table-header-group;
+    }
+    .ce-manual .sl-markdown-content tr {
+      break-inside: avoid;
+    }
+    /* A heading stays with what follows it. Starlight wraps each heading with
+       its anchor link in a div, and the break is between that and the next block. */
+    .ce-manual .sl-markdown-content :is(h2, h3, h4, .sl-heading-wrapper) {
+      break-after: avoid;
+      break-inside: avoid;
+    }
+    /* A figure fits on a page beside its heading and description; the corner
+       plots are vector graphics, to be read zoomed in, and take the page. */
+    .ce-manual figure img {
+      max-height: 110mm;
+      width: auto !important;
+      max-width: 100%;
+      margin-inline: auto;
+    }
+    .ce-manual .ce-result-figure img[src$='.svg'] {
+      max-height: 215mm;
+    }
+  }
+</style>
+
+<style>
+  .ce-manual__cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 240mm;
+    break-after: page;
+  }
+  .ce-manual__mark :global(svg) {
+    width: 30mm;
+    height: 30mm;
+    color: var(--sl-color-white);
+  }
+  .ce-manual__name {
+    margin: 10mm 0 0;
+    font-family: var(--ce-font-display);
+    font-size: 40pt;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--sl-color-white);
+  }
+  .ce-manual__title {
+    margin: 3mm 0 0;
+    font-family: var(--ce-font-display);
+    font-size: 22pt;
+    color: var(--ce-accent);
+  }
+  .ce-manual__sub {
+    margin: 8mm 0 0;
+    max-width: 130mm;
+    font-size: 13pt;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-manual__meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 1.5mm 6mm;
+    margin: 16mm 0 0;
+    font-size: 10pt;
+  }
+  .ce-manual__meta dt {
+    color: var(--sl-color-gray-3);
+  }
+  .ce-manual__meta dd {
+    margin: 0;
+    color: var(--sl-color-white);
+  }
+  .ce-manual__org {
+    margin: 24mm 0 0;
+    font-size: 11pt;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ce-manual__toc {
+    break-after: page;
+  }
+  .ce-manual__toc-title {
+    margin: 0 0 8mm;
+    font-family: var(--ce-font-display);
+    font-size: 24pt;
+    color: var(--sl-color-white);
+  }
+  .ce-toc,
+  .ce-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ce-toc__chapter {
+    margin-top: 4.5mm;
+  }
+  .ce-toc__line {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    padding-block: 0.7mm;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ce-toc__chapter > .ce-toc__line {
+    font-size: 11.5pt;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .ce-toc__entry > .ce-toc__line {
+    padding-inline-start: 8mm;
+    font-size: 10pt;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-toc__num {
+    min-width: 6mm;
+    color: var(--ce-accent);
+  }
+  .ce-toc__text--code {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.92em;
+  }
+  .ce-toc__leader {
+    flex: 1 1 6mm;
+    min-width: 6mm;
+    border-bottom: 0.6pt dotted var(--sl-color-gray-4);
+    transform: translateY(-1mm);
+  }
+  /* Room for the number from the first print on, so filling it in moves nothing. */
+  .ce-toc__page {
+    min-width: 8mm;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ce-manual__chapter {
+    break-before: page;
+  }
+  .ce-manual__chapter-title {
+    margin: 0 0 4mm;
+    font-family: var(--ce-font-display);
+    font-size: 24pt;
+    color: var(--sl-color-white);
+  }
+  .ce-manual__chapter-title span {
+    margin-right: 3mm;
+    color: var(--ce-accent);
+  }
+  .ce-manual__lede {
+    margin: 0 0 6mm;
+    font-size: 11.5pt;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+
+  /* The API chapter: a package starts a page, its submodules follow on. */
+  .ce-manual__module--top:not(:first-child) {
+    break-before: page;
+  }
+  .ce-manual__module + .ce-manual__module:not(.ce-manual__module--top) {
+    margin-top: 10mm;
+  }
+  .ce-manual__module-title {
+    margin-top: 0;
+  }
+  .ce-manual__module-title code {
+    font-size: 1em;
+    background: none;
+    padding: 0;
+  }
+</style>

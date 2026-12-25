@@ -1,0 +1,94 @@
+---
+title: SED Preparation
+description: Download and prepare SED data for FL16Y J0000.0+3145, run the preparation command, and read the output table and plots.
+---
+
+import '../../styles/tutorials.css';
+import '../../styles/sed-preparation.css';
+
+<div class="ce-tutorial ce-sed-preparation">
+
+This section uses FL16Y J0000.0+3145 to illustrate how to prepare multiwavelength SED data from Firmamento for fitting. It also explains the purpose of the output table and plots.
+
+## 3.1 Data sources and download \{#1-data-sources-and-download\}
+
+Firmamento compiles observational data from public catalogues and databases and provides SED search and export functions. SED download website: [https://firmamento.nyuad.nyu.edu/](https://firmamento.nyuad.nyu.edu/).
+
+Search Firmamento by source name, object name, or coordinates (right ascension and declination). Check the position, open the SED page and export the data as a CSV file. Keep the original file. If the name search returns no results, try another known name or use the coordinates.
+
+## 3.2 SED preparation steps \{#2-sed-preparation-steps\}
+
+The original multiwavelength SED data for FL16Y J0000.0+3145 are available in <a href="/downloads/sed-preparation/_5352768007_Sed.csv" download="_5352768007_Sed.csv"><code>_5352768007_Sed.csv</code></a> and are processed as follows.
+
+**1. Check and classify.** Standardise the column names and keep only records with finite, positive frequency and flux values. Treat records marked `UL` as upper limits and all others as measurements.
+
+**2. Filter by energy and year.** Calculate the photon energy using $E=h\nu$, where $h=4.135667696\times10^{-15}\,\mathrm{eV\,s}$. For $E\ge100\,\mathrm{MeV}$, keep only the records with the most recent reference year among those at the same frequency. For $E<100\,\mathrm{MeV}$, keep records from all years. Do not combine records at different frequencies, even if the frequencies are close.
+
+**3. Combine measurements at the same frequency.** Calculate an inverse-variance weighted mean. Measurements with smaller errors receive larger weights.
+
+$$
+w_i=\frac{1}{\sigma_i^2},\qquad \bar F=\frac{\sum_{i=1}^{N}w_iF_i}{\sum_{i=1}^{N}w_i}
+$$
+
+The error in the combined flux includes both the errors of the individual measurements and their differences from the weighted mean:
+
+$$
+\sigma_{\mathrm{combined}}=\sqrt{\frac{1}{\sum_{i=1}^{N}w_i}+\frac{\sum_{i=1}^{N}w_i(F_i-\bar F)^2}{N\sum_{i=1}^{N}w_i}}
+$$
+
+Here, $N$ is the number of measurements being combined, and $F_i$ is the input flux. The measurement error after applying the error floor (minimum allowed error) is $\sigma_i$. The weight is $w_i$, and $\bar F$ is the weighted mean flux.
+
+## 3.3 Running the command \{#3-running-the-command\}
+
+Open a terminal in the directory containing <a href="/downloads/sed-preparation/_5352768007_Sed.csv" download="_5352768007_Sed.csv"><code>_5352768007_Sed.csv</code></a> and run:
+
+```bash
+cosmoebl prepare-sed "./_5352768007_Sed.csv" \
+  --source-name "FL16Y_J0000.0+3145" \
+  --out "./cosmoebl_sed_output"
+```
+
+`--source-name` sets the source name, and `--out` sets the output directory. By default, the command generates one CSV file and two PNG plots. Add `--overwrite` to overwrite existing results with the same filenames. The source name is used in output filenames.
+
+## 3.4 Understanding the outputs \{#4-understanding-the-outputs\}
+
+### Output 1: <a href="/downloads/sed-preparation/FL16Y_J0000.0+3145_fit_data.csv" download="FL16Y_J0000.0+3145_fit_data.csv"><code>FL16Y_J0000.0+3145_fit_data.csv</code></a>
+
+This table contains the processed SED data for later modelling. It has 12 columns, as described below.
+
+| Field | Meaning and units |
+| --- | --- |
+| `freq.` | Observed frequency, in Hz. |
+| `energy_eV` | Photon energy calculated from E=hν, in eV. |
+| `flux` | Processed νFν flux or an upper limit kept in the output, in erg cm⁻² s⁻¹. |
+| `err_flux` | Processed measurement error, in the same units as `flux`. Set to 0 for upper limits. |
+| `catalog` | Original catalogue label. Combined measurements are labelled `LowE_Avg` or `Gamma_latest_avg`. |
+| `reference` | Original reference. Combined measurements are labelled `Avg_{sourcename}` or `Gamma_latest_{sourcename}`. |
+| `year` | Reference year. Set to 2000 if the year cannot be extracted, or 0 when multiple low-energy measurements are combined. |
+| `flag` | `UL` for an upper limit; blank for a measurement. |
+| `is_upper` | `True` for an upper limit; `False` for a measurement. |
+| `n_averaged` | Number of measurements combined. |
+| `MJD_start` | Observation start time for the representative record, expressed as MJD in days. |
+| `MJD_end` | Observation end time for the representative record, expressed as MJD in days. |
+
+### Output 2: <a href="/images/sed-preparation/fl16y-j0000-raw.png" download="FL16Y_J0000.0+3145_SED.png"><code>FL16Y_J0000.0+3145_SED.png</code></a>
+
+This plot shows the original SED data downloaded from Firmamento. Use it to check the frequency coverage, flux distribution and repeated observations.
+
+<figure>
+  <img src="/images/sed-preparation/fl16y-j0000-raw.png" alt="Figure 1  Original SED data for FL16Y J0000.0+3145" width="2378" height="1979" loading="lazy" />
+  <figcaption>Figure 1  Original SED data for FL16Y J0000.0+3145</figcaption>
+</figure>
+
+The horizontal axis shows the observed frequency (Hz), and the vertical axis shows νFν (erg cm⁻² s⁻¹). Both axes use logarithmic scales. Black circles show the measurements, and the error bars show the input errors. Green downward-pointing triangles show upper limits.
+
+### Output 3: <a href="/images/sed-preparation/fl16y-j0000-prepared.png" download="FL16Y_J0000.0+3145_fit_data_SED_plot.png"><code>FL16Y_J0000.0+3145_fit_data_SED_plot.png</code></a>
+
+This plot shows the processed SED data. Use it to check the data that are actually used for fitting.
+
+<figure>
+  <img src="/images/sed-preparation/fl16y-j0000-prepared.png" alt="Figure 2  Processed SED data for FL16Y J0000.0+3145" width="2378" height="1979" loading="lazy" />
+  <figcaption>Figure 2  Processed SED data for FL16Y J0000.0+3145</figcaption>
+</figure>
+
+</div>

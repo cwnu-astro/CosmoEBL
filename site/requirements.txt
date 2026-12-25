@@ -1,0 +1,8 @@
+# Python-side tools the documentation site needs at build time.
+#   griffe : starlight-pydocs runs `griffe dump` to read the package's
+#            docstrings for the API reference (static analysis, no import).
+#   build  : scripts/prebuild.py builds the wheel the in-browser opacity
+#            calculator installs into Pyodide.
+# The package itself is installed by the build command (pip install -e ..).
+griffe>=1.0
+build>=1.2

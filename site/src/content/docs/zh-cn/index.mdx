@@ -1,0 +1,87 @@
+---
+title: CosmoEBL
+description: CosmoEBL 把 BL Lac SED、PAge 或平直 ΛCDM 宇宙学距离与 EBL 吸收放进同一个模型：S21 河外背景光及其 γγ 光深按正在拟合的宇宙学重新标定。
+template: splash
+head:
+  - tag: title
+    content: 'CosmoEBL: 宇宙学距离、BL Lac SED 与 EBL 吸收的自洽联合建模'
+hero:
+  title: 'CosmoEBL: 宇宙学距离、BL Lac SED 与 EBL 吸收的自洽联合建模'
+  tagline: CosmoEBL 是一个用于联合分析宇宙学距离、BL Lac 辐射与河外背景光（EBL）吸收的 Python 科学计算工具。它将 PAge 或平直 ΛCDM 宇宙学、单区同步辐射（Syn）、同步自康普顿辐射（SSC）和 EBL 吸收纳入同一建模流程，用于研究 BL Lac 天体的多波段能谱分布（SED）。
+  actions:
+    - text: 功能模块与技术路线
+      link: /zh-cn/modules/
+      icon: right-arrow
+    - text: API 参考
+      link: /zh-cn/api/cosmoebl/
+      variant: minimal
+      icon: open-book
+---
+
+import SscLab from '../../../components/SscLab.astro';
+import Citation from '../../../components/Citation.astro';
+import { FUNDING } from '../../../../project.mjs';
+
+<div class="ce-pillars ce-pillars-two">
+<section>
+
+## 科学目标 \{#goals\}
+
+- **联合约束宇宙学与辐射参数。** 结合宇宙学观测与 BL Lac 的多波段 SED，联合约束宇宙学和源内辐射参数，评估光度距离不确定度对辐射模型参数及喷流物理量的估计值和误差范围的影响。
+- **检验 EBL 吸收。** 利用高红移 BL Lac 的高能观测数据，约束有效 γγ 光深，评估 EBL 吸收预测与观测的一致性。
+
+</section>
+<section>
+
+## 科学意义及应用前景 \{#significance\}
+
+- **将距离不确定度纳入喷流物理研究。** 光度距离连接 BL Lac 的观测流量与本征光度，其不确定度可能传播至辐射区参数及喷流相关的衍生物理量。联合建模有助于评估光度距离及其不确定度对推导这些物理量估计值和约束精度的影响。
+- **共同检验 EBL 吸收模型与本征辐射模型。** BL Lac 在 10 GeV 以上的 SED 拟合偏差可能反映 EBL 吸收预测或 Syn+SSC 本征辐射模型的不足。CosmoEBL 在所选宇宙学背景下，以 S21 基准光深 $\tau_{\rm S21}$ 为参照，通过 $\tau_{\rm eff}=(1+\delta_{\rm comp})\tau_{\rm S21}$ 引入吸收修正。联合拟合得到的 $\delta_{\rm comp}$ 表示观测数据所偏好的有效光深相对于该基准的增减幅度，用于检验高能观测与模型预测的一致性。
+</section>
+
+</div>
+
+{/* The interactive test is shown on screen only; the citation below also appears in the PDF manual. */}
+<div class="ce-web-only">
+
+## 在线测试 \{#online-test\}
+
+下面的测试在浏览器里运行模型，无需安装。它演示软件在示例输入上如何工作，不是分析结果。
+
+### 示例 BL Lac 的 SED 拟合 \{#sed-fit\}
+
+<div class="ce-purpose">
+
+以 FL16Y J0018.5+2947（红移 $z=2.05387$）为例，选择 PAge 或平直 ΛCDM 宇宙学背景，调节本征辐射与 EBL 吸收参数，比较模型与实测 SED。下方图表、参数及统计指标与 `cosmoebl legacy-fit --visualize` 的交互式初始化窗口对应；在线拟合固定所选宇宙学背景，仅优化十个 SED 参数。
+
+</div>
+
+<SscLab lang="zh-CN" />
+
+</div>
+
+<span id="citation"></span>
+
+## 引用 CosmoEBL \{#cite\}
+
+<Citation form="sentence" lang="zh-CN" />
+
+<Citation form="bibtex" lang="zh-CN" />
+
+CosmoEBL 在 [Huang（2020）](https://doi.org/10.3847/2041-8213/ab8011)的 PAge 参数化下重算 [Saldaña-López 等（2021）](https://doi.org/10.1093/mnras/stab2393)的 EBL 模型，并用 [agnpy](https://doi.org/10.1051/0004-6361/202142000)（Nigro 等 2022）与 [emcee](https://doi.org/10.1086/670067)（Foreman-Mackey 等 2013）拟合 SED；请一并引用这些工作。
+
+## 作者贡献 \{#author-contributions\}
+
+当前 **0.1.0 版本**的 CosmoEBL 软件由项云钏和陈昊共同开发。研究构思与理论推导由项云钏独立完成；李会参与教学视频制作、论文润色及学术讨论；其余作者参与论文讨论。
+
+## 致谢 \{#acknowledgements\}
+
+<p>{FUNDING['zh-CN']}</p>
+
+CosmoEBL 基于 Python 开发，使用 [NumPy（Harris 等 2020）](https://doi.org/10.1038/s41586-020-2649-2)进行数组运算，[SciPy（Virtanen 等 2020）](https://doi.org/10.1038/s41592-019-0686-2)完成数值积分、插值、优化与统计计算，[Astropy（Astropy Collaboration 等 2022）](https://doi.org/10.3847/1538-4357/ac7c74)提供物理单位与宇宙学工具，[agnpy（Nigro 等 2022）](https://doi.org/10.1051/0004-6361/202142000)计算同步辐射与同步自康普顿辐射，[emcee（Foreman-Mackey 等 2013）](https://doi.org/10.1086/670067)进行马尔可夫链蒙特卡洛采样，[Matplotlib（Hunter 2007）](https://doi.org/10.1109/MCSE.2007.55)生成图表与交互调参界面。
+
+数据与配置处理使用 [pandas（McKinney 2010）](https://doi.org/10.25080/Majora-92bf1922-00a) 读取、整理和导出表格数据，[openpyxl](https://openpyxl.readthedocs.io/en/stable/) 读写 Excel 工作簿，[PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation) 读写 YAML 配置。
+
+## 许可与联系 \{#licence\}
+
+CosmoEBL 以 [BSD 3-Clause 许可](/zh-cn/license/)发布（<a href="/downloads/LICENSE.txt" download="LICENSE">下载 LICENSE</a>）。开发人员联系方式为：[xiangyunchuan@cwnu.edu.cn](mailto:xiangyunchuan@cwnu.edu.cn) 或 [xiang_yunchuan@yeah.net](mailto:xiang_yunchuan@yeah.net)。

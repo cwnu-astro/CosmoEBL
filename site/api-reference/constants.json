@@ -1,0 +1,134 @@
+{
+  "cosmoebl.constants": {
+    "summary": {
+      "zh": "统一物理常数和单位换算因子。",
+      "en": "Shared physical constants and unit conversions."
+    }
+  },
+  "cosmoebl.constants.C_M_S": {
+    "summary": {
+      "en": "Speed of light in vacuum, m/s (exact by definition).",
+      "zh": "真空光速，m/s（按定义精确）。"
+    }
+  },
+  "cosmoebl.constants.C_KM_S": {
+    "summary": {
+      "en": "Speed of light in vacuum, km/s.",
+      "zh": "真空光速，km/s。"
+    }
+  },
+  "cosmoebl.constants.C_CM_S": {
+    "summary": {
+      "en": "Speed of light in vacuum, cm/s.",
+      "zh": "真空光速，cm/s。"
+    }
+  },
+  "cosmoebl.constants.MPC_M": {
+    "summary": {
+      "en": "Megaparsec in metres, from the IAU 2015 definition of the astronomical unit.",
+      "zh": "以米为单位的兆秒差距，取自 IAU 2015 对天文单位的定义。"
+    }
+  },
+  "cosmoebl.constants.MPC_CM": {
+    "summary": {
+      "en": "Megaparsec in centimetres.",
+      "zh": "以厘米为单位的兆秒差距。"
+    }
+  },
+  "cosmoebl.constants.MPC_KM": {
+    "summary": {
+      "en": "Megaparsec in kilometres.",
+      "zh": "以千米为单位的兆秒差距。"
+    }
+  },
+  "cosmoebl.constants.SECONDS_PER_GYR": {
+    "summary": {
+      "en": "Seconds in one Gyr, using Julian years. All cosmic ages in Gyr use this convention.",
+      "zh": "一个 Gyr（按儒略年计）所含的秒数，本包中「以 Gyr 计的宇宙年龄」都按此理解。"
+    }
+  },
+  "cosmoebl.constants.GYR_PER_INVERSE_H0": {
+    "summary": {
+      "en": "Divide H0 in km/s/Mpc by this to get Gyr^-1; derived from the exact constants above.",
+      "zh": "以 km/s/Mpc 为单位的 H0 除以这个数得到 Gyr^-1；由上面的精确常数导出。"
+    }
+  },
+  "cosmoebl.constants.PLANCK_J_S": {
+    "summary": {
+      "en": "Planck constant, J s.",
+      "zh": "普朗克常数，J s。"
+    }
+  },
+  "cosmoebl.constants.ELECTRON_MASS_KG": {
+    "summary": {
+      "en": "Electron mass, kg.",
+      "zh": "电子质量，kg。"
+    }
+  },
+  "cosmoebl.constants.PROTON_MASS_KG": {
+    "summary": {
+      "en": "Proton mass, kg.",
+      "zh": "质子质量，kg。"
+    }
+  },
+  "cosmoebl.constants.ELECTRON_REST_ENERGY_J": {
+    "summary": {
+      "en": "Electron rest energy, J (`ELECTRON_MASS_KG` times c squared).",
+      "zh": "电子静能，J（`ELECTRON_MASS_KG` 乘以 c 的平方）。"
+    }
+  },
+  "cosmoebl.constants.PROTON_REST_ENERGY_J": {
+    "summary": {
+      "en": "Proton rest energy, J (`PROTON_MASS_KG` times c squared).",
+      "zh": "质子静能，J（`PROTON_MASS_KG` 乘以 c 的平方）。"
+    }
+  },
+  "cosmoebl.constants.THOMSON_CROSS_SECTION_M2": {
+    "summary": {
+      "en": "Thomson scattering cross-section, m^2.",
+      "zh": "汤姆孙散射截面，m^2。"
+    }
+  },
+  "cosmoebl.constants.JOULE_TO_ERG": {
+    "summary": {
+      "en": "Erg per joule.",
+      "zh": "每焦耳对应的尔格数。"
+    }
+  },
+  "cosmoebl.constants.ELECTRON_REST_ENERGY_ERG": {
+    "summary": {
+      "en": "Electron rest energy, erg.",
+      "zh": "电子静能，erg。"
+    }
+  },
+  "cosmoebl.constants.PROTON_REST_ENERGY_ERG": {
+    "summary": {
+      "en": "Proton rest energy, erg.",
+      "zh": "质子静能，erg。"
+    }
+  },
+  "cosmoebl.constants.TEV_TO_J": {
+    "summary": {
+      "en": "Joules per TeV.",
+      "zh": "每 TeV 对应的焦耳数。"
+    }
+  },
+  "cosmoebl.constants.ERG_CM2_S_TO_NW_M2": {
+    "summary": {
+      "en": "Multiply erg cm^-2 s^-1 sr^-1 by this to get nW m^-2 sr^-1.",
+      "zh": "把 erg cm^-2 s^-1 sr^-1 乘以这个数得到 nW m^-2 sr^-1。"
+    }
+  },
+  "cosmoebl.constants.S21_FIDUCIAL_H0": {
+    "summary": {
+      "en": "Hubble constant of the S21 reference cosmology, in km/s/Mpc.",
+      "zh": "S21 所假定宇宙学的哈勃常数，km/s/Mpc。"
+    }
+  },
+  "cosmoebl.constants.S21_FIDUCIAL_OMEGA_M": {
+    "summary": {
+      "en": "Matter density parameter of the S21 reference cosmology.",
+      "zh": "S21 所假定宇宙学的物质密度参数。"
+    }
+  }
+}

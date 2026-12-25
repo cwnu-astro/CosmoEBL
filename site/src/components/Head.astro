@@ -1,0 +1,244 @@
+---
+/**
+ * Replaces Starlight's Head (see `components` in astro.config.mjs).
+ *
+ * Starlight computes each page's head tags into `starlightRoute.head` (title,
+ * canonical, hreflang, Open Graph, description). This component renders that
+ * list after correcting what a bilingual site with generated pages gets wrong
+ * by default, then adds what search engines, social cards and the crawlers
+ * behind AI assistants read:
+ *
+ *  - hreflang only to translations that exist. Pages Starlight serves as an
+ *    English fallback under /zh-cn/, and the 404 pages, are `noindex`, so a
+ *    crawler never meets the same English text under two URLs. The API pages
+ *    exist in both languages (the Chinese ones from scripts/api_zh.py).
+ *  - og:locale in the `en_US` form, og:type `website` on the home pages, and an
+ *    Open Graph image rendered for this page (src/pages/og/).
+ *  - a `rel=alternate` pointer to the page's Markdown twin
+ *    (src/pages/[...slug].md.ts; starlight-pydocs adds its own for API pages).
+ *  - JSON-LD as one graph: the WebSite, the Organization, the software (home
+ *    pages) or a TechArticle (everywhere else), and the breadcrumbs. The FAQ
+ *    pages add FAQPage from their own headings (src/plugins/rehype-faq-schema.mjs).
+ *  - published and modified dates from git (git-dates.mjs), on the article
+ *    and as `article:*` Open Graph tags.
+ *  - the web manifest and icons, preloads for the two text fonts, and a
+ *    preconnect to the calculator's CDN on the home pages.
+ */
+import { publicUrl, withBase } from '../lib/base';
+import { PACKAGE_VERSION } from '../lib/version';
+import { isHomeKey, ogImagePath, pageKey } from '../lib/page-key';
+import { existsInLocale, stripLocale } from '../../docs-index.mjs';
+import { datesForKey } from '../../git-dates.mjs';
+import { NAV } from '../../sections.mjs';
+import { REPO, REPO_IS_PUBLIC } from '../../project.mjs';
+import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2?url';
+
+const route = Astro.locals.starlightRoute;
+const { entry, id, lang, locale, siteTitle, lastUpdated, isFallback, entryMeta, head } = route;
+/** The address of the site's home page. */
+const site = publicUrl('/');
+
+// Keep in step with `locales` in astro.config.mjs.
+const LOCALES = [
+  { dir: 'root', lang: 'en', og: 'en_US', prefix: '' },
+  { dir: 'zh-cn', lang: 'zh-CN', og: 'zh_CN', prefix: '/zh-cn' },
+] as const;
+const OG_LOCALE: Record<string, string> = Object.fromEntries(LOCALES.map((l) => [l.lang, l.og]));
+const current = LOCALES.find((l) => l.dir === (locale ?? 'root')) ?? LOCALES[0];
+const zh = lang === 'zh-CN';
+
+const key = pageKey(id);
+const baseKey = stripLocale(key);
+const is404 = baseKey === '404';
+const isHome = isHomeKey(key);
+// The print views behind the PDF manual (src/pages/print/) are not pages.
+const isPrint = Astro.url.pathname.includes('/print/');
+const noindex = Boolean(isFallback) || is404 || isPrint;
+// A fallback page shows the English content, so its image, its Markdown twin
+// and its dates are the English page's.
+const contentKey = isFallback ? baseKey : key;
+const contentLang = entryMeta?.lang ?? lang;
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = publicUrl(ogImagePath(contentKey));
+const markdown = publicUrl(`/${contentKey}.md`);
+const dates = isFallback ? undefined : datesForKey(contentKey);
+
+/** This page's path in another locale. */
+const pathIn = (dir: (typeof LOCALES)[number]['dir']) => {
+  const prefix = LOCALES.find((l) => l.dir === dir)?.prefix ?? '';
+  const base = baseKey === 'index' ? '' : `${baseKey.replace(/\/index$/, '')}/`;
+  return `${prefix}/${base}`;
+};
+const alternates = noindex
+  ? []
+  : LOCALES.filter((l) => existsInLocale(key, l.dir)).map((l) => ({
+      hreflang: l.lang,
+      href: publicUrl(pathIn(l.dir)).href,
+    }));
+const englishHref = alternates.find((a) => a.hreflang === 'en')?.href;
+
+// Starlight's defaults, minus what is re-emitted correctly below.
+const dropped = (tag: (typeof head)[number]) => {
+  const attrs = tag.attrs ?? {};
+  if (tag.tag === 'link' && attrs.rel === 'alternate' && attrs.hreflang) return true;
+  if (tag.tag === 'meta' && attrs.property === 'og:locale') return true;
+  if (tag.tag === 'meta' && attrs.property === 'og:type' && isHome) return true;
+  // A 404 page has no address of its own to be canonical at.
+  if (is404 && tag.tag === 'link' && attrs.rel === 'canonical') return true;
+  if (is404 && tag.tag === 'meta' && attrs.property === 'og:url') return true;
+  return false;
+};
+const baseHead = head.filter((tag) => !dropped(tag));
+const hasMarkdownAlternate = head.some(
+  (tag) => tag.tag === 'link' && tag.attrs?.rel === 'alternate' && tag.attrs?.type === 'text/markdown',
+);
+
+// ---- JSON-LD ---------------------------------------------------------------
+const ids = {
+  website: `${site.href}#website`,
+  organization: `${site.href}#organization`,
+  software: `${site.href}#software`,
+  author: `${site.href}#author`,
+};
+const organization = {
+  '@type': 'Organization',
+  '@id': ids.organization,
+  name: 'CWNU Astronomy, School of Physics and Astronomy, China West Normal University',
+  alternateName: '西华师范大学物理与天文学院',
+  url: REPO_IS_PUBLIC ? 'https://github.com/cwnu-astro' : site.href,
+  logo: publicUrl('/icons/icon-512.png').href,
+};
+const author = {
+  '@type': 'Person',
+  '@id': ids.author,
+  name: 'Yunchuan Xiang',
+  affiliation: { '@id': ids.organization },
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': ids.website,
+  name: siteTitle,
+  url: site.href,
+  inLanguage: LOCALES.map((l) => l.lang),
+  publisher: { '@id': ids.organization },
+  about: { '@id': ids.software },
+};
+const software = {
+  '@type': 'SoftwareApplication',
+  '@id': ids.software,
+  name: 'cosmoebl',
+  alternateName: 'CosmoEBL',
+  description: entry.data.description,
+  url: site.href,
+  applicationCategory: 'DeveloperApplication',
+  applicationSubCategory: 'Astronomy',
+  operatingSystem: 'Windows, macOS, Linux',
+  softwareVersion: PACKAGE_VERSION,
+  softwareRequirements: 'Python >= 3.11, numpy, scipy',
+  programmingLanguage: 'Python',
+  license: 'https://opensource.org/license/bsd-3-clause',
+  isAccessibleForFree: true,
+  ...(REPO_IS_PUBLIC ? { codeRepository: REPO } : {}),
+  installUrl: publicUrl(`${current.prefix}/install/`).href,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@id': ids.author },
+  publisher: { '@id': ids.organization },
+  keywords:
+    'extragalactic background light, gamma-ray absorption, optical depth, cosmology, blazar, PAge',
+  inLanguage: contentLang,
+  // The EBL model the package recomputes; cite it with the package.
+  citation: {
+    '@type': 'ScholarlyArticle',
+    headline:
+      'An observational determination of the evolving extragalactic background light from the multiwavelength HST/CANDELS survey in the Fermi and CTA era',
+    author: 'Saldana-Lopez, A. et al.',
+    datePublished: '2021',
+    isPartOf: { '@type': 'Periodical', name: 'Monthly Notices of the Royal Astronomical Society' },
+    identifier: 'doi:10.1093/mnras/stab2393',
+    sameAs: 'https://doi.org/10.1093/mnras/stab2393',
+  },
+};
+const article = {
+  '@type': 'TechArticle',
+  '@id': `${canonical.href}#article`,
+  headline: entry.data.title,
+  description: entry.data.description,
+  url: canonical.href,
+  mainEntityOfPage: canonical.href,
+  image: ogImage.href,
+  inLanguage: contentLang,
+  ...(dates
+    ? { datePublished: dates.published.toISOString(), dateModified: dates.modified.toISOString() }
+    : lastUpdated
+      ? { dateModified: lastUpdated.toISOString() }
+      : {}),
+  author: { '@id': ids.organization },
+  publisher: { '@id': ids.organization },
+  isPartOf: { '@id': ids.website },
+  about: { '@id': ids.software },
+};
+
+// Breadcrumbs from the URL segments, named as the navigation names them and
+// pointing at pages that exist: the generated API tree starts at
+// /api/cosmoebl/, so those two segments are one crumb.
+const segments: string[] = baseKey === 'index' ? [] : baseKey.replace(/\/index$/, '').split('/');
+if (segments[0] === 'api' && segments[1] === 'cosmoebl') segments.splice(0, 2, 'api/cosmoebl');
+const crumbName = (segment: string, index: number) => {
+  if (segment === 'api/cosmoebl') return zh ? 'API 参考' : 'API reference';
+  if (segments[0] === 'api/cosmoebl') return `cosmoebl.${segments.slice(1, index + 1).join('.')}`;
+  const item = NAV.find((entry) => entry.link === `/${segment}/`);
+  return item ? item.label[zh ? 'zh-CN' : 'en'] : segment;
+};
+const crumbs = segments.map((segment, index) => ({
+  '@type': 'ListItem',
+  position: index + 2,
+  name: index === segments.length - 1 ? entry.data.title : crumbName(segment, index),
+  item: publicUrl(`${current.prefix}/${segments.slice(0, index + 1).join('/')}/`).href,
+}));
+const breadcrumbs =
+  crumbs.length > 0
+    ? {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: siteTitle, item: publicUrl(pathIn(current.dir)).href },
+          ...crumbs,
+        ],
+      }
+    : undefined;
+
+// The 404 page is not an article about anything; it carries the site entities only.
+const pageEntities = is404 ? [] : isHome ? [author, software] : [article, ...(breadcrumbs ? [breadcrumbs] : [])];
+const jsonLd = { '@context': 'https://schema.org', '@graph': [website, organization, ...pageEntities] };
+---
+
+{baseHead.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+{isHome && <meta property="og:type" content="website" />}
+<meta property="og:locale" content={OG_LOCALE[contentLang] ?? contentLang} />
+{alternates
+  .filter((a) => a.hreflang !== contentLang)
+  .map((a) => <meta property="og:locale:alternate" content={OG_LOCALE[a.hreflang] ?? a.hreflang} />)}
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{englishHref && <link rel="alternate" hreflang="x-default" href={englishHref} />}
+<meta property="og:image" content={ogImage.href} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={entry.data.title} />
+<meta name="twitter:image" content={ogImage.href} />
+{
+  !isHome && dates && (
+    <>
+      <meta property="article:published_time" content={dates.published.toISOString()} />
+      <meta property="article:modified_time" content={dates.modified.toISOString()} />
+    </>
+  )
+}
+{!hasMarkdownAlternate && <link rel="alternate" type="text/markdown" href={markdown.href} title="Markdown" />}
+<link rel="manifest" href={withBase('/site.webmanifest')} />
+<link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
+<link rel="icon" type="image/png" sizes="32x32" href={withBase('/icons/icon-32.png')} />
+<link rel="preload" as="font" type="font/woff2" href={bodyFont} crossorigin />
+<link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+{isHome && <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

@@ -1,0 +1,167 @@
+---
+/**
+ * Starlight's header with the site navigation (sections.mjs) after the title.
+ *
+ * The structure and the grid are Starlight's own (dist/components/Header.astro),
+ * so search, social icons, theme and language selectors behave exactly as
+ * before; the only addition is the navigation links after the site title,
+ * shown from the large breakpoint up. Below it the sidebar carries the same
+ * entries, so nothing is lost on a phone. Where they do not fit on one line,
+ * as in English on most laptops, they take two: the home page has no sidebar,
+ * so an entry pushed out of sight here could not be found at all.
+ */
+import config from 'virtual:starlight/user-config';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { NAV, navFor } from '../../sections.mjs';
+import { withBase } from '../lib/base';
+
+const shouldRenderSearch =
+  config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+const { id, lang, locale } = Astro.locals.starlightRoute;
+const current = navFor(id);
+const prefix = locale ? `/${locale}` : '';
+const localize = (link: string) => withBase(`${prefix}${link}`);
+const labelOf = (label: Record<string, string>) => label[lang] ?? label.en;
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+    <nav class="ce-topnav sl-hidden lg:sl-flex" aria-label={lang === 'zh-CN' ? '站点导航' : 'Site navigation'}>
+      {
+        NAV.map((item) => (
+          <a
+            href={localize(item.link)}
+            aria-current={current?.id === item.id ? 'true' : undefined}
+          >
+            {labelOf(item.label)}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="sl-flex print:hidden">
+    {shouldRenderSearch && <Search />}
+  </div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons">
+      <SocialIcons />
+    </div>
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .header {
+      display: flex;
+      gap: var(--sl-nav-gap);
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+    }
+
+    .title-wrapper {
+      overflow: clip;
+      padding: 0.25rem;
+      margin: -0.25rem;
+      min-width: 0;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .right-group,
+    .social-icons {
+      gap: 1rem;
+      align-items: center;
+    }
+    .social-icons::after {
+      content: '';
+      height: 2rem;
+      border-inline-end: 1px solid var(--sl-color-gray-5);
+    }
+
+    @media (min-width: 50rem) {
+      :global(:root[data-has-sidebar]) {
+        --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+      }
+      :global(:root:not([data-has-toc])) {
+        --__toc-width: 0rem;
+      }
+      .header {
+        --__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
+        --__main-column-fr: calc(
+          (
+              100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
+                (2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
+                var(--sl-content-width)
+            ) / 2
+        );
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-content: center;
+      }
+    }
+  }
+
+  /* The section navigation itself sits outside Starlight's layer so it wins. */
+  .title-wrapper :global(.site-title) {
+    flex-shrink: 0;
+  }
+  .ce-topnav {
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+    white-space: nowrap;
+  }
+  .ce-topnav a {
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--ce-radius);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .ce-topnav a:hover {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+  .ce-topnav a[aria-current='true'] {
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+  }
+  :root[data-theme='light'] .ce-topnav a[aria-current='true'] {
+    color: var(--sl-color-accent);
+  }
+  /* Two lines have to fit the height of the bar. The English labels need them
+     below the first width, the shorter Chinese ones below the second. */
+  @media (max-width: 104.99rem) {
+    .ce-topnav:lang(en) a {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+  }
+  @media (max-width: 89.99rem) {
+    .ce-topnav a {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+  }
+  /* Three lines in English, on the narrowest screens that show the bar. */
+  @media (max-width: 79.99rem) {
+    .ce-topnav:lang(en) a {
+      padding-block: 0;
+    }
+  }
+</style>

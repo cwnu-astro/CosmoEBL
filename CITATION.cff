@@ -1,0 +1,160 @@
+cff-version: 1.2.0
+title: "CosmoEBL: cosmology-consistent extragalactic background light and gamma-gamma opacity"
+message: >-
+  If you use CosmoEBL, please cite it as below, together with the works listed
+  under references. The paper that introduces it is in preparation; once it is
+  published, cite the paper instead of this entry.
+type: software
+authors:
+  - given-names: Yunchuan
+    family-names: Xiang
+    email: "xiangyunchuan@cwnu.edu.cn"
+    affiliation: "School of Physics and Astronomy, China West Normal University"
+  - given-names: Hao
+    family-names: Chen
+    affiliation: "Chengdu Neusoft University"
+repository-code: "https://github.com/cwnu-astro/CosmoEBL"
+url: "https://cwnu-astro.github.io/CosmoEBL/"
+contact:
+  - name: "CWNU Astronomy Group"
+    email: "xiangyunchuan@cwnu.edu.cn"
+    address: "School of Physics and Astronomy, China West Normal University"
+    city: "Nanchong"
+    region: "Sichuan"
+    country: CN
+license: BSD-3-Clause
+version: 0.1.0
+keywords:
+  - astronomy
+  - cosmology
+  - extragalactic background light
+  - gamma-ray absorption
+  - blazar
+
+references:
+  - type: article
+    title: >-
+      An observational determination of the evolving extragalactic background
+      light from the multiwavelength HST/CANDELS survey in the Fermi and CTA era
+    authors:
+      - family-names: Saldana-Lopez
+        given-names: A.
+    journal: "Monthly Notices of the Royal Astronomical Society"
+    volume: 507
+    start: 5144
+    end: 5160
+    year: 2021
+    doi: 10.1093/mnras/stab2393
+    notes: "The EBL model whose luminosity-density tables this package ships and rescales."
+  - type: article
+    title: >-
+      agnpy: An open-source python package modelling the radiative processes of
+      jetted active galactic nuclei
+    authors:
+      - family-names: Nigro
+        given-names: C.
+    journal: "Astronomy & Astrophysics"
+    volume: 660
+    year: 2022
+    doi: 10.1051/0004-6361/202142000
+    notes: "Article A18. The synchrotron / SSC forward model used by cosmoebl.sed."
+  - type: article
+    title: "Supernova Magnitude Evolution and PAge Approximation"
+    authors:
+      - family-names: Huang
+        given-names: Zhiqi
+    journal: "The Astrophysical Journal Letters"
+    volume: 892
+    issue: 2
+    year: 2020
+    doi: 10.3847/2041-8213/ab8011
+    notes: "Article L28. The PAge parameterisation of the expansion history."
+  - type: article
+    title: "emcee: The MCMC Hammer"
+    authors:
+      - family-names: Foreman-Mackey
+        given-names: Daniel
+      - family-names: Hogg
+        given-names: David W.
+      - family-names: Lang
+        given-names: Dustin
+      - family-names: Goodman
+        given-names: Jonathan
+    journal: "Publications of the Astronomical Society of the Pacific"
+    volume: 125
+    start: 306
+    year: 2013
+    doi: 10.1086/670067
+    notes: "The sampler behind cosmoebl.inference."
+  - type: article
+    title: "The Pantheon+ Analysis: Cosmological Constraints"
+    authors:
+      - family-names: Brout
+        given-names: Dillon
+    journal: "The Astrophysical Journal"
+    volume: 938
+    start: 110
+    year: 2022
+    doi: 10.3847/1538-4357/ac8e04
+    notes: "et al. The supernova distances and covariance used by the sn likelihood."
+  - type: article
+    title: "The Pantheon+ Analysis: The Full Data Set and Light-curve Release"
+    authors:
+      - family-names: Scolnic
+        given-names: Dan
+    journal: "The Astrophysical Journal"
+    volume: 938
+    start: 113
+    year: 2022
+    doi: 10.3847/1538-4357/ac8b7a
+    notes: "et al. The Pantheon+ sample release."
+  - type: article
+    title: >-
+      Setting the Stage for Cosmic Chronometers. II. Impact of Stellar
+      Population Synthesis Models Systematics and Full Covariance Matrix
+    authors:
+      - family-names: Moresco
+        given-names: Michele
+      - family-names: Jimenez
+        given-names: Raul
+      - family-names: Verde
+        given-names: Licia
+      - family-names: Cimatti
+        given-names: Andrea
+      - family-names: Pozzetti
+        given-names: Lucia
+    journal: "The Astrophysical Journal"
+    volume: 898
+    start: 82
+    year: 2020
+    doi: 10.3847/1538-4357/ab9eb0
+    notes: "The cosmic-chronometer H(z) covariance used by the hz likelihood."
+  - type: article
+    title: "Quasars as standard candles. III. Validation of a new sample for cosmological studies"
+    authors:
+      - family-names: Lusso
+        given-names: Elisabeta
+    journal: "Astronomy & Astrophysics"
+    volume: 642
+    year: 2020
+    doi: 10.1051/0004-6361/202038899
+    notes: "et al. Article A150. The quasar sample behind the qso likelihood."
+  - type: article
+    title: >-
+      Observations Favor the Redshift-evolutionary L_X-L_UV Relation of
+      Quasars from Copula
+    authors:
+      - family-names: Wang
+        given-names: B.
+      - family-names: Liu
+        given-names: Y.
+      - family-names: Yu
+        given-names: H.
+      - family-names: Wu
+        given-names: P.
+    journal: "The Astrophysical Journal"
+    volume: 962
+    start: 103
+    year: 2024
+    doi: 10.3847/1538-4357/ad1ab5
+    notes: "Source of the prior ranges and reference posterior widths in configs/priors.yaml."

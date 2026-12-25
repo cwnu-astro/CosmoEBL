@@ -1,0 +1,14 @@
+# Cosmology defaults from the supplied S2-ΛCDM+SED+EBL.py.
+# Other parameters inherit priors_legacy.yaml.
+cosmology:
+  H0:
+    label: Hubble constant
+    unit: km s^-1 Mpc^-1
+    init: 70.0
+    prior: [50.0, 90.0]
+    walker_scatter: 0.08
+  Om0:
+    label: present-day matter density fraction
+    init: 0.3
+    prior: [0.1, 0.9]
+    walker_scatter: 0.003

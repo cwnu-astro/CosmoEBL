@@ -1,0 +1,335 @@
+cosmoebl.inference:
+  en: |-
+    Priors, prefit, emcee sampling and the convergence gate (the ``fit`` extra).
+
+    The only subpackage that imports ``emcee``. Install with the ``fit`` extra --
+    though `cosmoebl.inference.convergence` deliberately does not, so a chain
+    can be checked without one.
+  zh: |-
+    先验、预拟合、emcee 采样与收敛门禁（``fit`` 可选依赖）。
+
+    唯一导入 ``emcee`` 的子包。安装时需带上 ``fit`` 可选依赖——
+    不过 `cosmoebl.inference.convergence` 有意不导入它，因此不装也能检查一条链。
+cosmoebl.inference.convergence:
+  en: |-
+    Convergence diagnostics, used as a gate rather than a report.
+
+    The joint sampling path in the legacy code printed an acceptance fraction and
+    nothing else; ``get_autocorr_time`` was called on an older, cosmology-only
+    branch.
+
+    That matters because of how the failure looks from outside. A chain whose
+    walkers never left their initialisation ball still produces percentiles, still
+    produces a corner plot, and still produces a parameter table -- one whose
+    quoted intervals are the width of the starting ball rather than of the
+    posterior. Nothing about the output says so.
+
+    What catches it, and what does not
+    ----------------------------------
+    * **Integrated autocorrelation time.** A chain far shorter than ~50 tau cannot
+      be interpreted, and when it is short enough the estimate itself is not
+      trustworthy. This is the check that fires first.
+    * **Effective sample size.** Sub-hundred ESS on an 18-dimensional posterior
+      means the quoted quantiles are noise.
+    * **Split R-hat.** The loudest of the three on this failure, and worth
+      understanding why. Walkers scattered at initialisation sit at *different*
+      points; a stuck ensemble therefore has between-chain variance of order the
+      initialisation scatter and within-chain variance of order nothing, so R-hat
+      comes out in the hundreds rather than near 1. Roughly, R-hat stays above the
+      1.01 threshold until each walker's own spread exceeds about five times the
+      spread between walkers -- which a chain that has not moved never manages.
+      What R-hat cannot do is the converse: a value near 1 is consistent with
+      every walker being trapped in the same mode of a multimodal posterior, so it
+      is necessary and not sufficient.
+    * **Posterior width against initialisation scatter.** Reported as a warning
+      rather than a hard failure, because a run legitimately restarted from a
+      previous posterior would sit near 1 as well. But when it is near 1 *and* the
+      hard checks are marginal, it names the reason: the sampler never moved.
+
+    Thresholds follow Vehtari et al. 2021 (R-hat < 1.01, ESS > 400) and the
+    emcee documentation (chain length > 50 tau). They are arguments, not
+    assumptions.
+  zh: |-
+    收敛诊断，用作门禁而不只是一份报告。
+
+    原始研究代码的联合采样路径只打印接受率，别的什么也不输出；
+    ``get_autocorr_time`` 只在一个较早的、只含宇宙学的分支上调用。
+
+    这一点要紧，是因为这种失败从外面看起来的样子。一条 walker 从未离开初始化小球的链，
+    照样给出百分位数，照样画出 corner 图，照样给出参数表——只是表中给出的区间
+    是起始小球的宽度，而不是后验的宽度。输出里没有任何地方提示这一点。
+
+    哪些检查能发现它，哪些不能
+    ----------------------------
+    * **积分自相关时间。** 链长远短于约 50 tau 时无法解读；链短到一定程度时，
+      这个估计本身也不可信。这是最先触发的检查。
+    * **有效样本量。** 在 18 维的后验上，ESS 不到一百意味着给出的分位数只是噪声。
+    * **分裂 R-hat。** 三项中对这种失败反应最强烈的一项，原因值得弄清楚。
+      初始化时散开的 walker 位于*不同*的点；因此卡住的系综，链间方差与初始化散布同量级，
+      链内方差则几乎为零，于是 R-hat 是几百，而不是接近 1。粗略地说，在每个 walker
+      自身的展布超过 walker 之间展布的约五倍之前，R-hat 一直高于 1.01 的阈值——
+      一条没动过的链永远做不到这一点。R-hat 做不到的是反方向的判断：
+      接近 1 的值，与所有 walker 都困在多峰后验的同一个峰里也相容，
+      所以它是必要条件，而非充分条件。
+    * **后验宽度对比初始化散布。** 只作为警告给出，而不算硬性失败，
+      因为一次合理地从先前后验重新启动的运行，这个比值同样会接近 1。
+      但当它接近 1，*并且*硬性检查处在临界边缘时，它指明了原因：采样器根本没动过。
+
+    阈值依据 Vehtari 等 2021（R-hat < 1.01，ESS > 400）与 emcee 文档
+    （链长 > 50 tau）。它们是函数参数，而不是预设的假定。
+cosmoebl.inference.convergence.ConvergenceError:
+  en: Raised when a chain is not fit to produce a parameter table.
+  zh: 当一条链不足以产出参数表时抛出。
+cosmoebl.inference.convergence.integrated_autocorr_time:
+  en: |-
+    Integrated autocorrelation time of one parameter, in steps.
+
+    ``chain`` is ``[step, walker]``. Follows the Goodman-Weare estimator with
+    Sokal's automated windowing, as in emcee.
+
+    The estimate is only trustworthy when the chain is many times longer than
+    the value returned; `diagnose` enforces that rather than leaving it
+    to the reader.
+  zh: |-
+    单个参数的积分自相关时间，以步为单位。
+
+    ``chain`` 的形状为 ``[step, walker]``。采用 Goodman-Weare 估计量
+    与 Sokal 的自动窗口，与 emcee 相同。
+
+    只有当链长是返回值的许多倍时，这个估计才可信；`diagnose` 会强制检查这一点，
+    而不是留给读者。
+cosmoebl.inference.convergence.split_rhat:
+  en: |-
+    Split Gelman-Rubin statistic for one parameter.
+
+    ``chain`` is ``[step, walker]``. Each walker is split in half so that a
+    drifting chain shows up as disagreement between its own two halves.
+
+    On a stuck ensemble this is large, not near 1: walkers scattered at
+    initialisation sit at different points, so between-chain variance is of
+    order the scatter while within-chain variance is of order nothing. The
+    degenerate case it genuinely cannot judge is every segment being exactly
+    constant, which returns infinity rather than a misleading 1.
+  zh: |-
+    单个参数的分裂 Gelman-Rubin 统计量。
+
+    ``chain`` 的形状为 ``[step, walker]``。每个 walker 被一分为二，
+    这样一条漂移的链就会表现为它自身前后两半之间的不一致。
+
+    在卡住的系综上，这个值很大，而不是接近 1：初始化时散开的 walker 位于不同的点，
+    所以链间方差与散布同量级，而链内方差几乎为零。它真正无法判断的退化情形
+    是每一段都严格为常数，此时返回无穷大，而不是一个误导人的 1。
+cosmoebl.inference.convergence.ParameterDiagnostics:
+  en: Everything measured about one sampled parameter.
+  zh: 对单个被采样参数测得的全部量。
+cosmoebl.inference.convergence.ParameterDiagnostics.width_ratio:
+  en: |-
+    Posterior half-width over the width walkers started spread across.
+
+    Near 1 means the reported interval is the starting ball.
+  zh: |-
+    后验半宽除以 walker 起始时散布的宽度。
+
+    接近 1 意味着报告的区间就是起始小球。
+cosmoebl.inference.convergence.ConvergenceReport:
+  en: |-
+    Verdict on whether a chain is fit to produce a parameter table.
+
+    Holds the per-parameter diagnostics and the chain's shape, plus the checks
+    that failed (which block a table) and those that only warn.
+  zh: |-
+    对一条链是否足以产出参数表的判定。
+
+    包含逐参数的诊断与链的形状，以及未通过的检查（它们会阻止生成参数表）
+    和只发出警告的检查。
+cosmoebl.inference.convergence.ConvergenceReport.publication_safe:
+  en: Whether a parameter table may be written from this chain.
+  zh: 能否从这条链写出参数表。
+cosmoebl.inference.convergence.diagnose:
+  en: |-
+    Measure a chain and decide whether it may be reported.
+
+    Parameters
+    ----------
+    chain
+        ``[step, walker, parameter]`` -- the shape ``emcee.EnsembleSampler.get_chain()``
+        returns.
+    names
+        One per parameter, used in the report.
+    init_scatter
+        The per-parameter width walkers were initialised across, if known.
+        Supplying it enables the check that caught the failure this module
+        exists for.
+  zh: |-
+    测量一条链，并判定它能否被报告。
+
+    参数
+    ----------
+    chain
+        ``[step, walker, parameter]``，即 ``emcee.EnsembleSampler.get_chain()``
+        返回的形状。
+    names
+        每个参数一个，用于报告。
+    init_scatter
+        各参数 walker 初始化时散布的宽度（若已知）。
+        提供它即可启用那项检查——本模块正是为它所发现的那种失败而设。
+cosmoebl.inference.priors:
+  en: |-
+    Prior ranges, read from configuration rather than written in code.
+
+    A prior table typed by hand drifts away from the ranges the code samples, and
+    nothing detects it while the two live in different files with no relationship
+    between them. Here the YAML is the source and the table is generated from it,
+    so the two cannot drift.
+
+    `PriorSet.to_markdown` produces the table. Regenerate it rather than
+    editing it by hand.
+
+    On walker scatter
+    -----------------
+    Each prior also carries the width walkers are initialised across. That is
+    *not* a prior width and must never be reported as a posterior: a chain that
+    never left its starting ball reports half-widths equal to these scatters.
+    `cosmoebl.inference.convergence.diagnose` takes these values so it can say so.
+  zh: |-
+    先验范围，从配置读取，而不是写在代码里。
+
+    手工录入的先验表会逐渐偏离代码实际采样的范围，而只要两者分处不同文件、
+    彼此毫无关联，就没有任何东西能发现这种偏离。这里 YAML 是源头，表由它生成，
+    因此两者不可能偏离。
+
+    `PriorSet.to_markdown` 生成这张表。请重新生成，而不要手工编辑。
+
+    关于 walker 初始散布
+    ------------------------
+    每个先验还带有 walker 初始化时散布的宽度。它*不是*先验宽度，也绝不能当作后验报告：
+    一条从未离开起始小球的链，报告出的半宽就等于这些散布。
+    `cosmoebl.inference.convergence.diagnose` 接收这些值，以便指出这一点。
+cosmoebl.inference.priors.DEFAULT_PRIOR_FILE:
+  en: Shipped with the repository; `configs/priors.yaml` relative to the root.
+  zh: 随仓库提供；相对于根目录为 `configs/priors.yaml`。
+cosmoebl.inference.priors.Prior:
+  en: A uniform prior on one parameter, plus how to start walkers in it.
+  zh: 单个参数上的均匀先验，以及 walker 如何在其中起步。
+cosmoebl.inference.priors.Prior.log_density:
+  en: |-
+    ``-ln(width)``, so the prior is normalised.
+
+    The constant does not move the posterior shape or the maximum, but it
+    keeps a reported log-evidence or log-posterior meaningful.
+  zh: |-
+    ``-ln(width)``，使先验归一化。
+
+    这个常数不改变后验的形状，也不移动最大值，但能让报告的对数证据
+    或对数后验保持有意义。
+cosmoebl.inference.priors.PriorSet:
+  en: An ordered collection of priors, and the vector operations on it.
+  zh: 一组有序的先验，以及其上的向量运算。
+cosmoebl.inference.priors.PriorSet.walker_scatter:
+  en: Initialisation widths. Not prior widths, and not posterior widths.
+  zh: 初始化宽度。不是先验宽度，也不是后验宽度。
+cosmoebl.inference.priors.PriorSet.subset:
+  en: The priors for a named subset, in the order given.
+  zh: 按名称指定的子集的先验，按给定顺序排列。
+cosmoebl.inference.priors.PriorSet.log_prior:
+  en: Normalised uniform log-prior, or ``-inf`` outside the box.
+  zh: 归一化的均匀对数先验，在边界框外为 ``-inf``。
+cosmoebl.inference.priors.PriorSet.initial_positions:
+  en: |-
+    A Gaussian ball of walkers, clipped inside the prior.
+
+    Anything that lands outside is redrawn uniformly across the whole
+    prior for that parameter rather than pinned to the boundary, since a
+    wall of walkers sitting exactly on a bound is its own pathology.
+  zh: |-
+    按高斯小球分布的一组 walker，限制在先验范围内。
+
+    落到范围外的点会在该参数的整个先验范围内重新均匀抽取，而不是钉在边界上，
+    因为一排 walker 恰好贴在边界上，本身就是一种病态。
+cosmoebl.inference.priors.PriorSet.to_markdown:
+  en: The prior table, generated rather than maintained by hand.
+  zh: 先验表，由程序生成而不是手工维护。
+cosmoebl.inference.priors.load_priors:
+  en: |-
+    Read ``configs/priors.yaml``.
+
+    ``sections`` selects and orders the blocks; the default takes every block
+    in file order, which for the shipped file is cosmology, nuisance, SSC,
+    then the EBL completeness parameter.
+  zh: |-
+    读取 ``configs/priors.yaml``。
+
+    ``sections`` 选择各块并决定其顺序；默认按文件顺序取全部块，
+    对随附的文件而言依次是宇宙学、附加参数、SSC，最后是 EBL 完备性参数。
+cosmoebl.inference.sampler:
+  en: |-
+    Running the sampler, and refusing to report a chain that has not converged.
+
+    The gate is the point. In the original pipeline a chain of any length produced
+    percentiles, a corner plot and a parameter table, with nothing in the output
+    saying whether those intervals described the posterior or the ball the walkers
+    started in. Here `PosteriorSamples.parameter_table` raises unless the
+    diagnostics pass, and the profile used to generate it is recorded alongside.
+
+    Profiles have no default. The original defaulted to a smoke-test
+    configuration -- two burn-in and four production steps -- unless an
+    environment variable said otherwise, so an ordinary invocation silently
+    produced a chain far too short to interpret.
+  zh: |-
+    运行采样器，并拒绝报告未收敛的链。
+
+    门禁才是重点。在原始流程中，任意长度的链都会产出百分位数、corner 图和参数表，
+    输出里没有任何东西说明这些区间描述的是后验，还是 walker 起步时所在的小球。
+    这里 `PosteriorSamples.parameter_table` 除非诊断通过，否则抛出异常，
+    并且一并记录生成它所用的档位。
+
+    档位没有默认值。原始代码默认使用冒烟测试配置——两步预热期、四步正式采样——
+    除非某个环境变量另有指定，因此一次普通调用会悄无声息地产出一条短到无法解读的链。
+cosmoebl.inference.sampler.CosmologyFactory:
+  en: Turns a parameter mapping into the background the likelihoods evaluate on.
+  zh: 把参数映射转换成各似然在其上求值的宇宙学背景。
+cosmoebl.inference.sampler.SamplingProfile:
+  en: How long to run, and whether the result may be reported.
+  zh: 运行多久，以及结果能否被报告。
+cosmoebl.inference.sampler.SAMPLING_PROFILES:
+  en: |-
+    Named `SamplingProfile` presets, keyed by name.
+
+    `smoke` and `legacy_quick` are not publication-safe: they only check the wiring.
+  zh: |-
+    具名的 `SamplingProfile` 预设，以名称为键。
+
+    `smoke` 与 `legacy_quick` 不可用于发表：它们只检查流程是否接通。
+cosmoebl.inference.sampler.page_cosmology:
+  en: Build a PAge background from ``t0``, ``H0`` and ``q0``.
+  zh: 由 ``t0``、``H0`` 和 ``q0`` 构建 PAge 宇宙学背景。
+cosmoebl.inference.sampler.PosteriorSamples:
+  en: A finished chain, its diagnostics, and the gate on reporting it.
+  zh: 一条已完成的链、它的诊断，以及报告它之前的门禁。
+cosmoebl.inference.sampler.PosteriorSamples.best_fit:
+  en: The highest-posterior sample drawn, which is not a continuous MAP.
+  zh: 抽到的样本中后验最高的一个，并非连续意义上的 MAP。
+cosmoebl.inference.sampler.PosteriorSamples.parameter_table:
+  en: |-
+    Median and 16-84 interval per parameter -- if the chain earned it.
+
+    Raises rather than returning numbers when the profile is not meant for
+    publication or the diagnostics failed. That refusal is the whole
+    reason this class exists.
+  zh: |-
+    每个参数的中位数与 16-84 区间——前提是这条链配得上。
+
+    当档位并非用于发表，或诊断未通过时，抛出异常而不是返回数字。
+    这种拒绝就是这个类存在的全部理由。
+cosmoebl.inference.sampler.PosteriorSamples.save:
+  en: Write the chain and its diagnostics to a single ``.npz``.
+  zh: 把链及其诊断写入单个 ``.npz`` 文件。
+cosmoebl.inference.sampler.PosteriorSampler:
+  en: Ties a joint likelihood, a prior set and a background together.
+  zh: 把联合似然、一组先验和宇宙学背景绑在一起。
+cosmoebl.inference.sampler.PosteriorSampler.log_probability:
+  en: Log-posterior at one point, ``-inf`` outside the prior.
+  zh: 某一点处的对数后验，先验范围外为 ``-inf``。
+cosmoebl.inference.sampler.PosteriorSampler.run:
+  en: Burn in, sample, then diagnose. No default profile, by design.
+  zh: 先预热，再采样，然后诊断。有意不设默认档位。

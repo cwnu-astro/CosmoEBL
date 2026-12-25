@@ -1,0 +1,20 @@
+# Software configuration for the general fitting pipeline.
+name: scheme_a
+description: fixed PAge background; SSC + delta_comp sampled
+cosmology:
+  model: page
+  sampled: false
+  fixed:
+    t0: 13.72
+    H0: 69.1
+    q0: -0.471
+  reference: Wang et al. 2024, PAge Type-I three-dimensional quasar relation
+likelihoods:
+- sed
+ebl:
+  luminosity_density: s21
+  completeness_nuisance: true
+sed:
+  synchrotron_self_absorption: true
+  ebl_attenuation: true
+priors: priors.yaml

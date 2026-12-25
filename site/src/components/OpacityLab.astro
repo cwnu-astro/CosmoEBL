@@ -1,0 +1,966 @@
+---
+/**
+ * The opacity calculator on /demo/.
+ *
+ * The curve is the surviving fraction exp(-tau) of gamma rays from a source at
+ * redshift z under a PAge background, computed by the real cosmoebl chain. On
+ * first paint it is the one scripts/prebuild.py computed at build time for the
+ * default settings (public/lab/default.json); pressing Run loads the same
+ * package into Pyodide (public/opacity-worker.js) and recomputes in the
+ * visitor's browser, and after that every slider release recomputes. The
+ * dashed curve is the same chain under the S21 fiducial cosmology, the one the
+ * published S21 table assumed.
+ *
+ * Only what moves the curve is a control, and what costs time without showing
+ * is fixed (FIXED). Measured on this plot, 0.03-30 TeV, over each slider's full
+ * range, as the shift of the tau = 1 energy: z dominates (a step of 0.1 alone
+ * moves it 0.07 dex at z = 0.5); H0 moves it up to 0.15 dex, most at low z; t0
+ * up to 0.05 dex, most at high z; q0 never more than 0.02 dex, so it is fixed at
+ * the Wang et al. (2024) reference. z stops at 2: at z = 3 the cutoff sits at
+ * the left edge of the plot, and a run there took 8 s in the browser.
+ * The S21 curves for every slider redshift come precomputed
+ * (public/lab/reference.json), which took about 40% off a run at a new z. The quick profile draws the curve within
+ * 0.0009 of science in surviving fraction (tau within 1%, sigma within 1.5%
+ * where the curve is visible) and runs 3.5-7 times faster, and the S21 error
+ * band adds 20-40%. The default z = 1 is where all three sliders show.
+ * Measured 2026-09-16 at z = 0.1, 0.3, 0.5, 1, 2, 3 on the default cosmology.
+ */
+import { withBase } from '../lib/base';
+
+interface Props {
+  lang?: 'en' | 'zh-CN';
+  /** Extra classes, e.g. Starlight's `not-content` when placed inside page content. */
+  class?: string;
+}
+const { lang = 'en', class: className } = Astro.props;
+
+// Download sizes quoted below were measured on 2026-09-16: Pyodide 314.0.6
+// with numpy, scipy and micropip is 23.1 MB on the wire from cdn.jsdelivr.net
+// (Brotli), 30.6 MB uncompressed. Re-measure when PYODIDE_VERSION changes.
+
+const MESSAGES = {
+  en: {
+    eyebrow: 'Online calculator',
+    caption:
+      'Fraction of gamma rays from a blazar that reach the observer, plotted against observed energy. The cyan curve uses your selected cosmology. The dashed curve uses the S21 fiducial cosmology (flat ΛCDM, H₀ = 70, Ωₘ = 0.3). Both use the same CosmoEBL calculation.',
+    t0: 'Cosmic age t₀',
+    h0: 'Hubble constant H₀',
+    z: 'Source redshift z',
+    fixed: 'Fixed settings: q₀ = {q0}, which has the smallest effect on this curve; the quick accuracy profile, within 0.001 of science on this plot; and propagation of S21 errors.',
+    runFirst: 'Run in your browser',
+    runFirstHint: 'The first run downloads Pyodide, NumPy and SciPy (about 23 MB) and installs cosmoebl. Your browser caches the files. All calculations run locally in this tab.',
+    run: 'Compute',
+    running: 'Computing…',
+    stageRuntime: 'Loading the Python runtime…',
+    stagePackages: 'Loading NumPy and SciPy…',
+    stageWheel: 'Installing cosmoebl…',
+    ready: 'Engine ready',
+    live: 'Ready. Release a slider to recalculate the curve.',
+    precomputed: 'This curve was calculated in advance using the displayed settings. Adjust a slider, then click Run in your browser to recalculate it.',
+    noDefault: 'The initial curve is unavailable. Run the calculator to generate it in your browser.',
+    error: 'Error',
+    noWheel: 'The CosmoEBL package could not be found on this site. Please try again later.',
+    slow: 'Still downloading the calculation engine ({s} s). The download from cdn.jsdelivr.net is about 23 MB and may take a minute or two on a slow connection.',
+    cdnTitle: 'Unable to load the calculation engine',
+    cdnBody: 'The first run downloads the Python runtime, NumPy and SciPy (about 23 MB) from cdn.jsdelivr.net. This download did not complete. Your connection may be slow or blocked, or the download service may be temporarily unavailable. Browser extensions, proxies and firewalls can also block the request. Try again later, use another network, or install cosmoebl locally to run the same code.',
+    buildTitle: 'Unable to load a required file',
+    buildBody: 'A required file could not be loaded from this site ({detail}). The site may be updating or the file may be missing. Refresh the page later. If the problem persists, please report it on GitHub.',
+    computeTitle: 'Unable to evaluate these parameters',
+    computeBody: 'CosmoEBL rejected the selected parameter values: {detail}',
+    retry: 'Try again',
+    install: 'Install locally instead',
+    installHref: '/install/',
+    xAxis: 'Observed energy (TeV)',
+    yAxis: 'Surviving fraction  exp(−τ)',
+    legendUser: 'Selected cosmology',
+    legendRef: 'S21 fiducial cosmology (ΛCDM, H₀ = 70, Ωₘ = 0.3)',
+    legendBand: '±1σ from the EBL data',
+    refShort: 'S21 fiducial',
+    horizon: 'Energy where τ = 1',
+    tau1: 'τ at 1 TeV',
+    time: 'Calculation time',
+    buildMachine: 'precomputed on the build machine',
+    wall: '{s} s in total',
+    pAge: 'p_age = H₀t₀',
+    codeTitle: 'The Python behind the curve',
+    footnote: 'This calculator runs the same CosmoEBL code as a local installation. It recomputes optical depth rather than interpolating a precomputed optical-depth table. The S21 reference curve uses the same calculation with the fiducial cosmology.',
+  },
+  'zh-CN': {
+    eyebrow: '在线计算器',
+    caption:
+      '一个耀变体的 γ 射线能到达我们的比例，随观测能量变化。青色：你设定的宇宙学下 cosmoebl 精确链的结果。虚线：同一条链在 S21 基准宇宙学（平直 ΛCDM，H₀ = 70，Ωₘ = 0.3）下的结果。',
+    t0: '宇宙年龄 t₀',
+    h0: '哈勃常数 H₀',
+    z: '源红移 z',
+    fixed: '固定不变：q₀ = {q0}（它对曲线影响最小）；quick 精度档位（在这张图上与 science 档相差不到 0.001）；S21 误差带。',
+    runFirst: '在浏览器里运行',
+    runFirstHint: '第一次运行会加载 Pyodide、numpy 与 scipy（约 23 MB，浏览器会保存）并安装 cosmoebl；之后每次计算都在本机完成。',
+    run: '计算',
+    running: '计算中……',
+    stageRuntime: '正在加载 Python 运行时……',
+    stagePackages: '正在加载 numpy 与 scipy……',
+    stageWheel: '正在安装 cosmoebl……',
+    ready: '引擎就绪',
+    live: '引擎就绪：松开滑块，曲线就会重新计算。',
+    precomputed: '曲线在构建时用这组设置算好。移动滑块后运行，即可在浏览器里重算。',
+    noDefault: '本次构建没有预计算曲线（scripts/prebuild.py 未运行）。',
+    error: '出错',
+    noWheel: '本次构建缺少 cosmoebl 的 wheel（请运行 scripts/prebuild.py）。',
+    slow: '引擎仍在下载（已 {s} 秒）。它约 23 MB，来自 cdn.jsdelivr.net，网络慢时可能要一两分钟。',
+    cdnTitle: '计算引擎没有加载成功',
+    cdnBody: '第一次运行需要从公共 CDN cdn.jsdelivr.net 下载 Python 运行环境与 numpy、scipy（约 23 MB），这次下载没有完成。可能的原因：当前网络访问不到 cdn.jsdelivr.net，或者访问很慢；浏览器插件、代理或防火墙拦截了下载；也可能是 CDN 暂时出了问题。可以稍后重试、换一个网络，或者在自己的电脑上安装 cosmoebl 运行同样的代码。',
+    buildTitle: '页面需要的一个文件没有加载成功',
+    buildBody: '本站的一个文件没能加载（{detail}）。可能网站正在更新，或者这次构建不完整；稍后刷新通常就好。如果一直这样，欢迎到 GitHub 告诉我们。',
+    computeTitle: '计算被拒绝',
+    computeBody: 'cosmoebl 拒绝了这组参数：{detail}',
+    retry: '重试',
+    install: '改为本地安装',
+    installHref: '/zh-cn/install/',
+    xAxis: '观测能量（TeV）',
+    yAxis: '存活比例  exp(−τ)',
+    legendUser: '你的宇宙学，cosmoebl',
+    legendRef: 'S21 基准宇宙学（ΛCDM，H₀ = 70，Ωₘ = 0.3）',
+    legendBand: 'EBL 数据带来的 ±1σ',
+    refShort: 'S21 基准',
+    horizon: 'τ = 1 对应的能量',
+    tau1: '1 TeV 处的 τ',
+    time: '计算耗时',
+    buildMachine: '构建机器上',
+    wall: '总计 {s} 秒',
+    pAge: 'p_age = H₀t₀',
+    codeTitle: '曲线背后的 Python',
+    footnote: '与本地安装的 cosmoebl 是同一份代码。没有任何查表插值；参考曲线是 S21 基准宇宙学走同一条链的结果。',
+  },
+}[lang];
+
+// The slider start positions and what is held fixed (see the header comment).
+// Both are kept in step with DEFAULT_PARAMS in scripts/prebuild.py, which
+// computes the curve drawn before anything runs.
+const DEFAULTS = { z: 1.0, h0: 69.1, t0: 13.72 };
+const FIXED = { q0: -0.471, accuracy: 'quick', sigma: true };
+
+const minus = (value: string) => value.replace('-', '−');
+const fixedNote = MESSAGES.fixed.replace('{q0}', minus(FIXED.q0.toFixed(3)));
+---
+
+<section
+  class:list={['ce-lab', className]}
+  data-fixed={JSON.stringify(FIXED)}
+  data-messages={JSON.stringify(MESSAGES)}
+  aria-label={MESSAGES.eyebrow}
+>
+  <div class="ce-lab__grid">
+  <p class="ce-lab__caption">
+    <span class="ce-eyebrow">{MESSAGES.eyebrow}</span>
+    {MESSAGES.caption}
+  </p>
+
+  <figure class="ce-lab__figure">
+    <canvas data-role="plot" width="960" height="560" aria-label={MESSAGES.yAxis}></canvas>
+    <figcaption class="ce-lab__legend" aria-hidden="true">
+      <span><i class="ce-swatch ce-swatch--user"></i>{MESSAGES.legendUser}</span>
+      <span><i class="ce-swatch ce-swatch--ref"></i>{MESSAGES.legendRef}</span>
+      <span><i class="ce-swatch ce-swatch--band"></i>{MESSAGES.legendBand}</span>
+    </figcaption>
+  </figure>
+
+  <dl class="ce-lab__readouts" data-role="readouts">
+    <div><dt>{MESSAGES.horizon}</dt><dd data-out="horizon">–</dd></div>
+    <div><dt>{MESSAGES.tau1}</dt><dd data-out="tau1">–</dd></div>
+    <div><dt>{MESSAGES.pAge}</dt><dd data-out="page">–</dd></div>
+    <div><dt>{MESSAGES.time}</dt><dd data-out="time">–</dd></div>
+  </dl>
+
+  <form class="ce-lab__controls" data-role="controls" autocomplete="off">
+    <div class="ce-lab__sliders">
+      <label class="ce-field">
+        <span class="ce-field__label">{MESSAGES.z} <output data-out="z">{DEFAULTS.z.toFixed(2)}</output></span>
+        <input type="range" name="z" min="0.05" max="2" step="0.05" value={DEFAULTS.z} />
+      </label>
+      <label class="ce-field">
+        <span class="ce-field__label">{MESSAGES.h0} <output data-out="h0">{DEFAULTS.h0.toFixed(1)}</output> km s⁻¹ Mpc⁻¹</span>
+        <input type="range" name="h0" min="58" max="82" step="0.1" value={DEFAULTS.h0} />
+      </label>
+      <label class="ce-field">
+        <span class="ce-field__label">{MESSAGES.t0} <output data-out="t0">{DEFAULTS.t0.toFixed(2)}</output> Gyr</span>
+        <input type="range" name="t0" min="12.0" max="15.0" step="0.01" value={DEFAULTS.t0} />
+      </label>
+    </div>
+    <p class="ce-lab__fixed">{fixedNote}</p>
+    <div class="ce-lab__actions">
+      <button type="submit" class="ce-btn" data-role="run">{MESSAGES.runFirst}</button>
+      <p class="ce-lab__status" data-role="status" role="status" aria-live="polite">{MESSAGES.noDefault}</p>
+    </div>
+    <p class="ce-lab__hint" data-role="run-hint">{MESSAGES.runFirstHint}</p>
+    <div class="ce-lab__notice" data-role="notice" role="alert" hidden>
+      <strong data-role="notice-title"></strong>
+      <p data-role="notice-body"></p>
+      <div class="ce-lab__notice-actions">
+        <button type="button" class="ce-btn ce-btn--quiet" data-role="retry">{MESSAGES.retry}</button>
+        <a class="ce-lab__notice-link" data-role="install" href={withBase(MESSAGES.installHref)}>{MESSAGES.install}</a>
+      </div>
+    </div>
+  </form>
+
+  <details class="ce-lab__code">
+    <summary>{MESSAGES.codeTitle}</summary>
+    <pre><code data-role="code"></code></pre>
+    <p class="ce-lab__footnote">{MESSAGES.footnote}</p>
+  </details>
+  </div>
+</section>
+
+<script>
+  import { withBase } from '../lib/base';
+
+  type Messages = Record<string, string>;
+  interface Result {
+    energy_tev: number[];
+    tau: number[];
+    sigma: number[] | null;
+    tau_reference: number[];
+    seconds_user: number;
+    seconds_reference: number;
+    p_age: number;
+    eta: number;
+    precomputed?: boolean;
+    params?: { t0: number; h0: number; q0: number; z: number; accuracy: string; sigma: boolean };
+  }
+
+  const LOG_TICKS = [0.03, 0.1, 0.3, 1, 3, 10, 30];
+
+  function cssVar(name: string): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function formatEnergy(tev: number): string {
+    if (!Number.isFinite(tev)) return '–';
+    return tev >= 1 ? `${tev.toFixed(2)} TeV` : `${(tev * 1000).toFixed(0)} GeV`;
+  }
+
+  /** Energy at which tau crosses 1, by log-linear interpolation; NaN if it never does. */
+  function horizon(energy: number[], tau: number[]): number {
+    for (let i = 1; i < tau.length; i++) {
+      if (tau[i - 1] < 1 && tau[i] >= 1) {
+        const f = (1 - tau[i - 1]) / (tau[i] - tau[i - 1]);
+        return Math.exp(Math.log(energy[i - 1]) + f * (Math.log(energy[i]) - Math.log(energy[i - 1])));
+      }
+    }
+    return tau[0] >= 1 ? energy[0] : NaN;
+  }
+
+  function interpLog(energy: number[], values: number[], at: number): number {
+    const x = Math.log(at);
+    for (let i = 1; i < energy.length; i++) {
+      const x0 = Math.log(energy[i - 1]);
+      const x1 = Math.log(energy[i]);
+      if (x >= x0 && x <= x1) return values[i - 1] + ((x - x0) / (x1 - x0)) * (values[i] - values[i - 1]);
+    }
+    return NaN;
+  }
+
+  class Plot {
+    private canvas: HTMLCanvasElement;
+    private result: Result | null = null;
+    private messages: Messages;
+
+    constructor(canvas: HTMLCanvasElement, messages: Messages) {
+      this.canvas = canvas;
+      this.messages = messages;
+      new ResizeObserver(() => this.draw()).observe(canvas);
+      new MutationObserver(() => this.draw()).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+      this.draw();
+    }
+
+    update(result: Result | null) {
+      this.result = result;
+      this.draw();
+    }
+
+    draw() {
+      const canvas = this.canvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = rect.width;
+      const H = Math.max(240, rect.width * 0.58);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.height = `${H}px`;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = {
+        bg: cssVar('--ce-plot-bg') || '#fff',
+        text: cssVar('--sl-color-gray-3') || '#666',
+        axis: cssVar('--sl-color-gray-4') || '#999',
+        grid: cssVar('--ce-grid') || 'rgba(0,0,0,0.08)',
+        user: cssVar('--ce-accent') || '#0f6e8c',
+        band: cssVar('--ce-amber-soft') || 'rgba(184,121,30,0.16)',
+        bandEdge: cssVar('--ce-amber') || '#b8791e',
+        ref: cssVar('--sl-color-gray-2') || '#555',
+      };
+      const font = cssVar('--sl-font') || 'system-ui, sans-serif';
+
+      const pad = { left: 54, right: 14, top: 12, bottom: 44 };
+      const x0 = Math.log10(0.03);
+      const x1 = Math.log10(30);
+      const px = (e: number) => pad.left + ((Math.log10(e) - x0) / (x1 - x0)) * (W - pad.left - pad.right);
+      const py = (f: number) => pad.top + (1 - f) * (H - pad.top - pad.bottom);
+
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.font = `12px ${font}`;
+      ctx.fillStyle = colors.text;
+      ctx.strokeStyle = colors.grid;
+      ctx.lineWidth = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const t of LOG_TICKS) {
+        const x = px(t);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, H - pad.bottom);
+        ctx.stroke();
+        ctx.fillText(String(t), x, H - pad.bottom + 6);
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let f = 0; f <= 1.0001; f += 0.25) {
+        const y = py(f);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(f.toFixed(2), pad.left - 8, y);
+      }
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = colors.axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py(Math.exp(-1)));
+      ctx.lineTo(W - pad.right, py(Math.exp(-1)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left';
+      ctx.fillText('τ = 1', pad.left + 6, py(Math.exp(-1)) - 9);
+
+      ctx.strokeStyle = colors.axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, H - pad.bottom);
+      ctx.lineTo(W - pad.right, H - pad.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = colors.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(this.messages.xAxis, pad.left + (W - pad.left - pad.right) / 2, H - 5);
+      ctx.save();
+      ctx.translate(13, pad.top + (H - pad.top - pad.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(this.messages.yAxis, 0, 0);
+      ctx.restore();
+
+      const r = this.result;
+      if (!r) return;
+      const E = r.energy_tev;
+
+      if (r.sigma) {
+        ctx.beginPath();
+        E.forEach((e, i) => {
+          const y = py(Math.exp(-Math.max(0, r.tau[i] - r.sigma![i])));
+          i === 0 ? ctx.moveTo(px(e), y) : ctx.lineTo(px(e), y);
+        });
+        for (let i = E.length - 1; i >= 0; i--) {
+          ctx.lineTo(px(E[i]), py(Math.exp(-(r.tau[i] + r.sigma[i]))));
+        }
+        ctx.closePath();
+        ctx.fillStyle = colors.band;
+        ctx.fill();
+        ctx.strokeStyle = colors.bandEdge;
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = colors.ref;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      E.forEach((e, i) => {
+        const y = py(Math.exp(-r.tau_reference[i]));
+        i === 0 ? ctx.moveTo(px(e), y) : ctx.lineTo(px(e), y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = colors.user;
+      ctx.lineWidth = 2.75;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      E.forEach((e, i) => {
+        const y = py(Math.exp(-r.tau[i]));
+        i === 0 ? ctx.moveTo(px(e), y) : ctx.lineTo(px(e), y);
+      });
+      ctx.stroke();
+    }
+  }
+
+  function pythonFor(p: { t0: number; h0: number; q0: number; z: number; accuracy: string; sigma: boolean }) {
+    const fn = p.sigma ? 'optical_depth_with_uncertainty' : 'optical_depth';
+    const readout = p.sigma ? 'tau, sigma_tau = result.at_source_redshift(z)' : 'tau = result.at_source_redshift(z)';
+    return [
+      'import numpy as np',
+      'from cosmoebl.cosmology import PageCosmology',
+      `from cosmoebl.ebl import ACCURACY_PROFILES, rescale_to_cosmology, ${fn}`,
+      '',
+      `cosmology = PageCosmology(t0_gyr=${p.t0}, h0=${p.h0}, q0=${p.q0})`,
+      `z = ${p.z}`,
+      'energy_tev = np.geomspace(0.03, 30.0, 40)',
+      `result = ${fn}(`,
+      '    rescale_to_cosmology(cosmology), energy_tev,',
+      `    z_max=z, source_redshifts=[z], **ACCURACY_PROFILES["${p.accuracy}"],`,
+      ')',
+      readout,
+      'surviving_fraction = np.exp(-tau)',
+    ].join('\n');
+  }
+
+  function setup(root: HTMLElement) {
+    const messages: Messages = JSON.parse(root.dataset.messages ?? '{}');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-role=plot]')!;
+    const plot = new Plot(canvas, messages);
+    const put = (name: string, text: string) => {
+      root.querySelector<HTMLElement>(`[data-out=${name}]`)!.textContent = text;
+    };
+
+    const show = (r: Result, wallSeconds: number | null) => {
+      plot.update(r);
+      const ref = messages.refShort;
+      const hUser = horizon(r.energy_tev, r.tau);
+      const hRef = horizon(r.energy_tev, r.tau_reference);
+      put('horizon', `${formatEnergy(hUser)}  (${ref}: ${formatEnergy(hRef)})`);
+      const tauUser = interpLog(r.energy_tev, r.tau, 1);
+      const tauRef = interpLog(r.energy_tev, r.tau_reference, 1);
+      const sig = r.sigma ? ` ± ${interpLog(r.energy_tev, r.sigma, 1).toFixed(3)}` : '';
+      put('tau1', `${tauUser.toFixed(3)}${sig}  (${ref}: ${tauRef.toFixed(3)})`);
+      put('page', `${r.p_age.toFixed(4)}  (η = ${r.eta.toFixed(4)})`);
+      put(
+        'time',
+        wallSeconds === null
+          ? `${r.seconds_user.toFixed(1)} s (${messages.buildMachine})`
+          : `${r.seconds_user.toFixed(1)} s (${messages.wall.replace('{s}', wallSeconds.toFixed(1))})`,
+      );
+    };
+
+    // First paint: the curve computed at build time for the default settings.
+    const precomputed = fetch(withBase('/lab/default.json')).then((res) =>
+      res.ok ? (res.json() as Promise<Result>) : Promise.reject(res.status),
+    );
+
+    const form = root.querySelector<HTMLFormElement>('[data-role=controls]')!;
+    const status = root.querySelector<HTMLElement>('[data-role=status]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-role=run]')!;
+    const runHint = root.querySelector<HTMLElement>('[data-role=run-hint]')!;
+    const code = root.querySelector<HTMLElement>('[data-role=code]')!;
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out=${name}]`)!;
+    const fixed: { q0: number; accuracy: string; sigma: boolean } = JSON.parse(root.dataset.fixed ?? '{}');
+
+    // The S21 curve for every redshift the slider allows, computed at build
+    // time by the same code (scripts/prebuild.py), so a run only computes the
+    // visitor's curve. Without the file, the worker computes both.
+    let references = new Map<string, number[]>();
+    fetch(withBase('/lab/reference.json'))
+      .then((res) => (res.ok ? (res.json() as Promise<{ tau: Record<string, number[]> }>) : Promise.reject(res.status)))
+      .then((data) => {
+        references = new Map(Object.entries(data.tau));
+      })
+      .catch(() => undefined);
+    const redshiftKey = (z: number) => z.toFixed(2);
+
+    const params = () => {
+      const data = new FormData(form);
+      return {
+        ...fixed,
+        z: Number(data.get('z')),
+        h0: Number(data.get('h0')),
+        t0: Number(data.get('t0')),
+      };
+    };
+
+    const refresh = () => {
+      const p = params();
+      out('z').textContent = p.z.toFixed(2);
+      out('h0').textContent = p.h0.toFixed(1);
+      out('t0').textContent = p.t0.toFixed(2);
+      code.textContent = pythonFor(p);
+    };
+    form.addEventListener('input', refresh);
+    refresh();
+
+    const setStatus = (text: string, kind: 'info' | 'error' = 'info') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    // The failure notice. Which text it shows depends on where the failure
+    // happened: the CDN download, a file of this site, or the parameters. Each
+    // text lists the likely causes and what to try without assigning blame: a
+    // CDN download that fails can be the visitor's network, an extension or
+    // the CDN itself, and the page cannot tell which.
+    const notice = root.querySelector<HTMLElement>('[data-role=notice]')!;
+    const noticeTitle = root.querySelector<HTMLElement>('[data-role=notice-title]')!;
+    const noticeBody = root.querySelector<HTMLElement>('[data-role=notice-body]')!;
+    const retryBtn = root.querySelector<HTMLButtonElement>('[data-role=retry]')!;
+    const installLink = root.querySelector<HTMLAnchorElement>('[data-role=install]')!;
+    const showNotice = (kind: 'cdn' | 'build' | 'compute', detail = '') => {
+      const title = { cdn: messages.cdnTitle, build: messages.buildTitle, compute: messages.computeTitle }[kind];
+      const body = { cdn: messages.cdnBody, build: messages.buildBody, compute: messages.computeBody }[kind];
+      noticeTitle.textContent = title;
+      noticeBody.textContent = body.replace('{detail}', detail);
+      notice.dataset.kind = kind;
+      installLink.hidden = kind !== 'cdn';
+      notice.hidden = false;
+    };
+    const hideNotice = () => {
+      notice.hidden = true;
+    };
+
+    // Same version and host as public/opacity-worker.js. A quick HEAD before
+    // starting the worker turns a blocked CDN into an immediate, specific
+    // message instead of a long silence.
+    const CDN_PROBE = 'https://cdn.jsdelivr.net/pyodide/v314.0.6/full/pyodide-lock.json';
+    const cdnReachable = async (): Promise<boolean> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(CDN_PROBE, { method: 'HEAD', cache: 'no-store', signal: controller.signal });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    precomputed
+      .then((r) => {
+        show(r, null);
+        setStatus(messages.precomputed);
+      })
+      .catch(() => setStatus(messages.noDefault));
+
+    let worker: Worker | null = null;
+    let engineReady = false;
+    let nextId = 1;
+    let pending: number | null = null;
+    // A slider released while a run is in flight: one more run with the
+    // settings as they are when that one returns, however many releases came.
+    let queued = false;
+    let runningKey = '';
+    let startedAt = 0;
+    let loadStartedAt = 0;
+    let watchdog: ReturnType<typeof setInterval> | null = null;
+
+    const stopWatchdog = () => {
+      if (watchdog !== null) clearInterval(watchdog);
+      watchdog = null;
+    };
+
+    const resetEngine = () => {
+      worker?.terminate();
+      worker = null;
+      engineReady = false;
+      pending = null;
+      queued = false;
+      stopWatchdog();
+      runBtn.disabled = false;
+      runBtn.textContent = messages.runFirst;
+      runHint.hidden = false;
+    };
+
+    const compute = () => {
+      if (!worker || !engineReady) return;
+      if (pending !== null) {
+        queued = true;
+        return;
+      }
+      hideNotice();
+      pending = nextId++;
+      startedAt = performance.now();
+      runBtn.disabled = true;
+      setStatus(messages.running);
+      const p = params();
+      runningKey = redshiftKey(p.z);
+      worker.postMessage({
+        type: 'compute',
+        id: pending,
+        params: { ...p, reference: !references.has(runningKey) },
+      });
+    };
+
+    const load = async () => {
+      hideNotice();
+      runBtn.disabled = true;
+      let wheelUrl: string;
+      try {
+        const manifest = await fetch(withBase('/wheels/manifest.json')).then((res) => {
+          if (!res.ok) throw new Error(String(res.status));
+          return res.json() as Promise<{ wheel: string }>;
+        });
+        wheelUrl = new URL(withBase(`/wheels/${manifest.wheel}`), location.origin).href;
+      } catch {
+        showNotice('build', messages.noWheel);
+        setStatus(messages.noWheel, 'error');
+        runBtn.disabled = false;
+        return;
+      }
+
+      setStatus(messages.stageRuntime);
+      if (!(await cdnReachable())) {
+        showNotice('cdn');
+        setStatus(messages.cdnTitle, 'error');
+        runBtn.disabled = false;
+        return;
+      }
+
+      loadStartedAt = performance.now();
+      let lastStage = 'runtime';
+      let lastStageAt = performance.now();
+      // No byte-level progress is available from loadPyodide, so the watchdog
+      // reads the clock: after 40 s in one stage it explains the wait, after
+      // 180 s it gives up and calls it a CDN failure.
+      watchdog = setInterval(() => {
+        const inStage = (performance.now() - lastStageAt) / 1000;
+        const total = Math.round((performance.now() - loadStartedAt) / 1000);
+        if ((lastStage === 'runtime' || lastStage === 'packages') && inStage > 180) {
+          resetEngine();
+          showNotice('cdn');
+          setStatus(messages.cdnTitle, 'error');
+        } else if (inStage > 40) {
+          setStatus(messages.slow.replace('{s}', String(total)));
+        }
+      }, 5000);
+
+      worker = new Worker(withBase('/opacity-worker.js'), { type: 'module' });
+      worker.onmessage = (event: MessageEvent) => {
+        const m = event.data;
+        if (m.type === 'status') {
+          lastStage = m.stage;
+          lastStageAt = performance.now();
+          const stages: Record<string, string> = {
+            runtime: messages.stageRuntime,
+            packages: messages.stagePackages,
+            wheel: messages.stageWheel,
+          };
+          setStatus(stages[m.stage] ?? '');
+        } else if (m.type === 'ready') {
+          stopWatchdog();
+          engineReady = true;
+          const v = m.versions;
+          runBtn.textContent = messages.run;
+          runHint.hidden = true;
+          setStatus(`${messages.ready} · Python ${v.python} · numpy ${v.numpy} · scipy ${v.scipy} · cosmoebl ${v.cosmoebl}`);
+          compute();
+        } else if (m.type === 'result') {
+          if (m.id !== pending) return;
+          pending = null;
+          runBtn.disabled = false;
+          const data = m.data as Omit<Result, 'tau_reference'> & { tau_reference: number[] | null };
+          const tauReference = data.tau_reference ?? references.get(runningKey) ?? [];
+          show({ ...data, tau_reference: tauReference }, (performance.now() - startedAt) / 1000);
+          setStatus(messages.live);
+          if (queued) {
+            queued = false;
+            compute();
+          }
+        } else if (m.type === 'error') {
+          if (m.stage === 'compute') {
+            pending = null;
+            queued = false;
+            runBtn.disabled = false;
+            showNotice('compute', m.message);
+            setStatus(messages.computeTitle, 'error');
+            return;
+          }
+          resetEngine();
+          const kind = m.stage === 'runtime' || m.stage === 'packages' ? 'cdn' : 'build';
+          showNotice(kind, m.message);
+          setStatus(kind === 'cdn' ? messages.cdnTitle : messages.buildTitle, 'error');
+        }
+      };
+      worker.onerror = (event) => {
+        // The worker script itself failed to load or parse: a same-origin file.
+        resetEngine();
+        showNotice('build', event.message);
+        setStatus(messages.buildTitle, 'error');
+      };
+      worker.postMessage({
+        type: 'init',
+        wheelUrl,
+        moduleUrl: new URL(withBase('/lab/opacity_lab.py'), location.origin).href,
+      });
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (engineReady) compute();
+      else if (!worker) void load();
+    });
+    // Once the engine is loaded, releasing a slider recomputes: `change` fires
+    // on release and on each keyboard step, while `input` only relabels.
+    form.addEventListener('change', () => {
+      if (engineReady) compute();
+    });
+    retryBtn.addEventListener('click', () => {
+      if (engineReady) compute();
+      else {
+        resetEngine();
+        void load();
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.ce-lab').forEach(setup);
+</script>
+
+<style>
+  .ce-lab {
+    --_border: 1px solid var(--sl-color-gray-5);
+    /* The layout follows the width the lab is given, not the window's. */
+    container-type: inline-size;
+    padding: 1rem 1.1rem 1.1rem;
+    border: var(--_border);
+    border-top: 3px solid var(--ce-accent);
+    border-radius: var(--ce-radius);
+    background: var(--sl-color-gray-6);
+  }
+  .ce-lab__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  /* Wide enough for two columns: the controls and the Run button sit beside
+     the curve instead of a screen below it. */
+  @container (min-width: 58rem) {
+    .ce-lab__grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      grid-template-areas:
+        'caption caption'
+        'figure controls'
+        'readouts controls'
+        'code code';
+      align-items: start;
+      column-gap: 1.75rem;
+    }
+    .ce-lab__grid > .ce-lab__caption {
+      grid-area: caption;
+    }
+    .ce-lab__grid > .ce-lab__figure {
+      grid-area: figure;
+    }
+    .ce-lab__grid > .ce-lab__readouts {
+      grid-area: readouts;
+    }
+    .ce-lab__grid > .ce-lab__controls {
+      grid-area: controls;
+    }
+    .ce-lab__grid > .ce-lab__code {
+      grid-area: code;
+    }
+  }
+  .ce-lab__caption {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-lab__caption .ce-eyebrow {
+    display: inline-block;
+    margin-right: 0.5rem;
+    color: var(--ce-accent);
+  }
+  .ce-lab__figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .ce-lab__figure canvas {
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+    border: var(--_border);
+    background: var(--ce-plot-bg);
+  }
+  .ce-lab__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-swatch {
+    display: inline-block;
+    width: 1.1rem;
+    height: 0.2rem;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    border-radius: 1px;
+  }
+  .ce-swatch--user {
+    background: var(--ce-accent);
+  }
+  .ce-swatch--ref {
+    background: repeating-linear-gradient(90deg, var(--sl-color-gray-2) 0 5px, transparent 5px 9px);
+  }
+  .ce-swatch--band {
+    height: 0.65rem;
+    background: var(--ce-amber-soft);
+    border: 1px solid var(--ce-amber);
+  }
+  .ce-lab__readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0.7rem 0;
+    border-top: var(--_border);
+    border-bottom: var(--_border);
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-lab__readouts div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  /* Not uppercased: these labels carry Greek letters, and an uppercased τ is a T. */
+  .ce-lab__readouts dt {
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-lab__readouts dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--sl-color-white);
+  }
+  .ce-lab__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .ce-lab__sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .ce-lab__fixed {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.88rem;
+  }
+  .ce-field__label {
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-field__label output {
+    font-weight: 700;
+    color: var(--ce-accent);
+  }
+  .ce-field input[type='range'] {
+    width: 100%;
+    accent-color: var(--ce-accent);
+  }
+  .ce-lab__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.15rem;
+  }
+  .ce-lab__status {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .ce-lab__status[data-kind='error'] {
+    color: #d0453b;
+  }
+  .ce-lab__hint {
+    grid-column: 1 / -1;
+    margin: -0.2rem 0 0;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+  .ce-lab__notice {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0 0;
+    padding: 0.75rem 0.9rem;
+    border: var(--_border);
+    border-left: 3px solid var(--ce-amber);
+    border-radius: 4px;
+    background: var(--sl-color-black);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .ce-lab__notice[data-kind='build'] {
+    border-left-color: #d0453b;
+  }
+  .ce-lab__notice strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--sl-color-white);
+  }
+  .ce-lab__notice p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-lab__notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.6rem;
+  }
+  .ce-lab__notice-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .ce-lab__code {
+    font-size: 0.86rem;
+  }
+  .ce-lab__code summary {
+    cursor: pointer;
+    color: var(--sl-color-gray-2);
+  }
+  .ce-lab__code pre {
+    margin-top: 0.5rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: 4px;
+    border: var(--_border);
+    background: var(--sl-color-black);
+    overflow-x: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .ce-lab__footnote {
+    margin: 0.6rem 0 0;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+</style>

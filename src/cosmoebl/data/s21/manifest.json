@@ -1,0 +1,69 @@
+{
+  "citation": "Saldana-Lopez et al. 2021, MNRAS 507, 5144 (UniGE-UCM)",
+  "tables": {
+    "s21_luminosity_density": {
+      "citation": "Saldana-Lopez et al. 2021, MNRAS 507, 5144 (UniGE-UCM)",
+      "extracted_from": "s21_page_tau_exact_core.py",
+      "arrays": {
+        "central": {
+          "constant": "J_CURVE_DATA",
+          "unit": "erg s^-1 Mpc^-3 Hz^-1",
+          "description": "comoving luminosity density j_nu(lambda, z), central values",
+          "shape": [
+            250,
+            37
+          ],
+          "sha256": "7566e03acea83f27c0c5b305f047585fde80990fbe5d541d06f6ffb7d9faf081",
+          "source_text_sha256": "f0fd3d2d797dfa5d19ecd62f69c97ab7be95a25ba04ee46cd37c06f0bc96314f"
+        },
+        "sigma": {
+          "constant": "J_ERROR_DATA",
+          "unit": "erg s^-1 Mpc^-3 Hz^-1",
+          "description": "1-sigma observational uncertainty on j_nu(lambda, z)",
+          "shape": [
+            250,
+            37
+          ],
+          "sha256": "4618007a971fc23dadd4decc71eedf23174f71dd1ae380d341f67db54834ff3e",
+          "source_text_sha256": "b278c57a8af6471a05de4838bf52ccf26642d4f07cbc3b224e312afc775caf12"
+        }
+      },
+      "wavelength_um_sha256": "258e7e9019f363333b3145f249e03626da027ae104a4d3495319d7003b0cdc11",
+      "redshift_sha256": "796a84c99391bdbea4dfddcc69ee47cc22509c1b6c4ba603dba0349886b29605",
+      "n_wavelength": 250,
+      "n_redshift": 37
+    },
+    "s21_official_ebl": {
+      "citation": "Saldana-Lopez et al. 2021, MNRAS 507, 5144 (UniGE-UCM)",
+      "extracted_from": "s21_page_tau_exact_core.py",
+      "arrays": {
+        "central": {
+          "constant": "OFFICIAL_EBL_DATA",
+          "unit": "nW m^-2 sr^-1",
+          "description": "published EBL spectral intensity lambda*I_lambda -- validation only",
+          "shape": [
+            250,
+            37
+          ],
+          "sha256": "fe92eea496459b66317acd81ab3b490501b718cd197a9494ccbf9580f0f0e44e",
+          "source_text_sha256": "1ad9244c6308911076e99e4a98e5a54ef5e91fcf819d628cda2582144d540bd3"
+        },
+        "sigma": {
+          "constant": "OFFICIAL_EBL_ERROR_DATA",
+          "unit": "nW m^-2 sr^-1",
+          "description": "1-sigma uncertainty on the published lambda*I_lambda",
+          "shape": [
+            250,
+            37
+          ],
+          "sha256": "1ff16f123c43e3673a519babdbb66f4fc0016079312a851f0fd8c65f5476bc66",
+          "source_text_sha256": "8d1fd21b20305fd8c3f7daf9e7dc30166f06ef77da0cdf05b8f43be2ec61cccc"
+        }
+      },
+      "wavelength_um_sha256": "84d861d18f5daacc107ddcc42401f0f2b28508fa94655c4dac08b8fc9203fdfd",
+      "redshift_sha256": "796a84c99391bdbea4dfddcc69ee47cc22509c1b6c4ba603dba0349886b29605",
+      "n_wavelength": 250,
+      "n_redshift": 37
+    }
+  }
+}

@@ -1,0 +1,1134 @@
+{
+  "cosmoebl.inference": {
+    "summary": {
+      "zh": "管理先验、MCMC 采样和收敛诊断。",
+      "en": "Priors, MCMC sampling and convergence diagnostics."
+    }
+  },
+  "cosmoebl.inference.convergence": {
+    "summary": {
+      "zh": "计算自相关时间、有效样本量和 split R-hat。",
+      "en": "Autocorrelation time, effective sample size and split R-hat diagnostics."
+    }
+  },
+  "cosmoebl.inference.convergence.DEFAULT_MIN_STEPS_PER_AUTOCORR": {
+    "summary": {
+      "zh": "链长与自相关时间之比的默认下限。",
+      "en": "Default minimum chain length in autocorrelation-time units."
+    }
+  },
+  "cosmoebl.inference.convergence.DEFAULT_MIN_ESS": {
+    "summary": {
+      "zh": "有效样本量的默认下限。",
+      "en": "Default minimum effective sample size."
+    }
+  },
+  "cosmoebl.inference.convergence.DEFAULT_MAX_RHAT": {
+    "summary": {
+      "zh": "split R-hat 的默认上限。",
+      "en": "Default maximum split R-hat."
+    }
+  },
+  "cosmoebl.inference.convergence.DEFAULT_MIN_WIDTH_RATIO": {
+    "summary": {
+      "zh": "后验宽度诊断的默认警告阈值。",
+      "en": "Default posterior-width diagnostic warning threshold."
+    }
+  },
+  "cosmoebl.inference.convergence.ConvergenceError": {
+    "summary": {
+      "en": "Raised when a chain does not meet the requirements for producing a parameter table.",
+      "zh": "当一条链不足以产出参数表时抛出。"
+    },
+    "parameters": {}
+  },
+  "cosmoebl.inference.convergence.integrated_autocorr_time": {
+    "summary": {
+      "en": "Integrated autocorrelation time of one parameter, in steps.",
+      "zh": "单个参数的积分自相关时间，以步为单位。"
+    },
+    "parameters": {
+      "chain": {
+        "zh": "单个参数的采样链，形状为 (步数, walker 数)。",
+        "en": "Single-parameter chain, shaped (step, walker).",
+        "unit": "per parameter"
+      },
+      "c": {
+        "zh": "自相关时间的窗口系数。",
+        "en": "Autocorrelation-window coefficient.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "tau",
+      "zh": "该参数的积分自相关时间。",
+      "en": "Integrated autocorrelation time for the parameter.",
+      "unit": "steps"
+    }
+  },
+  "cosmoebl.inference.convergence.split_rhat": {
+    "summary": {
+      "en": "Split Gelman-Rubin statistic for one parameter.",
+      "zh": "单个参数的分裂 Gelman-Rubin 统计量。"
+    },
+    "parameters": {
+      "chain": {
+        "zh": "单个参数的采样链，形状为 (步数, walker 数)。",
+        "en": "Single-parameter chain, shaped (step, walker).",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "rhat",
+      "zh": "该参数的 split R-hat。",
+      "en": "Split R-hat for the parameter.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics": {
+    "summary": {
+      "zh": "保存单参数的收敛诊断指标。",
+      "en": "Store convergence diagnostics for one parameter."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "autocorr_time": {
+        "zh": "积分自相关时间。",
+        "en": "Integrated autocorrelation time.",
+        "unit": "steps"
+      },
+      "ess": {
+        "zh": "有效样本量。",
+        "en": "Effective sample size.",
+        "unit": "count"
+      },
+      "split_rhat": {
+        "zh": "拆分链的 R-hat 统计量。",
+        "en": "Split-chain R-hat statistic.",
+        "unit": "1"
+      },
+      "posterior_half_width": {
+        "zh": "后验第 16–84 百分位区间的半宽。",
+        "en": "Half-width of the posterior 16th–84th percentile interval.",
+        "unit": "per parameter"
+      },
+      "init_scatter": {
+        "zh": "各参数的初始 walker 散布。",
+        "en": "Spread of the initial walker positions for each parameter.",
+        "unit": "per parameter"
+      },
+      "steps_per_autocorr": {
+        "zh": "链长与积分自相关时间之比。",
+        "en": "Chain length divided by the integrated autocorrelation time.",
+        "unit": "1"
+      }
+    }
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.autocorr_time": {
+    "summary": {
+      "zh": "积分自相关时间。",
+      "en": "Integrated autocorrelation time."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.ess": {
+    "summary": {
+      "zh": "有效样本量。",
+      "en": "Effective sample size."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.split_rhat": {
+    "summary": {
+      "zh": "拆分链的 R-hat 统计量。",
+      "en": "Split-chain R-hat statistic."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.posterior_half_width": {
+    "summary": {
+      "zh": "后验第 16–84 百分位区间的半宽。",
+      "en": "Half-width of the posterior 16th–84th percentile interval."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.init_scatter": {
+    "summary": {
+      "zh": "各参数的初始 walker 散布。",
+      "en": "Spread of the initial walker positions for each parameter."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.steps_per_autocorr": {
+    "summary": {
+      "zh": "链长与积分自相关时间之比。",
+      "en": "Chain length divided by the integrated autocorrelation time."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.convergence.ParameterDiagnostics.width_ratio": {
+    "summary": {
+      "zh": "后验区间半宽与初始散布之比。",
+      "en": "Ratio of posterior interval half-width to initial scatter."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport": {
+    "summary": {
+      "zh": "保存整条采样链的收敛判定与诊断信息。",
+      "en": "Store convergence decisions and diagnostics for a sampling chain."
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "各参数的诊断记录。",
+        "en": "Diagnostic records for each parameter.",
+        "unit": "—"
+      },
+      "n_steps": {
+        "zh": "正式采样步数。",
+        "en": "Number of production sampling steps.",
+        "unit": "steps"
+      },
+      "n_walkers": {
+        "zh": "游走者集合中的游走者数。",
+        "en": "Number of ensemble walkers.",
+        "unit": "count"
+      },
+      "failures": {
+        "zh": "诊断失败原因或警告信息。",
+        "en": "Diagnostic failures or warnings.",
+        "unit": "—"
+      },
+      "warnings": {
+        "zh": "诊断失败原因或警告信息。",
+        "en": "Diagnostic failures or warnings.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.parameters": {
+    "summary": {
+      "zh": "各参数的诊断记录。",
+      "en": "Diagnostic records for each parameter."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.n_steps": {
+    "summary": {
+      "zh": "正式采样步数。",
+      "en": "Number of production sampling steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.n_walkers": {
+    "summary": {
+      "zh": "游走者集合中的游走者数。",
+      "en": "Number of ensemble walkers."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.failures": {
+    "summary": {
+      "zh": "诊断失败原因或警告信息。",
+      "en": "Diagnostic failures or warnings."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.warnings": {
+    "summary": {
+      "zh": "诊断失败原因或警告信息。",
+      "en": "Diagnostic failures or warnings."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.is_converged": {
+    "summary": {
+      "zh": "所有收敛硬性检查是否通过。",
+      "en": "Whether all hard convergence checks pass."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.publication_safe": {
+    "summary": {
+      "zh": "当前结果或档位是否允许输出正式参数表。",
+      "en": "Whether the current result or profile permits a formal parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.raise_if_not_converged": {
+    "summary": {
+      "zh": "在采样链未收敛时抛出 ConvergenceError。",
+      "en": "Raise ConvergenceError when the chain has not converged."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "None",
+      "zh": "通过诊断时无返回值；否则抛出 ConvergenceError。",
+      "en": "Returns no value when the diagnostics pass. Otherwise, raises ConvergenceError.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.convergence.ConvergenceReport.summary": {
+    "summary": {
+      "zh": "返回简短的诊断摘要。",
+      "en": "Return a short diagnostic summary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "诊断摘要文本。",
+      "en": "Diagnostic summary text.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.convergence.diagnose": {
+    "summary": {
+      "zh": "计算逐参数诊断并检查采样链是否收敛。",
+      "en": "Compute per-parameter diagnostics and check chain convergence."
+    },
+    "parameters": {
+      "chain": {
+        "zh": "采样链，形状为 (步数, walker 数, 参数数)。",
+        "en": "Sampling chain, shaped (step, walker, parameter).",
+        "unit": "per parameter"
+      },
+      "names": {
+        "zh": "按参数向量顺序排列的名称。",
+        "en": "Parameter names in vector order.",
+        "unit": "—"
+      },
+      "init_scatter": {
+        "zh": "各参数的初始 walker 散布。",
+        "en": "Spread of the initial walker positions for each parameter.",
+        "unit": "per parameter"
+      },
+      "min_steps_per_autocorr": {
+        "zh": "链长与自相关时间之比的下限。",
+        "en": "Minimum chain length in autocorrelation-time units.",
+        "unit": "1"
+      },
+      "min_ess": {
+        "zh": "有效样本量下限。",
+        "en": "Minimum effective sample size.",
+        "unit": "count"
+      },
+      "max_rhat": {
+        "zh": "split R-hat 的允许上限。",
+        "en": "Maximum permitted split R-hat.",
+        "unit": "1"
+      },
+      "min_width_ratio": {
+        "zh": "后验宽度与初始散布之比的警告阈值。",
+        "en": "Warning threshold for posterior width relative to initial scatter.",
+        "unit": "1"
+      }
+    },
+    "returns": {
+      "name": "report",
+      "zh": "逐参数诊断、失败原因和警告。",
+      "en": "Per-parameter diagnostics, failures and warnings.",
+      "unit": "per field"
+    }
+  },
+  "cosmoebl.inference.priors": {
+    "summary": {
+      "zh": "读取先验并转换参数向量和字典。",
+      "en": "Read priors and convert parameter vectors and mappings."
+    }
+  },
+  "cosmoebl.inference.priors.DEFAULT_PRIOR_FILE": {
+    "summary": {
+      "en": "Path to `configs/priors.yaml`, supplied with the repository and relative to its root.",
+      "zh": "随仓库提供；相对于根目录为 `configs/priors.yaml`。"
+    }
+  },
+  "cosmoebl.inference.priors.Prior": {
+    "summary": {
+      "zh": "定义单参数均匀先验和初始 walker 散布。",
+      "en": "Define a uniform prior and initial walker scatter for one parameter."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "lower": {
+        "zh": "先验下界或上界。",
+        "en": "Lower or upper prior bound.",
+        "unit": "per parameter"
+      },
+      "upper": {
+        "zh": "先验下界或上界。",
+        "en": "Lower or upper prior bound.",
+        "unit": "per parameter"
+      },
+      "initial": {
+        "zh": "参数初始值。",
+        "en": "Initial parameter value.",
+        "unit": "per parameter"
+      },
+      "walker_scatter": {
+        "zh": "各参数的初始 walker 散布。",
+        "en": "Spread of the initial walker positions for each parameter.",
+        "unit": "per parameter"
+      },
+      "section": {
+        "zh": "先验配置中的分组名。",
+        "en": "Section names in the prior configuration.",
+        "unit": "—"
+      },
+      "label": {
+        "zh": "显示标签。",
+        "en": "Display label.",
+        "unit": "—"
+      },
+      "unit": {
+        "zh": "数值采用的单位名称。",
+        "en": "Unit label for the numerical values.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.inference.priors.Prior.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.priors.Prior.lower": {
+    "summary": {
+      "zh": "先验下界或上界。",
+      "en": "Lower or upper prior bound."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.Prior.upper": {
+    "summary": {
+      "zh": "先验下界或上界。",
+      "en": "Lower or upper prior bound."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.Prior.initial": {
+    "summary": {
+      "zh": "参数初始值。",
+      "en": "Initial parameter value."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.Prior.walker_scatter": {
+    "summary": {
+      "zh": "各参数的初始 walker 散布。",
+      "en": "Spread of the initial walker positions for each parameter."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.Prior.section": {
+    "summary": {
+      "zh": "先验配置中的分组名。",
+      "en": "Section names in the prior configuration."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.priors.Prior.label": {
+    "summary": {
+      "zh": "显示标签。",
+      "en": "Display label."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.priors.Prior.unit": {
+    "summary": {
+      "zh": "数值采用的单位名称。",
+      "en": "Unit label for the numerical values."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.priors.Prior.width": {
+    "summary": {
+      "zh": "先验上界与下界之差。",
+      "en": "Difference between the upper and lower prior bounds."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.Prior.contains": {
+    "summary": {
+      "zh": "检查给定参数值是否位于先验区间内。",
+      "en": "Check whether a parameter value lies within its prior interval."
+    },
+    "parameters": {
+      "value": {
+        "zh": "待检查是否位于先验范围内的参数值。",
+        "en": "Parameter value to test against the prior bounds.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "inside",
+      "zh": "是否位于先验范围内。",
+      "en": "Whether the values lie within the prior bounds.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.priors.Prior.log_density": {
+    "summary": {
+      "en": "``-ln(width)``, so the prior is normalised.",
+      "zh": "``-ln(width)``，使先验归一化。"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet": {
+    "summary": {
+      "en": "Ordered collection of priors with operations for parameter vectors.",
+      "zh": "一组有序的先验，以及其上的向量运算。"
+    },
+    "parameters": {
+      "priors": {
+        "zh": "按采样顺序排列的 Prior 对象。",
+        "en": "Prior objects in sampling order.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.names": {
+    "summary": {
+      "zh": "按参数向量顺序排列的名称。",
+      "en": "Parameter names in vector order."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.priors.PriorSet.lower": {
+    "summary": {
+      "zh": "先验下界或上界。",
+      "en": "Lower or upper prior bound."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.PriorSet.upper": {
+    "summary": {
+      "zh": "先验下界或上界。",
+      "en": "Lower or upper prior bound."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.PriorSet.initial": {
+    "summary": {
+      "zh": "参数初始值。",
+      "en": "Initial parameter value."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.PriorSet.walker_scatter": {
+    "summary": {
+      "zh": "各参数的初始 walker 散布。",
+      "en": "Spread of the initial walker positions for each parameter."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.priors.PriorSet.subset": {
+    "summary": {
+      "en": "Return the priors for the requested subset of parameters, preserving their order.",
+      "zh": "按名称指定的子集的先验，按给定顺序排列。"
+    },
+    "parameters": {
+      "names": {
+        "zh": "按参数向量顺序排列的名称。",
+        "en": "Parameter names in vector order.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "priors",
+      "zh": "按所给名称顺序排列的先验子集。",
+      "en": "Prior subset in the requested name order.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.to_dict": {
+    "summary": {
+      "zh": "将参数向量转换为名称到数值的字典。",
+      "en": "Convert a parameter vector to a name-to-value mapping."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "parameters",
+      "zh": "名称到参数数值的映射。",
+      "en": "Parameter names mapped to values.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.to_vector": {
+    "summary": {
+      "zh": "将参数字典按先验顺序转换为向量。",
+      "en": "Convert a parameter mapping to a vector in prior order."
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "名称到参数值的映射，单位由各参数定义。",
+        "en": "Mapping of parameter names to values in their defined units.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "theta",
+      "zh": "按先验顺序排列的参数向量。",
+      "en": "Parameter vector in prior order.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.contains": {
+    "summary": {
+      "zh": "检查参数向量是否位于先验范围内。",
+      "en": "Check whether a parameter vector lies within the prior bounds."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "inside",
+      "zh": "是否位于先验范围内。",
+      "en": "Whether the values lie within the prior bounds.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.log_prior": {
+    "summary": {
+      "en": "Evaluate the normalised uniform log prior, returning ``-inf`` outside the prior bounds.",
+      "zh": "归一化的均匀对数先验，在边界框外为 ``-inf``。"
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "log_prior",
+      "zh": "归一化均匀对数先验；范围外或非有限值返回 −inf。",
+      "en": "Normalised uniform log prior; −inf for out-of-bounds or non-finite points.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.initial_positions": {
+    "summary": {
+      "en": "Initialise walkers with a Gaussian distribution and clip them to the prior bounds.",
+      "zh": "按高斯小球分布的一组 walker，限制在先验范围内。"
+    },
+    "parameters": {
+      "n_walkers": {
+        "zh": "游走者集合中的游走者数。",
+        "en": "Number of ensemble walkers.",
+        "unit": "count"
+      },
+      "rng": {
+        "zh": "NumPy 随机数生成器。",
+        "en": "NumPy random-number generator.",
+        "unit": "—"
+      },
+      "centre": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "positions",
+      "zh": "初始 walker 坐标，形状为 (walker 数, 参数数)。",
+      "en": "Initial walker coordinates, shaped (walker, parameter).",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.inference.priors.PriorSet.to_markdown": {
+    "summary": {
+      "zh": "将先验定义导出为 Markdown 表格。",
+      "en": "Export prior definitions as a Markdown table."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "由当前先验生成的 Markdown 表格。",
+      "en": "Markdown table generated from the current priors.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.priors.load_priors": {
+    "summary": {
+      "en": "Read ``configs/priors.yaml``.",
+      "zh": "读取 ``configs/priors.yaml``。"
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      },
+      "sections": {
+        "zh": "先验配置中的分组名。",
+        "en": "Section names in the prior configuration.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "priors",
+      "zh": "配置文件中指定分组的有序先验集合。",
+      "en": "Ordered priors from the selected configuration sections.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.sampler": {
+    "summary": {
+      "zh": "运行联合后验采样并导出通过收敛检查的参数表。",
+      "en": "Sample the joint posterior and export parameter tables after convergence checks."
+    }
+  },
+  "cosmoebl.inference.sampler.CosmologyFactory": {
+    "summary": {
+      "en": "Construct the cosmological background used by the likelihoods from a parameter mapping.",
+      "zh": "把参数映射转换成各似然在其上求值的宇宙学背景。"
+    }
+  },
+  "cosmoebl.inference.sampler.SamplingProfile": {
+    "summary": {
+      "zh": "定义 MCMC 运行步数、walker 数和输出许可。",
+      "en": "Define MCMC step counts, walker counts and whether parameter-table output is permitted."
+    },
+    "parameters": {
+      "name": {
+        "zh": "对象或参数名称。",
+        "en": "Object or parameter name.",
+        "unit": "—"
+      },
+      "n_walkers": {
+        "zh": "游走者集合中的游走者数。",
+        "en": "Number of ensemble walkers.",
+        "unit": "count"
+      },
+      "n_burn": {
+        "zh": "预热步数。",
+        "en": "Number of burn-in steps.",
+        "unit": "steps"
+      },
+      "n_steps": {
+        "zh": "正式采样步数。",
+        "en": "Number of production sampling steps.",
+        "unit": "steps"
+      },
+      "publication_safe": {
+        "zh": "当前结果或档位是否允许输出正式参数表。",
+        "en": "Whether the current result or profile permits a formal parameter table.",
+        "unit": "—"
+      },
+      "description": {
+        "zh": "简短说明文本。",
+        "en": "Short description.",
+        "unit": "—"
+      },
+      "thin": {
+        "zh": "保存采样链时的抽稀间隔。",
+        "en": "Thinning interval when storing the chain.",
+        "unit": "steps"
+      }
+    }
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.name": {
+    "summary": {
+      "zh": "对象或参数名称。",
+      "en": "Object or parameter name."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.n_walkers": {
+    "summary": {
+      "zh": "游走者集合中的游走者数。",
+      "en": "Number of ensemble walkers."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.n_burn": {
+    "summary": {
+      "zh": "预热步数。",
+      "en": "Number of burn-in steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.n_steps": {
+    "summary": {
+      "zh": "正式采样步数。",
+      "en": "Number of production sampling steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.publication_safe": {
+    "summary": {
+      "zh": "当前结果或档位是否允许输出正式参数表。",
+      "en": "Whether the current result or profile permits a formal parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.description": {
+    "summary": {
+      "zh": "简短说明文本。",
+      "en": "Short description."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.SamplingProfile.thin": {
+    "summary": {
+      "zh": "保存采样链时的抽稀间隔。",
+      "en": "Thinning interval when storing the chain."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.sampler.SAMPLING_PROFILES": {
+    "summary": {
+      "en": "Named `SamplingProfile` presets, keyed by name.",
+      "zh": "具名的 `SamplingProfile` 预设，以名称为键。"
+    }
+  },
+  "cosmoebl.inference.sampler.page_cosmology": {
+    "summary": {
+      "en": "Build a PAge background from ``t0``, ``H0`` and ``q0``.",
+      "zh": "由 ``t0``、``H0`` 和 ``q0`` 构建 PAge 宇宙学背景。"
+    },
+    "parameters": {
+      "parameters": {
+        "zh": "含 t0（Gyr）、H0（km s⁻¹ Mpc⁻¹）、q0（无量纲）的映射。",
+        "en": "Mapping containing t0 (Gyr), H0 (km s⁻¹ Mpc⁻¹) and q0 (dimensionless).",
+        "unit": "per parameter"
+      },
+      "kwargs": {
+        "zh": "传递给 PageCosmology 的网格和红移范围等关键字参数。",
+        "en": "Additional PageCosmology keywords for grids and redshift coverage.",
+        "unit": "per keyword",
+        "type": "Any"
+      }
+    },
+    "returns": {
+      "name": "cosmology",
+      "zh": "由参数字典构造的 PAge 背景。",
+      "en": "PAge background constructed from the parameter mapping.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples": {
+    "summary": {
+      "zh": "保存采样链、后验概率和收敛诊断。",
+      "en": "Store the chain, posterior probabilities and convergence diagnostics."
+    },
+    "parameters": {
+      "names": {
+        "zh": "按参数向量顺序排列的名称。",
+        "en": "Parameter names in vector order.",
+        "unit": "—"
+      },
+      "chain": {
+        "zh": "采样链，形状为 (步数, walker 数, 参数数)。",
+        "en": "Sampling chain, shaped (step, walker, parameter).",
+        "unit": "per parameter"
+      },
+      "log_probability": {
+        "zh": "对数后验概率数组或计算回调。",
+        "en": "Log-posterior values or an evaluation callback.",
+        "unit": "1"
+      },
+      "convergence": {
+        "zh": "采样链收敛诊断报告。",
+        "en": "Chain convergence report.",
+        "unit": "—"
+      },
+      "profile": {
+        "zh": "采样档位名称或 SamplingProfile 对象。",
+        "en": "Sampling-profile name or SamplingProfile instance.",
+        "unit": "—"
+      },
+      "acceptance_fraction": {
+        "zh": "所有 walker 的平均接受比例。",
+        "en": "Mean acceptance fraction across all walkers.",
+        "unit": "1"
+      },
+      "elapsed_seconds": {
+        "zh": "运行耗时。",
+        "en": "Elapsed run time.",
+        "unit": "s"
+      }
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.names": {
+    "summary": {
+      "zh": "按参数向量顺序排列的名称。",
+      "en": "Parameter names in vector order."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.chain": {
+    "summary": {
+      "zh": "采样链，形状为 (步数, walker 数, 参数数)。",
+      "en": "Sampling chain, shaped (step, walker, parameter)."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.log_probability": {
+    "summary": {
+      "zh": "对数后验概率数组或计算回调。",
+      "en": "Log-posterior values or an evaluation callback."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.convergence": {
+    "summary": {
+      "zh": "采样链收敛诊断报告。",
+      "en": "Chain convergence report."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.profile": {
+    "summary": {
+      "zh": "采样档位名称或 SamplingProfile 对象。",
+      "en": "Sampling-profile name or SamplingProfile instance."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.acceptance_fraction": {
+    "summary": {
+      "zh": "所有 walker 的平均接受比例。",
+      "en": "Mean acceptance fraction across all walkers."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.elapsed_seconds": {
+    "summary": {
+      "zh": "运行耗时。",
+      "en": "Elapsed run time."
+    },
+    "unit": "s"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.n_steps": {
+    "summary": {
+      "zh": "正式采样步数。",
+      "en": "Number of production sampling steps."
+    },
+    "unit": "steps"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.n_walkers": {
+    "summary": {
+      "zh": "游走者集合中的游走者数。",
+      "en": "Number of ensemble walkers."
+    },
+    "unit": "count"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.flat_chain": {
+    "summary": {
+      "zh": "按档位抽稀并展平后的采样链。",
+      "en": "Chain after thinning according to the sampling profile and flattening."
+    },
+    "unit": "per parameter"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.flat_log_probability": {
+    "summary": {
+      "zh": "与展平采样链对应的对数后验。",
+      "en": "Log posterior corresponding to the flattened chain."
+    },
+    "unit": "1"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.best_fit": {
+    "summary": {
+      "en": "Return the retained sample with the highest posterior density. This is not a continuous MAP estimate.",
+      "zh": "抽到的样本中后验最高的一个，并非连续意义上的 MAP。"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.publication_safe": {
+    "summary": {
+      "zh": "当前结果或档位是否允许输出正式参数表。",
+      "en": "Whether the current result or profile permits a formal parameter table."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.percentiles": {
+    "summary": {
+      "zh": "计算各参数的后验百分位。",
+      "en": "Compute posterior percentiles for each parameter."
+    },
+    "parameters": {
+      "probabilities": {
+        "zh": "所需百分位，范围为 0–100。",
+        "en": "Requested percentiles between 0 and 100.",
+        "unit": "%"
+      }
+    },
+    "returns": {
+      "name": "quantiles",
+      "zh": "各参数在指定百分位的值。",
+      "en": "Requested percentiles for each parameter.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.parameter_table": {
+    "summary": {
+      "zh": "返回通过收敛及采样档位检查的参数统计表。",
+      "en": "Return parameter statistics after convergence and sampling-profile checks."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "table",
+      "zh": "各参数的中位数、上下误差和区间半宽；不允许输出的档位抛出 RuntimeError，未收敛抛出 ConvergenceError。",
+      "en": "Median, lower and upper errors, and interval half-width for each parameter. Disallowed profiles raise RuntimeError; unconverged chains raise ConvergenceError.",
+      "unit": "per parameter"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.save": {
+    "summary": {
+      "zh": "保存采样链、对数后验和诊断信息。",
+      "en": "Save the chain, log posterior and diagnostics."
+    },
+    "parameters": {
+      "path": {
+        "zh": "输入或输出文件路径。",
+        "en": "Input or output file path.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "path",
+      "zh": "保存采样结果的文件路径。",
+      "en": "Path to the saved sampling result.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSamples.report": {
+    "summary": {
+      "zh": "返回运行结果摘要。",
+      "en": "Return a run-result summary."
+    },
+    "parameters": {},
+    "returns": {
+      "name": "text",
+      "zh": "运行结果摘要文本。",
+      "en": "Run-result summary text.",
+      "unit": "—"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSampler": {
+    "summary": {
+      "zh": "组合先验、联合似然和宇宙学模型，执行后验采样。",
+      "en": "Combine priors, joint likelihood and cosmology for posterior sampling."
+    },
+    "parameters": {
+      "likelihood": {
+        "zh": "联合似然对象。",
+        "en": "Joint likelihood object.",
+        "unit": "—"
+      },
+      "priors": {
+        "zh": "参数先验集合。",
+        "en": "Parameter prior set.",
+        "unit": "—"
+      },
+      "cosmology_factory": {
+        "zh": "由参数字典构造宇宙学对象的回调。",
+        "en": "Callable constructing a cosmology from a parameter mapping.",
+        "unit": "—"
+      }
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSampler.priors": {
+    "summary": {
+      "zh": "参数先验集合。",
+      "en": "Parameter prior set."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSampler.likelihood": {
+    "summary": {
+      "zh": "联合似然对象。",
+      "en": "Joint likelihood object."
+    },
+    "unit": "—"
+  },
+  "cosmoebl.inference.sampler.PosteriorSampler.log_probability": {
+    "summary": {
+      "zh": "计算对数先验与联合对数似然之和，拒绝无效参数点。",
+      "en": "Sum the log prior and joint log likelihood, rejecting invalid points."
+    },
+    "parameters": {
+      "theta": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      }
+    },
+    "returns": {
+      "name": "log_probability",
+      "zh": "对数后验；无效参数返回 −inf。",
+      "en": "Log posterior; −inf for invalid parameters.",
+      "unit": "1"
+    }
+  },
+  "cosmoebl.inference.sampler.PosteriorSampler.run": {
+    "summary": {
+      "zh": "执行预热、正式采样和收敛诊断。",
+      "en": "Run burn-in, production sampling and convergence diagnostics."
+    },
+    "parameters": {
+      "profile": {
+        "zh": "采样档位名称或 SamplingProfile 对象。",
+        "en": "Sampling-profile name or SamplingProfile instance.",
+        "unit": "—"
+      },
+      "seed": {
+        "zh": "随机数种子。",
+        "en": "Random seed.",
+        "unit": "—"
+      },
+      "centre": {
+        "zh": "按先验参数顺序排列的参数向量。",
+        "en": "Parameter vector in prior-set order.",
+        "unit": "per parameter"
+      },
+      "initial_positions": {
+        "zh": "初始 walker 坐标，形状为 (walker 数, 参数数)。",
+        "en": "Initial walker coordinates, shaped (walker, parameter).",
+        "unit": "per parameter"
+      },
+      "progress": {
+        "zh": "是否显示计算进度。",
+        "en": "Whether to display progress.",
+        "unit": "—"
+      },
+      "pool": {
+        "zh": "提供 map 方法的并行计算池，None 使用串行。",
+        "en": "Parallel pool exposing map; None runs serially.",
+        "unit": "—",
+        "type": "object | None"
+      }
+    },
+    "returns": {
+      "name": "samples",
+      "zh": "正式采样链、对数后验及收敛诊断结果。",
+      "en": "Production chain, log posterior and convergence diagnostics.",
+      "unit": "per field"
+    }
+  }
+}

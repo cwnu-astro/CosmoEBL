@@ -1,0 +1,36 @@
+---
+/**
+ * Replaces Starlight's MarkdownContent (see `components` in astro.config.mjs)
+ * so that a reader who chose Chinese stays on the Chinese site. Pages link to
+ * each other by their English paths, and an untranslated page under /zh-cn/
+ * is the English source rendered as it is, so every such link used to switch
+ * the interface back to English. On a page in another locale, links to pages
+ * that exist there are pointed at them (`localizeHref` in docs-index.mjs);
+ * English pages render exactly as Starlight renders them.
+ */
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import RewriteHtml from './RewriteHtml.astro';
+import { localizeHref } from '../../docs-index.mjs';
+import { withBase, withoutBase } from '../lib/base';
+
+const locale = Astro.locals.starlightRoute?.locale;
+// The links arrive as this build serves them (rehype-base-links.mjs and
+// starlight-pydocs have completed them); localizeHref knows the site's own paths.
+const localize = (html: string) =>
+  html.replace(
+    /(<a\b[^>]*?\shref=")(\/[^"]*)"/g,
+    (_, head: string, href: string) => `${head}${withBase(localizeHref(withoutBase(href), locale))}"`,
+  );
+---
+
+<Default>
+  {
+    locale ? (
+      <RewriteHtml rewrite={localize}>
+        <slot />
+      </RewriteHtml>
+    ) : (
+      <slot />
+    )
+  }
+</Default>

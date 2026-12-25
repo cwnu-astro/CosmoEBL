@@ -1,0 +1,5 @@
+# Source displayed in the home-page SED lab. Paths are relative to the repository.
+# Cosmology, radiation priors and optimiser settings come from configs/legacy_fit.yaml.
+name: 'FL16Y J0018.5+2947'
+redshift: 2.05387
+sed: 'examples/FL16Y_J0018/FL16Y J0018.5+2947_fit_data.csv'

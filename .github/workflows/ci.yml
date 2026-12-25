@@ -1,0 +1,191 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The repository becomes public: from then on GitHub Pages can serve the site.
+  public:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # requires-python is >=3.11 (agnpy 0.5.1 needs it; the first CI run on
+        # 3.10 failed at pip install); every declared version is exercised.
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+
+      - name: Lint
+        run: python -m ruff check src tests tools
+
+      - name: Format
+        run: python -m ruff format --check src tests tools
+
+      # The package ships py.typed and claims "Typing :: Typed"; this is what
+      # makes that claim true.
+      - name: Type check
+        run: python -m mypy
+
+      # The observational catalogues under data/raw/ are not in git, and the
+      # slow/regression tier compares against legacy/ with real data. The quick
+      # tier is what a contributor can run anywhere; tests that need the
+      # catalogues skip themselves when they are absent.
+      - name: Test (quick tier)
+        run: python -m pytest tests -q -m "not slow"
+
+  minimum-versions:
+    # Every floor in pyproject.toml, installed exactly. This is the job that
+    # makes ">=" mean something: the first run of it found that agnpy 0.4.0
+    # lacks Blob(cosmology=...), that 0.5.0 needs sherpa (which does not build
+    # on Windows), and that pandas 2.0 breaks under the numpy 2 agnpy 0.5.1
+    # pulls in. The sed extra is left out here because agnpy 0.5.1 forces
+    # numpy 2 and astropy 6+, so its floor is the lock file, not this job.
+    name: minimum versions (core + fit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install floors
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "numpy==1.24.4" "scipy==1.10.1" \
+            "emcee==3.1.4" "pandas==2.2.2" "openpyxl==3.1.2" "pyyaml==6.0.1" \
+            "astropy==5.3.4" \
+            pytest
+          python -m pip install --no-deps -e .
+      - name: Test (quick tier, sed tests skip)
+        run: python -m pytest tests -q -m "not slow"
+
+  docs:
+    # Build the documentation site (site/, Astro Starlight) on every run so a
+    # broken docstring, a bad link in a sidebar entry or a failing page build
+    # fails here. On main, the deploy job below publishes exactly this build.
+    name: docs
+    runs-on: ubuntu-latest
+    env:
+      # The site's public address; its path is where every page is served from.
+      SITE_URL: https://cwnu-astro.github.io/CosmoEBL/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The PDF manual is in Git LFS (.gitattributes); the data page links it.
+          lfs: true
+          # The pages' dates come from the history (site/git-dates.mjs).
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      # griffe for the API reference, build for the calculator's wheel, and
+      # the package itself so griffe sees the installed dependency versions.
+      - name: Install Python side
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[docs]"
+      - name: Install Node side
+        working-directory: site
+        run: npm ci
+      - name: Build site
+        working-directory: site
+        env:
+          COSMOEBL_PYTHON: python
+        run: npm run build
+      - name: Audit what crawlers and agents read
+        working-directory: site
+        run: node scripts/seo-audit.mjs
+      - name: The build must contain what crawlers and agents are promised
+        working-directory: site
+        run: |
+          test -f dist/index.html
+          test -f dist/zh-cn/index.html
+          test -f dist/modules/index.html
+          test -f dist/zh-cn/modules/index.html
+          test -f dist/data/index.html
+          test -f dist/citation/index.html
+          test -f dist/downloads/CosmoEBL-User-Manual-en.pdf
+          test -f dist/downloads/CosmoEBL-User-Manual-zh.pdf
+          test -f dist/downloads/cosmoebl-roadmap-fig4.pdf
+          test -f dist/robots.txt
+          test -f dist/sitemap-index.xml
+          test -f dist/llms.txt
+          test -f dist/llms-full.txt
+          test -f dist/index.md
+          test -f dist/zh-cn/index.md
+          test -f dist/og/index.png
+          test -f dist/og/zh-cn.png
+          test -f dist/api/cosmoebl/index.html
+          test -f dist/api/cosmoebl.md
+          test -f dist/api/cosmoebl/objects.inv
+          # The Chinese API reference (scripts/api_zh.py), with its docstrings translated.
+          test -f dist/zh-cn/api/cosmoebl/index.html
+          test -f dist/zh-cn/api/cosmoebl.md
+          grep -q 'lang="zh-CN"' dist/zh-cn/api/cosmoebl/ebl/opacity/index.html
+          test -f dist/wheels/manifest.json
+          test -f dist/opacity-worker.js
+          test -f dist/demo/index.html
+          test -f dist/zh-cn/demo/index.html
+          test -f dist/lab/default.json
+          test -f dist/lab/reference.json
+          # The home page's SED lab, with the start point the prefit adds.
+          grep -q '"start"' dist/lab/ssc.json
+      - name: The build must not publish what does not belong on the site
+        working-directory: site
+        run: |
+          # The original research scripts: not in the calculator's wheel, not
+          # in the API reference.
+          ! unzip -l dist/wheels/*.whl | grep -q "legacy_compat"
+          test ! -e dist/api/cosmoebl/legacy_compat/reference
+          test ! -e dist/zh-cn/api/cosmoebl/legacy_compat/reference
+          # The print views the PDF manual is made from (scripts/manual-pdf.mjs).
+          test ! -e dist/print
+          test ! -e dist/zh-cn/print
+      - name: Hand the build to the deploy job
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    # Publish the site on GitHub Pages. Skipped while the repository is private,
+    # which Pages serves on a paid plan only. Pages also has to be switched on
+    # once, after the repository is public; site/README.md, "Hosting", has how.
+    name: deploy
+    needs: docs
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
