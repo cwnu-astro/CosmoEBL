@@ -22,24 +22,32 @@
   "private": "true",
   "type": "module",
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.0",
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/starlight": "^0.42.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.42.11",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/source-code-pro": "^5.3.0",
     "@fontsource/stix-two-text": "^5.3.0",
-    "astro": "^7.3.1",
+    "astro": "^7.5.3",
     "astro-og-canvas": "^0.13.1",
-    "katex": "0.16.47",
+    "katex": "0.18.5",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "starlight-links-validator": "^0.26.0",
     "starlight-llms-txt": "^0.11.0",
     "starlight-pydocs": "^0.2.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "katex": "$katex",
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    },
+    "domutils": "^4.1.0"
   }
 }

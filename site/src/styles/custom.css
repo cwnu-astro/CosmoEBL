@@ -185,7 +185,8 @@ h1[data-page-title],
 
 /* ---- KaTeX -------------------------------------------------------------------- */
 /* Keep the direct KaTeX dependency aligned with rehype-katex: its HTML and
- * this imported stylesheet must share the script-sizing class names.
+ * this imported stylesheet must share the script-sizing class names. The
+ * "overrides" entry in package.json gives every plugin the same version.
  * KaTeX sizes first-level scripts at 0.7em and nested scripts at 0.5em;
  * only the surrounding formula's base size is overridden here. */
 .katex {

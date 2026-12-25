@@ -51,7 +51,7 @@ show the site on a machine without Node.
 
 `npm run build` needs a Python interpreter with the `docs` extra installed
 (`pip install -e ".[docs]"` from the repository root: griffe, build,
-hatchling, pyyaml), and Node 22.6 or later, which runs the SED lab's prefit
+hatchling, pyyaml), and Node 22.23.4 or later: Astro requires it, and it runs the SED lab's prefit
 (`scripts/ssc-prefit.ts`) as TypeScript directly. The interpreter is found in this order: `COSMOEBL_PYTHON`, the repository's
 `.venv` on Windows, `python3` elsewhere. If `uv` is on the path,
 `starlight-pydocs` will run griffe through `uvx` instead.
