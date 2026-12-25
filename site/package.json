@@ -28,7 +28,7 @@
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/source-code-pro": "^5.3.0",
     "@fontsource/stix-two-text": "^5.3.0",
-    "astro": "^7.3.1",
+    "astro": "^7.5.3",
     "astro-og-canvas": "^0.13.1",
     "katex": "0.16.47",
     "rehype-katex": "^7.0.1",
