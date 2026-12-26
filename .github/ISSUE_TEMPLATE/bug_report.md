@@ -14,7 +14,8 @@ labels: bug
 
 **Provenance**
 
-Every run writes a `*_provenance.json`; paste it, or at least:
+`tau`, `emulator`, `fit`, `batch` and `legacy-fit` write a `*provenance.json` beside
+their output; paste it, or at least:
 
 - cosmoebl version / git commit (`cosmoebl --version`, and `git_commit` in provenance)
 - Python, numpy, scipy, agnpy, astropy, emcee versions (all in provenance)

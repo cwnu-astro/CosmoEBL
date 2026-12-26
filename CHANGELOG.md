@@ -7,18 +7,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 - `cosmoebl legacy-fit` -- reproduce the FL16Y 18-parameter reference run and
-  its 20 CSV/PNG/PDF/TXT products, so a port can be compared against them file
+  its 19 CSV/PNG/PDF/TXT products, so a port can be compared against them file
   by file. Brought over from Yunchuan Xiang's working copy, together with the
   ported legacy parameter geometry and Nelder--Mead prefit
-  (`cosmoebl.legacy_compat`), the exact 18 priors in
-  `configs/priors_legacy.yaml`, and `legacy_quick` / `legacy_science` sampling
+  (`cosmoebl.legacy_compat`), the exact 18 priors in the packaged
+  `priors_legacy.yaml`, and `legacy_quick` / `legacy_science` sampling
   profiles carrying the reference thinning.
 - `cosmoebl legacy-fit --config` -- one YAML file holding every setting a run
   has: the 18 priors with their ranges and walker scatters, the Nelder--Mead
   passes and tolerances, the emcee shape, the exact-EBL integration grid, the
   source and its redshift, the catalogue paths, and the output switches.
   Omitted keys keep their defaults; a misspelled one is an error.
-  `configs/legacy_fit.yaml` is the complete default set and
+  `configs/legacy_fit.yaml` is an interactive example and
   `--print-config` prints what any file resolves to.
   `tests/test_legacy_config.py` parses the reference driver's own source and
   asserts the defaults against it, so the two cannot drift.
@@ -58,8 +58,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   redshift, H0, t0) and the `quick` profile, which draws that curve within
   0.001 of `science`,
   per-page Open Graph images, JSON-LD, `robots.txt`, `llms.txt` and a Markdown
-  twin of every page. Replaces the mkdocs configuration;
-  `docs/architecture.md` moved to `site/src/content/docs/project/`.
+  twin of every page. Replaces the mkdocs configuration.
   `tests/test_site.py` holds the pages to what they promise: the Python on
   them defines every name it uses and runs as printed, the install pages say
   whether the current version is on PyPI, and the calculator runs on the
@@ -157,6 +156,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
   that nothing read are gone.
 - `cosmoebl fit` blamed "the starting point or the priors" for a redshift that
   is not positive or lies beyond the S21 table.
+- The website's `legacy_fit.yaml` and the example on the Quick Start page still
+  had 19 as the upper bound of `log10_R`, where `configs/legacy_fit.yaml` has
+  20. They agree again and a test compares them.
+- The online calculator no longer downloads the 10 MB of catalogues it never
+  reads.
 - An error in the input prints one line instead of a traceback;
   `cosmoebl --traceback COMMAND ...` brings the traceback back.
 - `legacy-fit` writes `legacy_fit_provenance.json` like the other commands, and
@@ -176,6 +180,4 @@ versioning follows [Semantic Versioning](https://semver.org/).
   silently returning the boundary value.
 
 ### Not yet ported
-Nothing. Every layer of the research code is ported and validated; what remains
-before a first release is listed on the site's status page
-(`site/src/content/docs/project/roadmap.md`).
+Nothing. Every layer of the research code is ported and validated.

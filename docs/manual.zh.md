@@ -27,7 +27,7 @@ CosmoEBL 在**给定的膨胀历史下重新积分**得到 EBL 与 γγ 光深�
 | blazar 的 SSC 能谱 | 发射区物理 |
 | 高能段的 EBL 吸收 | EBL 完备性 |
 
-一条命令产出 20 个文件：链、参数表、各类统计量、corner 图、能谱图。
+一条命令产出 19 个文件：链、参数表、各类统计量、corner 图、能谱图。
 
 ---
 
@@ -63,7 +63,7 @@ python -m venv .venv
 cosmoebl legacy-fit --profile quick --nm-runs 1 --out results/first
 ```
 
-本机单核实测 **9 分 20 秒**跑完，20 个产出文件齐全。
+本机单核实测 **9 分 20 秒**跑完，19 个产出文件齐全。
 
 > **quick 只用来验证管线，没有统计意义**——它只跑 4 个 production step。
 > 真正的结果要用 `--profile science`（第六章）。
@@ -112,7 +112,7 @@ cosmoebl legacy-fit --config configs/legacy_fit.yaml
 `configs/legacy_fit.yaml` 是当前交互示例配置：`visualization.enabled` 控制窗口，
 `output.directory` 设置输出目录（相对启动目录），`data.sed` 设置 SED CSV。
 SED 与其他星表的相对路径均以 `data.root` 为起点，也可以填写绝对路径。
-`data.sed: null` 使用自带示例。若 `data.root: null`，星表使用仓库 `data/raw`，
+`data.sed: null` 使用自带示例。若 `data.root: null`，星表使用随包数据，
 SED 相对路径以启动目录为起点。旧的 `source.sed` 仍兼容，但不能与 `data.sed` 同时填写。
 
 配置开头的 `model: PAge` 可改为 `model: LCDM`（也接受 `ΛCDM`）。
@@ -458,16 +458,16 @@ FL16Y 真正参与光深计算的是 17 个能量点（≥ 1 GeV）。单次调�
 **跑得太慢。** 确认 `opacity.engine` 是默认的 `packaged`（`*_results.txt` 里写着
 `EXACT_EBL_ENGINE`）；确认 `--processes` 没有超过 walkers 的一半。
 
-**内存不够。** Pantheon+ 的 1701×1701 逆协方差常驻内存。不要给 emcee 用多进程
-`pool`：在 Windows 上 `Pool.map` 每一步都会把整个似然（包括那个矩阵）重新序列化。
-按源并行请用 `cosmoebl batch --workers N`。
+**内存不够。** Pantheon+ 的 1701×1701 逆协方差常驻内存，在 Windows 上每个进程各有一份。先把
+`--processes` 调小。用 `cosmoebl fit` 拟合多个源时，按源并行：`cosmoebl batch --workers N`。
 
 ---
 
 ## 附录 A：命令速查
 
 ```
-cosmoebl info                  版本、profile、端口
+cosmoebl info                  版本、采样档位与积分精度档位
+cosmoebl prepare-sed           把原始 SED CSV 整理成拟合表
 cosmoebl tau                   算 γγ 光深
 cosmoebl emulator              建 (t0, H0, q0) → τ 插值器并测误差
 cosmoebl fit                   拟合单个源

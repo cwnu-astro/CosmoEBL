@@ -150,6 +150,8 @@ PAge+SED+EBL 有 18 个联合参数，LCDM+SED+EBL 有 17 个。下表合并列�
 | `corner_plot` | 含义：是否生成联合参数角图和 SED 参数角图。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
 | `sed_plot` | 含义：是否生成 SED 拟合图。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
 | `supplementary_files` | 含义：是否输出补充文件。false 时省略补充 CSV 和重复的 PNG；保留综合统计表、PDF 及四张关系图 PNG。<br /> 默认：true<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `posterior_band` | 含义：是否在 SED 图上绘制后验不确定度带。<br /> 默认：false<br /> 类型：布尔值<br /> 取值：true 或 false |
+| `band_samples` | 含义：绘制后验不确定度带所用的样本数。<br /> 默认：quick 为 50；science 为 250<br /> 类型：整数<br /> 取值：≥ 1 |
 | `energy_points_plot` | 含义：绘制 SED 曲线所用的能量网格点数。<br /> 默认：quick 为 300；science 为 800<br /> 类型：整数<br /> 取值：配置允许 ≥ 1；绘制曲线至少应取 2 |
 | `energy_points_peak` | 含义：搜索能谱峰值所用的能量网格点数。<br /> 默认：quick 为 800；science 为 1500<br /> 类型：整数<br /> 取值：配置允许 ≥ 1；搜索峰值至少应取 2 |
 | `derived_chunk_size` | 含义：计算派生物理量时，每批处理的样本数。<br /> 默认：256<br /> 类型：整数<br /> 取值：≥ 1 |

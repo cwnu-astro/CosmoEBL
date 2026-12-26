@@ -129,8 +129,8 @@ output:  # 9. 输出路径、图形及派生量处理设置。
   directory: 'results/FL16Y_J0159_yaml_visual'  # 输出目录；相对路径以启动目录为起点；命令行 --out 可临时覆盖。
   corner_plot: true  # 是否绘制后验参数角图。
   sed_plot: true  # 是否绘制 SED 拟合图。
-  supplementary_files: false  # false 不生成以下 7 类附加文件；true 恢复完整输出。
-  # 关闭：tau_transmission.csv、chi2_contributions.csv、corner_parameters.csv、sed_fit_statistics.csv。
+  supplementary_files: false  # false 不生成以下 8 类附加文件；true 恢复完整输出。
+  # 关闭：tau_transmission.csv、chi2_contributions.csv、corner_parameters.csv、sed_fit_statistics.csv、joint_fit_statistics.csv。
   # 关闭：联合角图 PNG、SED 角图 PNG、SED 拟合图 PNG；保留相应 PDF 及四张关系图 PNG。
   posterior_band: false  # 是否绘制 SED 后验不确定度带。
   band_samples: 50  # 计算后验带时抽取的后验样本数。

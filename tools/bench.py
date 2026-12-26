@@ -1,7 +1,7 @@
 """Regenerate the timing tables quoted in the documentation.
 
 Every performance figure in the two READMEs, CLAUDE.md and the architecture page
-(site/src/content/docs/project/architecture.md) is a
+(docs/architecture.md) is a
 measurement. This script is how those measurements are made, so that when
 something changes the number can be re-made rather than re-typed.
 

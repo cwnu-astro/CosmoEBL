@@ -160,7 +160,7 @@ root of a host, so under `/CosmoEBL/` nothing announces the sitemap to them.
 
 ## Structure
 
-The site is deliberately small. At the author's request (2026-10-09) it has an
+The site is deliberately small. It has an
 overview, with citation and acknowledgements, the modules, the data products and
 the manual, the API reference, and the user guides (installation, SED
 preparation, quick start, configuration and results), modelled on naima's
@@ -207,8 +207,8 @@ in LaTeX outside this repository (the first five chapters; `manual.json` lists
 them under `sourceFiles`). Replace them by committing the new PDFs and updating
 `manual.json`. Website text that overlaps them was aligned to the English
 manual, and where the two overlap **the author's wording is authoritative**
-(his decision, 2026-12-04, e.g. the shortened `n_averaged` entry is
-deliberate): raise a suggested correction with him rather than edit it in;
+(decided 2026-12-04, e.g. the shortened `n_averaged` entry is
+deliberate): raise a suggested correction with the author rather than edit it in;
 after edits to the overlapping pages the build's closing list asks for the manuals to be checked
 against the sources. `npm run manual` refuses to overwrite supplied manuals;
 `npm run manual -- --replace-supplied` goes back to printing them from the

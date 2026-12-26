@@ -9,7 +9,7 @@ for automated assistants in `CLAUDE.md`, and the two are kept in agreement.
 git clone https://github.com/cwnu-astro/CosmoEBL
 cd CosmoEBL
 python -m venv .venv
-.venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
+source .venv/bin/activate         # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
 ```
 
@@ -18,15 +18,13 @@ with, if you want to reproduce exactly that environment.
 
 The observational catalogues ship with the package as one compressed archive.
 The full test run also wants them as loose files in `data/raw/`, which is not in
-git. Four of the six have a canonical published location and can be fetched and
-verified in one step:
+git; without them two tests are skipped. Unpack them from the archive:
 
 ```bash
-cosmoebl fetch-data                # into data/raw/, checked against data/raw.sha256
+python -m zipfile -e src/cosmoebl/data/catalogues.zip data/raw
 ```
 
-The remaining two are products assembled for the original analysis; the
-command tells you which and `data/README.md` says where they come from.
+`data/README.md` says where each file comes from.
 
 ## Before you open a pull request
 
@@ -34,7 +32,7 @@ command tells you which and `data/README.md` says where they come from.
 python -m ruff check src tests tools
 python -m ruff format --check src tests tools
 python -m mypy
-python -m pytest tests -q -m "not slow"    # ~1 min
+python -m pytest tests -q -m "not slow"    # 2-3 min
 python -m pytest tests -q                  # ~4 min; needs data/raw and legacy/
 ```
 

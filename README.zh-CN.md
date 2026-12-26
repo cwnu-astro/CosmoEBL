@@ -58,7 +58,8 @@ j_ν(λ,z)  ──宇宙学重标定──▶  j_ν^new  ──视线积分─�
    而不是事后拍一个百分比。
 4. **精确解与快速解都要有，并且误差可测。** 完整积分与 emulator 并存，
    emulator 必须报告自己相对精确解的误差上界。
-5. **可复现。** 每个输出文件记录 git commit、配置哈希、输入数据校验和与依赖版本。
+5. **可复现。** 每次计算光深表、建立模拟器或做拟合，都会在输出旁写一份记录：git commit、
+   所用设置、输入数据校验和与依赖版本。
 
 ## 安装
 
@@ -94,20 +95,24 @@ pip install -r requirements-dev.lock
 ## 快速上手
 
 ```bash
-# 单源拟合，配置决定固定/释放宇宙学
-cosmoebl fit --config configs/scheme_a.yaml \
-             --source "FL16Y J0159.5+1046" --redshift 1.6772 \
-             --sed path/to/source_fit_data.csv \
-             --profile science --out results/
-
 # 某个 PAge 背景下的 γγ 光深，含 S21 观测不确定度传播
 cosmoebl tau --t0 13.72 --h0 69.1 --q0 -0.471 \
              --z-max 3.5 --source-redshift 1.6772 \
              --with-uncertainty --out results/
 
-# 建一个 (t0,H0,q0) → τ 的插值器，并实测它的误差
-cosmoebl emulator --n-nodes 4 --z-max 3.5 --validate 8 --out emulator.npz
+# 单源拟合，配置决定固定/释放宇宙学
+cosmoebl fit --config configs/scheme_a.yaml \
+             --source "FL16Y J0159.5+1046" --redshift 1.6772 \
+             --sed "examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv" \
+             --profile smoke --out results/
+
+# 建一个 (t0,H0,q0) → τ 的插值器，并实测它的误差（约 10 分钟）
+cosmoebl emulator --n-nodes 4 --z-max 3.5 --validate 8 --progress --out emulator.npz
 ```
+
+在 Windows PowerShell 里请把每条命令写成一行，那里的 `\` 不能续行。`--profile smoke` 只检查
+拟合能否跑通，一两分钟结束，按设计最后会提示 `NO parameter table`；正式拟合用
+`--profile science`，单核约 10 小时。
 
 ```python
 import numpy as np
@@ -211,6 +216,9 @@ pip install -e ".[all]"
 cosmoebl legacy-fit --profile quick --processes 1 --out results/FL16Y_J0159_quick
 ```
 
+时间主要花在三轮预拟合上。加 `--nm-runs 1` 后单核实测 9 分 20 秒；`--processes 8` 可以缩短
+采样时间。
+
 一次运行的全部设置（18 个先验、Nelder–Mead 预拟合、交互初值窗口、emcee 采样规模、积分
 网格、输出开关）都写在一个文件里：
 
@@ -242,8 +250,22 @@ cosmoebl legacy-fit --print-config          # 打印每一项设置最终的取�
 完成，不再逐个计算：quick 网格每次调用从 50.0 s 降到 1.00 s，science 网格从 226 s 降到
 8.33 s，τ 和 σ_τ 与参考引擎吻合到 8×10⁻⁹。设 `opacity.engine: legacy` 可换回原始路径作对照。
 
+`legacy-fit` 把采样链写进 `*_chain.csv`，是否收敛由使用者判断。使用 science 结果之前请先检查；
+链文件按“保存的步、再按游走者”的顺序排列：
+
+```python
+import pandas as pd
+from cosmoebl.inference import diagnose
+
+walkers = 64  # legacy_fit_config.yaml 里的 sampler.walkers
+table = pd.read_csv("results/my_run/Source_Name_joint_mcmc_chain.csv")
+table = table.drop(columns="log_probability")
+chain = table.to_numpy().reshape(-1, walkers, table.shape[1])
+print(diagnose(chain, list(table.columns)).summary())
+```
+
 完整的输出清单、配置说明，以及原生的 18 维拟合配置 `configs/legacy_joint.yaml`，见
-[`PHASE1_LEGACY_COMPAT.md`](PHASE1_LEGACY_COMPAT.md)（英文）。安装、第一次运行、每项设置和
+[`PHASE1_LEGACY_COMPAT.md`](PHASE1_LEGACY_COMPAT.md)。安装、第一次运行、每项设置和
 18 个参数的含义，见中文教程 [`docs/manual.zh.md`](docs/manual.zh.md)；
 `docs/CosmoEBL 使用说明书.docx` 是同一份内容的 Word 版。
 

@@ -273,7 +273,7 @@ parameters:
   # 辐射区磁场的常用对数 log10[B/G]，线性磁场 B 的单位为 G。
   log10_B: {init: -0.584, prior: [-4.0, 1.0], label: magnetic field, unit: G}
   # 辐射区半径的常用对数 log10[R/cm]，线性半径 R 的单位为 cm。
-  log10_R: {init: 16.7, prior: [14.0, 19.0], label: emission region radius,
+  log10_R: {init: 16.7, prior: [14.0, 20.0], label: emission region radius,
       unit: cm}
   # EBL
   # 完备性修正幅度，无量纲；tau_eff=(1+delta_comp)*tau（另乘
@@ -294,6 +294,10 @@ output:
   sed_plot: true
   # 是否输出附加统计表和重复 PNG；false 保留主要结果与 PDF 图。
   supplementary_files: false
+  # 是否在 SED 图上绘制后验不确定度带。
+  posterior_band: false
+  # 绘制该不确定度带所用的后验样本数。
+  band_samples: 50
   # 绘制 SED 模型曲线时的能量网格点数。
   energy_points_plot: 300
   # 搜索能谱峰值时的能量网格点数。

@@ -52,7 +52,9 @@ GENERATED = SITE / "src" / "generated"
 # What opacity_lab.py needs from the package, as paths inside the wheel. The
 # engine imports nothing outside these (the dependency rule in CLAUDE.md), and
 # tests/test_site.py runs the calculator module against exactly these files,
-# so an engine module that starts importing anything else fails there.
+# so an engine module that starts importing anything else fails there. Of the
+# data only the S21 tables go in: the catalogues are 10 MB the browser would
+# download and never read.
 ENGINE = (
     "cosmoebl/__init__.py",
     "cosmoebl/constants.py",
@@ -60,7 +62,8 @@ ENGINE = (
     "cosmoebl/cosmology/",
     "cosmoebl/ebl/",
     "cosmoebl/io/",
-    "cosmoebl/data/",
+    "cosmoebl/data/__init__.py",
+    "cosmoebl/data/s21/",
 )
 
 # What the calculator shows on first paint: the slider start positions and the
@@ -217,8 +220,8 @@ def build_parameters() -> None:
     """The fitted parameters and the sampler presets, for the Modules page and the manual.
 
     Names, units, prior intervals and start values are read from the
-    configuration ``cosmoebl legacy-fit`` runs with (``configs/priors_legacy.yaml``
-    through ``cosmoebl.legacy_compat``), the same source tools/build_manual.py
+    configuration ``cosmoebl legacy-fit`` runs with (the packaged
+    ``priors_legacy.yaml`` through ``cosmoebl.legacy_compat``), the same source tools/build_manual.py
     reads, so an edited prior cannot leave a stale number on the site. The
     symbols and the prose for each parameter live in
     src/components/ParameterTable.astro, which fails the build if the two sets
