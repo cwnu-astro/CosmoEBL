@@ -150,7 +150,11 @@ def ebl_intensity_fields(
             f"z_max={table_z_max:g} exceeds the table's own limit of {redshift_grid[-1]:g}."
         )
     if np.any(output_redshifts < redshift_grid[0]) or np.any(output_redshifts > table_z_max):
-        raise ValueError("An output redshift lies outside the table's range.")
+        raise ValueError(
+            "An output redshift lies outside the table's range, "
+            f"[{redshift_grid[0]:g}, {table_z_max:g}]: the request spans "
+            f"{output_redshifts.min():g} to {output_redshifts.max():g}."
+        )
 
     # Interpolate in log wavelength: the table is log-spaced and j_nu spans
     # orders of magnitude across it. Values carry a trailing field axis, so one

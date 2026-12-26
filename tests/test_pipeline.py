@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from cosmoebl.pipeline import (
     BatchOutcome,
     BatchSummary,
     FitConfiguration,
+    fit_source,
     load_catalogue,
     load_configuration,
 )
@@ -63,6 +65,60 @@ def test_a_configuration_with_nothing_to_sample_is_refused():
             sample_cosmology=False,
             likelihoods=("hz", "sn"),
             fixed_cosmology={"t0": 13.72, "H0": 69.1, "q0": -0.471},
+        )
+
+
+def _scheme(tmp_path, old: str, new: str) -> Path:
+    text = (REPO_ROOT / "configs" / "scheme_a.yaml").read_text(encoding="utf-8")
+    assert old in text
+    path = tmp_path / "scheme.yaml"
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("sampled: false", "sample: true", r"cosmology: unknown key\(s\) \['sample'\]"),
+        ("priors: priors.yaml", "prior: priors.yaml", r"unknown key\(s\) \['prior'\]"),
+        ("model: page", "model: lcdm", "cosmology.model: 'lcdm' is not supported"),
+        ("completeness_nuisance: true", "completeness_nuisance: false", "only choice is true"),
+        ("ebl_attenuation: true", "ebl_attenuation: false", "only choice is true"),
+        ("sampled: false", 'sampled: "false"', "must be true or false"),
+    ],
+)
+def test_a_setting_that_would_do_nothing_is_refused(tmp_path, old, new, message):
+    """Each of these used to load without a word and run the unmodified fit."""
+    with pytest.raises(ValueError, match=message):
+        load_configuration(_scheme(tmp_path, old, new))
+
+
+@pytest.mark.parametrize("redshift", [0.0, -1.0, float("nan")])
+def test_an_impossible_redshift_is_named_as_the_problem(tmp_path, redshift):
+    configuration = load_configuration(REPO_ROOT / "configs" / "scheme_a.yaml")
+    with pytest.raises(ValueError, match="redshift must be positive"):
+        fit_source(
+            configuration,
+            source_name="S",
+            redshift=redshift,
+            sed_path=SED_CSV,
+            profile="smoke",
+            output_directory=tmp_path,
+        )
+
+
+def test_a_source_beyond_the_s21_table_is_named_as_the_problem(tmp_path):
+    """It used to surface as "the starting point or the priors are wrong"."""
+    pytest.importorskip("pandas")
+    configuration = load_configuration(REPO_ROOT / "configs" / "scheme_a.yaml")
+    with pytest.raises(ValueError, match="table's range"):
+        fit_source(
+            configuration,
+            source_name="S",
+            redshift=7.0,
+            sed_path=SED_CSV,
+            profile="smoke",
+            output_directory=tmp_path,
         )
 
 
@@ -203,8 +259,6 @@ def test_a_smoke_fit_writes_everything_except_the_table(tmp_path):
     if not SED_CSV.exists():
         pytest.skip("example SED not available")
 
-    from cosmoebl.pipeline import fit_source
-
     configuration = load_configuration(REPO_ROOT / "configs" / "scheme_a.yaml")
     result = fit_source(
         configuration,
@@ -231,6 +285,9 @@ def test_a_smoke_fit_writes_everything_except_the_table(tmp_path):
     assert record["parameter_table_written"] is False
     assert record["refusal"]
     assert len(record["sampled_parameters"]) == 10
+    # The files the run read, by content: a path alone does not say which version.
+    assert set(record["inputs_sha256"]) == {"configuration", "priors", "sed"}
+    assert record["inputs_sha256"]["sed"] == hashlib.sha256(SED_CSV.read_bytes()).hexdigest()
 
     # What the SED file said about itself travels with the run.
     quality = record["sed_data_quality"]

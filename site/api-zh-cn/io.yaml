@@ -89,7 +89,7 @@ cosmoebl.io.provenance:
     nobody can tell which run a plot came from, and a number that turns out to be
     wrong cannot be traced to the change that broke it.
 
-    Every run writes one of these next to its output.
+    Every opacity table, emulator and fit writes one of these next to its output.
   zh: |-
     在每个输出旁记录产生该结果的代码、设置与输入。
 
@@ -97,7 +97,16 @@ cosmoebl.io.provenance:
     或哪些输入数据产生。三个月后，没人能说清一张图来自哪次运行，
     一个后来发现有误的数字也无法追溯到弄坏它的那次改动。
 
-    每次运行都会在输出旁写一份这样的记录。
+    每次计算光深表、建立模拟器或做拟合，都会在输出旁写一份这样的记录。
+cosmoebl.io.provenance.file_checksums:
+  en: |-
+    SHA-256 of each input file, by the name it is passed under.
+
+    An input a run did not use is passed as ``None`` and left out.
+  zh: |-
+    每个输入文件的 SHA-256，以传入时的名称为键。
+
+    本次运行没有用到的输入传 ``None``，结果中不出现。
 cosmoebl.io.provenance.run_provenance:
   en: Everything needed to reproduce a run, plus whatever the caller adds.
   zh: 复现一次运行所需的一切，外加调用方添加的任何内容。

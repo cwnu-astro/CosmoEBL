@@ -407,6 +407,7 @@ def test_yaml_inputs_visualization_and_output_reach_launched_driver(
 
     import yaml
 
+    from cosmoebl.io import provenance
     from cosmoebl.legacy_compat import runner
     from cosmoebl.legacy_compat.config import DATA_FILE_VARIABLES, DEFAULT_DATA_FILES
     from cosmoebl.pipeline.cli import main
@@ -452,6 +453,10 @@ def test_yaml_inputs_visualization_and_output_reach_launched_driver(
         assert config.output_directory == expected_out
         assert config.sed_path == expected_sed
         assert config.supplementary_files is False
+        record = json.loads(
+            (expected_out / "legacy_fit_provenance.json").read_text(encoding="utf-8")
+        )
+        assert set(record["inputs_sha256"]) == {"sed", *files}
         constants = driver_constants(env, config.overrides(), tmp_path)
         assert constants["_explicit_sed_path"] == str(staged)
         assert constants["SHOW_INTERACTIVE_PREFIT_GUI"] is (not cli_override)
@@ -484,6 +489,8 @@ def test_yaml_inputs_visualization_and_output_reach_launched_driver(
 
     monkeypatch.setattr(runner, "REQUIRED_MODULES", ())
     monkeypatch.setattr(runner.subprocess, "Popen", launch)
+    # Asking git and the platform for the provenance record goes through Popen too.
+    monkeypatch.setattr(provenance, "run_provenance", lambda **extra: extra)
     assert main(argv) == 0
     assert len(launched) == 1
 

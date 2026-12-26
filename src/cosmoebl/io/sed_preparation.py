@@ -162,7 +162,7 @@ def select_fit_data(raw: pd.DataFrame, source_name: str) -> pd.DataFrame:
     for column, default in (("reference", ""), ("catalog", "Unknown"), ("flag", "")):
         if column not in df:
             df[column] = default
-    df["flag"] = df["flag"].fillna("").astype(str)
+    df["flag"] = df["flag"].astype(object).fillna("").astype(str)
     valid = (
         np.isfinite(df["freq."]) & np.isfinite(df["flux"]) & (df["freq."] > 0) & (df["flux"] > 0)
     )

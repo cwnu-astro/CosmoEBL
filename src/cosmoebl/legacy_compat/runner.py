@@ -21,6 +21,7 @@ no configuration writes no document, so the driver keeps its own constants.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import os
 import shutil
@@ -30,6 +31,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from cosmoebl.io.bundled import default_catalogue_directory
+from cosmoebl.io.provenance import file_checksums, write_provenance
 from cosmoebl.legacy_compat.config import (
     DEFAULT_DATA_FILES,
     LegacyFitConfig,
@@ -289,6 +291,21 @@ def run_fl16y_legacy_fit(
         env["COSMOEBL_LEGACY_OVERRIDES"] = str(configuration_path)
     if configuration.from_file or configuration.visualization_enabled or configuration.background:
         resolved_configuration.write_text(configuration.to_yaml(), encoding="utf-8")
+    write_provenance(
+        out / "legacy_fit_provenance.json",
+        command="legacy-fit",
+        source_name=configuration.source_name,
+        redshift=configuration.redshift,
+        model=configuration.model,
+        profile=configuration.profile,
+        seed=configuration.seed,
+        # Of the whole resolved configuration, whether or not it is also written.
+        configuration_sha256=hashlib.sha256(configuration.to_yaml().encode("utf-8")).hexdigest(),
+        inputs_sha256=file_checksums(
+            sed=source_sed,
+            **{key: raw / name for key, name in configuration.resolved_data_files.items()},
+        ),
+    )
 
     executable = str(python_executable or sys.executable)
     log_path = out / "legacy_fit_console.log"

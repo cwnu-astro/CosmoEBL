@@ -145,6 +145,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   counts parameter tables, not runs.
 
 ### Fixed
+- `cosmoebl tau` printed the opacity at the end of the grid as "tau(100 GeV)"
+  when the grid did not reach 100 GeV. The summary now names the energy it
+  quotes; `tau.csv` was right throughout. Sources whose redshifts agree to six
+  digits no longer share a column name, and an empty or reversed energy range
+  is refused.
+- `cosmoebl fit` and `batch` read past scheme keys they do not know, and past
+  settings with only one choice: `completeness_nuisance: false` still sampled
+  `delta_comp`, `ebl_attenuation: false` still absorbed. Both are errors now, as
+  they already were for `legacy-fit`. The entries of `configs/legacy_joint.yaml`
+  that nothing read are gone.
+- `cosmoebl fit` blamed "the starting point or the priors" for a redshift that
+  is not positive or lies beyond the S21 table.
+- An error in the input prints one line instead of a traceback;
+  `cosmoebl --traceback COMMAND ...` brings the traceback back.
+- `legacy-fit` writes `legacy_fit_provenance.json` like the other commands, and
+  the record of a fit holds the SHA-256 of its input files.
 - `legacy-fit --print-config` wrote paths as double-quoted YAML, where a
   backslash starts an escape. On Windows every path is backslashes, so
   `sed: "examples\FL16Y_J0159\..."` was a scanner error rather than a path:

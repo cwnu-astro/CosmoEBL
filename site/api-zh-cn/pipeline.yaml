@@ -112,11 +112,13 @@ cosmoebl.pipeline.cli.main:
   en: |-
     Command-line entry point: dispatch the chosen subcommand and return its exit code.
 
-    Prints the help and returns 0 when no subcommand is given.
+    Prints the help and returns 0 when no subcommand is given. An error in the
+    input is reported on one line and returns 1; ``--traceback`` raises it.
   zh: |-
     命令行入口：分派所选的子命令并返回其退出码。
 
-    未给出子命令时，打印帮助并返回 0。
+    未给出子命令时，打印帮助并返回 0。输入有误时用一行说明原因并返回 1；
+    加 ``--traceback`` 则抛出异常。
 cosmoebl.pipeline.single:
   en: |-
     Fitting one source end to end: configuration, likelihoods, opacity, sampler, outputs.
@@ -143,8 +145,15 @@ cosmoebl.pipeline.single.FitConfiguration:
   en: What a scheme file says, once read.
   zh: 方案文件读入后所表达的内容。
 cosmoebl.pipeline.single.load_configuration:
-  en: Read a scheme file such as ``configs/scheme_a.yaml``.
-  zh: 读取一个方案文件，例如 ``configs/scheme_a.yaml``。
+  en: |-
+    Read a scheme file such as ``configs/scheme_a.yaml``.
+
+    An unknown key, or a value the pipeline does not implement, is an error
+    rather than a setting that silently does nothing.
+  zh: |-
+    读取一个方案文件，例如 ``configs/scheme_a.yaml``。
+
+    不认识的键，或程序没有实现的取值，会直接报错，不会悄悄不起作用。
 cosmoebl.pipeline.single.FitResult:
   en: Where a finished fit put its outputs, and whether it earned a table.
   zh: 一次完成的拟合把输出放在了哪里，以及它是否配得上产出参数表。

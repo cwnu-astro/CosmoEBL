@@ -20,24 +20,9 @@ sed:
   ebl_attenuation: true
 legacy_compatibility:
   enabled: true
-  source: FL16Y J0159.5+1046
-  redshift: 1.6772
   automated_nelder_mead_prefit: true
   nelder_mead_runs: 3
   nelder_mead_maxiter: 800
   nelder_mead_maxfev: 2500
   nelder_mead_adaptive: true
-  gamma_order_gap: 0.15
-  quick:
-    n_walkers: 38
-    n_burn: 2
-    n_steps: 4
-    thin: 2
-    exact_ebl_profile: quick
-  science:
-    n_walkers: 64
-    n_burn: 800
-    n_steps: 2000
-    thin: 5
-    exact_ebl_profile: science
 priors: ../src/cosmoebl/data/defaults/priors_legacy.yaml

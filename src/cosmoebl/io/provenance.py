@@ -5,7 +5,7 @@ which code, which settings or which input data made them. Three months later
 nobody can tell which run a plot came from, and a number that turns out to be
 wrong cannot be traced to the change that broke it.
 
-Every run writes one of these next to its output.
+Every opacity table, emulator and fit writes one of these next to its output.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from typing import Any
 
 from cosmoebl import __version__
 
-__all__ = ["run_provenance", "write_provenance"]
+__all__ = ["file_checksums", "run_provenance", "write_provenance"]
 
 _TRACKED_PACKAGES = ("numpy", "scipy", "agnpy", "emcee")
 
@@ -80,6 +80,18 @@ def _table_checksums() -> dict[str, str]:
         except (OSError, FileNotFoundError):
             continue
     return digests
+
+
+def file_checksums(**paths: Path | str | None) -> dict[str, str]:
+    """SHA-256 of each input file, by the name it is passed under.
+
+    An input a run did not use is passed as ``None`` and left out.
+    """
+    return {
+        name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        for name, path in paths.items()
+        if path is not None
+    }
 
 
 def run_provenance(**extra: Any) -> dict[str, Any]:
