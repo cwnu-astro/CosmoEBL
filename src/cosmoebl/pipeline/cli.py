@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import math
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -57,6 +58,14 @@ def _cmd_info() -> int:
     return 0
 
 
+def _check_energy_range(args: argparse.Namespace) -> None:
+    if args.energy_min >= args.energy_max:
+        raise ValueError(
+            f"--energy-min ({args.energy_min:g} TeV) must be below "
+            f"--energy-max ({args.energy_max:g} TeV)."
+        )
+
+
 def _cmd_tau(args: argparse.Namespace) -> int:
     import numpy as np
 
@@ -69,6 +78,7 @@ def _cmd_tau(args: argparse.Namespace) -> int:
     )
     from cosmoebl.io.provenance import write_provenance
 
+    _check_energy_range(args)
     cosmology: Cosmology
     if args.lcdm is not None:
         h0, omega_m = args.lcdm
@@ -80,7 +90,17 @@ def _cmd_tau(args: argparse.Namespace) -> int:
 
     settings = ACCURACY_PROFILES[args.accuracy]
     energies = np.logspace(np.log10(args.energy_min), np.log10(args.energy_max), args.n_energy)
-    sources = np.asarray(args.source_redshift, dtype=float) if args.source_redshift else None
+    # A redshift given twice is one column, not two with the same name.
+    sources = (
+        np.asarray(list(dict.fromkeys(args.source_redshift)), dtype=float)
+        if args.source_redshift
+        else None
+    )
+    if sources is not None and not np.all((sources > 0.0) & (sources <= args.z_max)):
+        raise ValueError(
+            f"--source-redshift must be above 0 and at most --z-max ({args.z_max:g}); "
+            f"got {', '.join(f'{z:g}' for z in sources)}."
+        )
 
     density = rescale_to_cosmology(cosmology)
     common = dict(
@@ -106,14 +126,17 @@ def _cmd_tau(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
+    # Ten digits, not the default six: two sources at 1.677201 and 1.677204
+    # would otherwise share a column name.
+    labels = [f"{z:.10g}" for z in report_at]
     tau_path = out / "tau.csv"
     with tau_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         header = ["energy_tev"]
-        header += [f"tau_z{z:g}" for z in report_at]
+        header += [f"tau_z{label}" for label in labels]
         if sigma is not None:
-            header += [f"sigma_tau_z{z:g}" for z in report_at]
-        header += [f"attenuation_z{z:g}" for z in report_at]
+            header += [f"sigma_tau_z{label}" for label in labels]
+        header += [f"attenuation_z{label}" for label in labels]
         writer.writerow(header)
 
         for i, energy in enumerate(energies):
@@ -147,11 +170,16 @@ def _cmd_tau(args: argparse.Namespace) -> int:
     )
     if repaired is not None:
         print(f"  repaired published sigma entries: {repaired}")
-    for j, z in enumerate(report_at):
-        at_100gev = float(np.interp(0.1, energies, tau[j]))
-        line = f"  z={z:<7g} tau(100 GeV)={at_100gev:8.3f}  transmission={np.exp(-at_100gev):.3e}"
+    # The summary quotes 100 GeV when the grid reaches it and otherwise the end
+    # of the grid nearest to it, named as such: np.interp clamps outside its
+    # range, so asking for 0.1 TeV regardless would print another energy's tau.
+    quoted = float(np.clip(0.1, energies.min(), energies.max()))
+    at = "100 GeV" if np.isclose(quoted, 0.1) else f"{quoted:g} TeV"
+    for j, label in enumerate(labels):
+        value = float(np.interp(quoted, energies, tau[j]))
+        line = f"  z={label:<7} tau({at})={value:8.3f}  transmission={np.exp(-value):.3e}"
         if sigma is not None:
-            spread = float(np.interp(0.1, energies, sigma[j]))
+            spread = float(np.interp(quoted, energies, sigma[j]))
             line += f"  +/- {spread:.3f} (S21)"
         print(line)
     print(f"\nwrote {tau_path}")
@@ -344,6 +372,7 @@ def _cmd_emulator(args: argparse.Namespace) -> int:
     from cosmoebl.ebl import OpacityEmulator, PageBounds
     from cosmoebl.io.provenance import write_provenance
 
+    _check_energy_range(args)
     bounds = PageBounds(
         t0_gyr=tuple(args.t0_range), h0=tuple(args.h0_range), q0=tuple(args.q0_range)
     )
@@ -403,6 +432,20 @@ def _nonnegative_int(value: str) -> int:
     return number
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def _positive_float(value: str) -> float:
+    number = float(value)
+    if not (math.isfinite(number) and number > 0.0):
+        raise argparse.ArgumentTypeError("must be a finite positive number")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the `cosmoebl` command-line parser with all of its subcommands."""
     from cosmoebl.ebl import ACCURACY_PROFILES
@@ -414,9 +457,14 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--version", action="version", version=f"cosmoebl {__version__}")
+    parser.add_argument(
+        "--traceback",
+        action="store_true",
+        help="on an error, show the full Python traceback; goes before the command name",
+    )
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
 
-    sub.add_parser("info", help="show version, profiles and port status")
+    sub.add_parser("info", help="show the version and the sampling and accuracy profiles")
 
     prepare = sub.add_parser(
         "prepare-sed",
@@ -446,17 +494,19 @@ def build_parser() -> argparse.ArgumentParser:
         metavar=("H0", "OMEGA_M"),
         help="use flat LCDM instead of PAge",
     )
-    tau.add_argument("--z-max", type=float, default=3.5, help="top of the line-of-sight grid")
+    tau.add_argument(
+        "--z-max", type=_positive_float, default=3.5, help="top of the line-of-sight grid"
+    )
     tau.add_argument(
         "--source-redshift",
-        type=float,
+        type=_positive_float,
         action="append",
         metavar="Z",
-        help="report tau at this redshift; repeatable (default: z-max)",
+        help="report tau at this redshift, at most z-max; repeatable (default: z-max)",
     )
-    tau.add_argument("--energy-min", type=float, default=1e-3, help="TeV")
-    tau.add_argument("--energy-max", type=float, default=10.0, help="TeV")
-    tau.add_argument("--n-energy", type=int, default=60)
+    tau.add_argument("--energy-min", type=_positive_float, default=1e-3, help="TeV")
+    tau.add_argument("--energy-max", type=_positive_float, default=10.0, help="TeV")
+    tau.add_argument("--n-energy", type=_positive_int, default=60)
     tau.add_argument(
         "--accuracy",
         choices=sorted(ACCURACY_PROFILES),
@@ -483,10 +533,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--q0-range", nargs=2, type=float, default=[-0.6, -0.35], metavar=("LOW", "HIGH")
     )
     emulator.add_argument("--n-nodes", type=int, default=5, help="nodes per axis")
-    emulator.add_argument("--z-max", type=float, default=3.5)
-    emulator.add_argument("--energy-min", type=float, default=1e-3, help="TeV")
-    emulator.add_argument("--energy-max", type=float, default=10.0, help="TeV")
-    emulator.add_argument("--n-energy", type=int, default=60)
+    emulator.add_argument("--z-max", type=_positive_float, default=3.5)
+    emulator.add_argument("--energy-min", type=_positive_float, default=1e-3, help="TeV")
+    emulator.add_argument("--energy-max", type=_positive_float, default=10.0, help="TeV")
+    emulator.add_argument("--n-energy", type=_positive_int, default=60)
     emulator.add_argument("--accuracy", choices=sorted(ACCURACY_PROFILES), default="standard")
     emulator.add_argument(
         "--validate",
@@ -495,13 +545,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="exact chains to check against; 0 to skip (not recommended)",
     )
     emulator.add_argument("--seed", type=int, default=0)
-    emulator.add_argument("--progress", action="store_true")
+    emulator.add_argument(
+        "--progress", action="store_true", help="report each chain as it is computed"
+    )
     emulator.add_argument("--out", default="opacity_emulator.npz")
 
     fit = sub.add_parser("fit", help="fit a single source")
     fit.add_argument("--config", required=True, help="scheme configuration (YAML)")
     fit.add_argument("--source", required=True, help="source name")
-    fit.add_argument("--redshift", type=float, required=True)
+    fit.add_argument("--redshift", type=_positive_float, required=True)
     fit.add_argument("--sed", required=True, help="per-source SED CSV")
     fit.add_argument(
         "--profile",
@@ -639,7 +691,8 @@ def _attach_progress_handler() -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     """Command-line entry point: dispatch the chosen subcommand and return its exit code.
 
-    Prints the help and returns 0 when no subcommand is given.
+    Prints the help and returns 0 when no subcommand is given. An error in the
+    input is reported on one line and returns 1; ``--traceback`` raises it.
     """
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -648,6 +701,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
     _attach_progress_handler()
+    try:
+        return _dispatch(args)
+    except (OSError, ValueError, ImportError, RuntimeError) as exc:
+        if args.traceback:
+            raise
+        print(f"cosmoebl {args.command}: {exc}", file=sys.stderr)
+        return 1
+
+
+def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "info":
         return _cmd_info()
     if args.command == "prepare-sed":

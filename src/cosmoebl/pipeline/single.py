@@ -14,6 +14,7 @@ wrote the table unconditionally and said nothing.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,7 @@ from cosmoebl.inference import (
     load_priors,
     page_cosmology,
 )
-from cosmoebl.io.provenance import write_provenance
+from cosmoebl.io.provenance import file_checksums, write_provenance
 from cosmoebl.likelihood import JointLikelihood
 
 __all__ = ["FitConfiguration", "FitResult", "fit_source", "load_configuration"]
@@ -92,34 +93,111 @@ class FitConfiguration:
                 )
 
 
+#: Every key a scheme file may hold, by section ("" is the top level).
+_KNOWN_KEYS: dict[str, frozenset[str]] = {
+    "": frozenset(
+        {
+            "name",
+            "description",
+            "cosmology",
+            "likelihoods",
+            "ebl",
+            "sed",
+            "priors",
+            "legacy_compatibility",
+        }
+    ),
+    "cosmology": frozenset({"model", "sampled", "fixed", "reference"}),
+    "ebl": frozenset(
+        {"luminosity_density", "completeness_nuisance", "opacity_backend", "accuracy"}
+    ),
+    "sed": frozenset({"synchrotron_self_absorption", "ebl_attenuation"}),
+    "legacy_compatibility": frozenset(
+        {
+            "enabled",
+            "automated_nelder_mead_prefit",
+            "nelder_mead_runs",
+            "nelder_mead_maxiter",
+            "nelder_mead_maxfev",
+            "nelder_mead_adaptive",
+        }
+    ),
+}
+
+#: Settings a scheme file states for the reader although the pipeline has only
+#: one choice. Asking for another is refused, not read past: a fit that keeps
+#: sampling delta_comp after being told not to is a wrong comparison.
+_ONLY_CHOICE: dict[tuple[str, str], Any] = {
+    ("cosmology", "model"): "page",
+    ("ebl", "luminosity_density"): "s21",
+    ("ebl", "completeness_nuisance"): True,
+    ("sed", "ebl_attenuation"): True,
+}
+
+
+def _section(document: dict[str, Any], name: str, path: Path) -> dict[str, Any]:
+    """One mapping out of a scheme file, refusing keys nothing would read."""
+    values = document if name == "" else (document.get(name) or {})
+    where = f"{path.name}: {name}" if name else path.name
+    if not isinstance(values, dict):
+        raise ValueError(f"{where} must be a mapping of settings.")
+    unknown = sorted(str(key) for key in set(values) - _KNOWN_KEYS[name])
+    if unknown:
+        raise ValueError(
+            f"{where}: unknown key(s) {unknown}; allowed: {sorted(_KNOWN_KEYS[name])}."
+        )
+    for key, value in values.items():
+        only = _ONLY_CHOICE.get((name, key))
+        given = value.lower() if isinstance(value, str) else value
+        if only is not None and given != only:
+            raise ValueError(
+                f"{where}.{key}: {value!r} is not supported by `cosmoebl fit`; "
+                f"the only choice is {str(only).lower()}."
+            )
+    return values
+
+
+def _switch(values: dict[str, Any], key: str, default: bool, path: Path) -> bool:
+    """A true/false setting. A quoted "false" is a non-empty string, i.e. true."""
+    value = values.get(key, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"{path.name}: {key} must be true or false, got {value!r}.")
+    return value
+
+
 def load_configuration(path: str | Path) -> FitConfiguration:
-    """Read a scheme file such as ``configs/scheme_a.yaml``."""
+    """Read a scheme file such as ``configs/scheme_a.yaml``.
+
+    An unknown key, or a value the pipeline does not implement, is an error
+    rather than a setting that silently does nothing.
+    """
     import yaml
 
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Configuration not found: {path}")
-    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
-    cosmology = document.get("cosmology", {})
-    ebl = document.get("ebl", {})
-    sed = document.get("sed", {})
+    document = _section(document, "", path)
+    cosmology = _section(document, "cosmology", path)
+    ebl = _section(document, "ebl", path)
+    sed = _section(document, "sed", path)
+    legacy = _section(document, "legacy_compatibility", path)
     priors = document.get("priors")
-    legacy = document.get("legacy_compatibility", {}) or {}
 
     return FitConfiguration(
         name=str(document.get("name", path.stem)),
         description=str(document.get("description", "")),
-        sample_cosmology=bool(cosmology.get("sampled", False)),
+        sample_cosmology=_switch(cosmology, "sampled", False, path),
         likelihoods=tuple(document.get("likelihoods", ("sed",))),
         fixed_cosmology={
             key: float(value) for key, value in (cosmology.get("fixed") or {}).items()
         },
         opacity_backend=str(ebl.get("opacity_backend", "exact")),
         accuracy=str(ebl.get("accuracy", "standard")),
-        synchrotron_self_absorption=bool(sed.get("synchrotron_self_absorption", True)),
+        synchrotron_self_absorption=_switch(sed, "synchrotron_self_absorption", True, path),
         priors_path=(path.parent / priors) if priors else None,
-        legacy_compatibility=bool(legacy.get("enabled", False)),
+        legacy_compatibility=_switch(legacy, "enabled", False, path),
         legacy_settings=dict(legacy),
         source=str(path),
     )
@@ -173,6 +251,8 @@ def fit_source(
 
     if isinstance(profile, str):
         profile = SAMPLING_PROFILES[profile]
+    if not (math.isfinite(redshift) and redshift > 0.0):
+        raise ValueError(f"{source_name}: the redshift must be positive, got {redshift:g}.")
 
     components: list[Any] = []
     if "hz" in configuration.likelihoods:
@@ -202,6 +282,17 @@ def fit_source(
         merged = {**fixed, **parameters}
         return page_cosmology(merged)
 
+    if sed_data is not None:
+        # Inside the sampler a likelihood that raises counts as zero posterior,
+        # so a source beyond the S21 table or the emulator's grid would come
+        # back as "the starting point or the priors are wrong". Asking for the
+        # opacity once out here lets the real reason through.
+        opacity(
+            cosmology_factory(priors.to_dict(priors.initial)),
+            sed_data.redshift,
+            sed_data.energy_tev,
+        )
+
     sampler = PosteriorSampler(
         JointLikelihood(components), priors, cosmology_factory=cosmology_factory
     )
@@ -213,8 +304,6 @@ def fit_source(
     # simpler, convergence-first initialisation policy.
     initial_positions = None
     if configuration.legacy_compatibility:
-        import math
-
         import numpy as np
 
         from cosmoebl.legacy_compat import (
@@ -303,6 +392,12 @@ def fit_source(
         source_name=source_name,
         redshift=redshift,
         sed_path=str(sed_path),
+        inputs_sha256=file_checksums(
+            configuration=configuration.source or None,
+            priors=configuration.priors_path,
+            sed=sed_path if sed_data is not None else None,
+            emulator=emulator_path if configuration.opacity_backend == "emulated" else None,
+        ),
         sed_data_quality=(
             None if sed_data is None or sed_data.quality is None else sed_data.quality.to_dict()
         ),

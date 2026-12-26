@@ -19,12 +19,12 @@ cosmoebl.legacy_compat.config:
     * :meth:`LegacyFitConfig.overrides` for everything else, written to a JSON
       file that the driver applies at two points in its configuration block.
 
-    Without ``--config`` nothing is written and no override file is passed, so a
-    plain ``cosmoebl legacy-fit`` runs the same constants it always did. That is
+    Without ``--config`` no override file is written or passed, so a plain
+    ``cosmoebl legacy-fit`` runs the same constants it always did. That is
     what keeps its output usable as the regression target.
 
     Defaults come from two places that already exist, never from a second copy of
-    the numbers: the 18 priors from ``configs/priors_legacy.yaml``, and the
+    the numbers: the 18 priors from the packaged ``priors_legacy.yaml``, and the
     sampling shape from the ``quick`` / ``science`` profile.
     ``tests/test_legacy_config.py`` asserts both against the driver's own source,
     so a value edited in one place and not the other fails the suite.
@@ -43,12 +43,12 @@ cosmoebl.legacy_compat.config:
     * :meth:`LegacyFitConfig.overrides` 用于其余所有设置，写入一个 JSON
       文件，由驱动脚本在其配置块中的两处应用。
 
-    不带 ``--config`` 时什么都不写，也不传覆盖文件，所以单纯的
+    不带 ``--config`` 时不写也不传覆盖文件，所以单纯的
     ``cosmoebl legacy-fit`` 运行的仍是它一直使用的那些常量。正是这一点让它的
     输出能继续用作回归目标。
 
     默认值来自两个已有的地方，绝不来自这些数字的第二份副本：18 个先验来自
-    ``configs/priors_legacy.yaml``，采样规模来自 ``quick`` / ``science`` 档位。
+    随包的 ``priors_legacy.yaml``，采样规模来自 ``quick`` / ``science`` 档位。
     ``tests/test_legacy_config.py`` 把两者都与驱动脚本自身的源代码对照断言，
     所以只在一处改了值而另一处没改，测试套件就会失败。
 cosmoebl.legacy_compat.config.PROFILE_PRESETS:

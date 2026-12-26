@@ -199,3 +199,71 @@ def test_emulator_build_writes_a_usable_file(tmp_path):
     assert record["command"] == "emulator"
     assert record["validation"] is None
     assert record["bounds"]["h0"] == [69.0, 69.2]
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "quoted", "row"),
+    [("1", "10", "1 TeV", 0), ("0.01", "0.05", "0.05 TeV", -1), ("0.1", "1", "100 GeV", 0)],
+)
+def test_tau_summary_names_the_energy_it_quotes(tmp_path, capsys, low, high, quoted, row):
+    """The summary used to print the end of the grid as "tau(100 GeV)"."""
+    import csv
+
+    argv = ["tau", "--accuracy", "quick", "--n-energy", "3", "--source-redshift", "1.0"]
+    argv += ["--z-max", "1.0", "--energy-min", low, "--energy-max", high, "--out", str(tmp_path)]
+    assert main(argv) == 0
+    line = next(x for x in capsys.readouterr().out.splitlines() if "transmission=" in x)
+    assert f"tau({quoted})=" in line
+
+    with (tmp_path / "tau.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    printed = float(line.split(f"tau({quoted})=")[1].split()[0])
+    assert printed == pytest.approx(float(rows[row]["tau_z1"]), abs=5e-4)
+
+
+def test_tau_columns_stay_distinct_for_close_redshifts(tmp_path):
+    """1.000001 and 1.000004 print alike at six digits and used to share a header."""
+    argv = ["tau", "--accuracy", "quick", "--n-energy", "2", "--z-max", "1.5"]
+    for z in ("1.000001", "1.000004", "1.000001"):
+        argv += ["--source-redshift", z]
+    assert main([*argv, "--out", str(tmp_path)]) == 0
+    header = (tmp_path / "tau.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    assert header[1:3] == ["tau_z1.000001", "tau_z1.000004"]
+    assert len(set(header)) == len(header) == 5
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        (["--energy-min", "10", "--energy-max", "1"], "must be below"),
+        (["--h0", "-5"], "must be positive"),
+        (["--source-redshift", "5"], "at most --z-max"),
+        (["--z-max", "9"], "[0, 6]"),
+    ],
+)
+def test_bad_tau_input_is_one_line_and_leaves_nothing_behind(tmp_path, capsys, arguments, message):
+    out = tmp_path / "out"
+    assert main(["tau", "--accuracy", "quick", *arguments, "--out", str(out)]) == 1
+    error = capsys.readouterr().err
+    assert error.startswith("cosmoebl tau: ")
+    assert message in error
+    assert len(error.splitlines()) == 1
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("option", [["--n-energy", "0"], ["--energy-min", "-1"]])
+def test_impossible_tau_values_are_refused_by_the_parser(capsys, option):
+    with pytest.raises(SystemExit) as exc:
+        main(["tau", *option])
+    assert exc.value.code == 2
+    assert option[0] in capsys.readouterr().err
+
+
+def test_traceback_flag_raises_instead(tmp_path):
+    with pytest.raises(ValueError, match="must be positive"):
+        main(["--traceback", "tau", "--h0", "-5", "--out", str(tmp_path)])
+
+
+def test_fetch_data_names_the_files_it_knows(tmp_path, capsys):
+    assert main(["fetch-data", "--dest", str(tmp_path), "--only", "no-such-file"]) == 1
+    assert "Unknown catalogue file(s)" in capsys.readouterr().err

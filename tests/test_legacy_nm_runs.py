@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from cosmoebl.io import provenance
 from cosmoebl.legacy_compat import runner
 from cosmoebl.pipeline.cli import main
 
@@ -70,6 +71,7 @@ class LegacyNmRunsTests(unittest.TestCase):
 
             with (
                 patch.object(runner.subprocess, "Popen", side_effect=launch),
+                patch.object(provenance, "run_provenance", side_effect=dict),
                 patch.object(runner, "_raw_directory", return_value=Path(raw)),
                 patch.dict(os.environ, {"MPLBACKEND": "Agg"}, clear=False),
                 contextlib.redirect_stdout(io.StringIO()),
@@ -122,6 +124,7 @@ class LegacyNmRunsTests(unittest.TestCase):
                     argv += ["--nm-runs", str(value)]
                 with (
                     patch.object(runner.subprocess, "Popen", side_effect=launch),
+                    patch.object(provenance, "run_provenance", side_effect=dict),
                     patch.object(runner, "_raw_directory", return_value=Path(raw)),
                     contextlib.redirect_stdout(io.StringIO()),
                 ):

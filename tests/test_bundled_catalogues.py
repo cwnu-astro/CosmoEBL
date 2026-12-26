@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from cosmoebl.io import provenance
 from cosmoebl.io.bundled import default_catalogue_directory
 from cosmoebl.io.fetch import CATALOGUES, sha256_of
 from cosmoebl.legacy_compat import runner
@@ -58,6 +59,8 @@ def test_sed_only_config_and_single_catalogue_override_reach_driver(tmp_path, mo
         return SimpleNamespace(stdout=[], wait=lambda: 0)
 
     monkeypatch.setattr(runner.subprocess, "Popen", launch)
+    # Asking git and the platform for the provenance record goes through Popen too.
+    monkeypatch.setattr(provenance, "run_provenance", lambda **extra: extra)
     config = load_legacy_fit_config(config_file)
     assert config.data_root is None
     result = runner.run_fl16y_legacy_fit(configuration=config, output_directory=tmp_path / "first")

@@ -14,12 +14,12 @@ driver its settings two ways:
 * :meth:`LegacyFitConfig.overrides` for everything else, written to a JSON
   file that the driver applies at two points in its configuration block.
 
-Without ``--config`` nothing is written and no override file is passed, so a
-plain ``cosmoebl legacy-fit`` runs the same constants it always did. That is
+Without ``--config`` no override file is written or passed, so a plain
+``cosmoebl legacy-fit`` runs the same constants it always did. That is
 what keeps its output usable as the regression target.
 
 Defaults come from two places that already exist, never from a second copy of
-the numbers: the 18 priors from ``configs/priors_legacy.yaml``, and the
+the numbers: the 18 priors from the packaged ``priors_legacy.yaml``, and the
 sampling shape from the ``quick`` / ``science`` profile.
 ``tests/test_legacy_config.py`` asserts both against the driver's own source,
 so a value edited in one place and not the other fails the suite.
@@ -467,7 +467,7 @@ class LegacyFitConfig:
             else _yaml_string(_sed_input_path(self.sed_path))
         )
         root = (
-            "null  # data/raw beside the repository"
+            "null  # the catalogues bundled with the package"
             if self.data_root is None
             else _yaml_string(self.data_root)
         )

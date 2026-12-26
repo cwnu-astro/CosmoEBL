@@ -144,3 +144,6 @@ print(json.dumps({"pid": result.pid, "returncode": result.returncode, "complete"
     assert "后台任务" in log
     saved = load_legacy_fit_config(out / "legacy_fit_config.yaml")
     assert saved.background and not saved.visualization_enabled
+    record = json.loads((out / "legacy_fit_provenance.json").read_text(encoding="utf-8"))
+    assert record["command"] == "legacy-fit"
+    assert set(record["inputs_sha256"]) == {"sed", *runner.DEFAULT_DATA_FILES}
