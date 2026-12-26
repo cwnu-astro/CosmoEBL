@@ -4,17 +4,18 @@
  *
  * On the two home pages the hero is the project's statement beside its video
  * introduction: version line, headline, lede and actions on the left, the
- * video (VideoIntro, or its "in preparation" frame) on the right, stacked on
- * a narrow screen. The online test that used to share this space now has its
- * own section on the page, under a statement of what it is for. Any other page
- * that declares `hero:` (the calculator and 404 pages) gets a plain heading
- * with the same typography. Copy comes from each page's frontmatter, so the
- * Chinese page carries its own words and this file carries none beyond the
- * version line.
+ * video (VideoIntro) on the right, stacked on a narrow screen. While there is
+ * no video (VIDEO in project.mjs) the statement stands alone. The online test
+ * that used to share this space now has its own section on the page, under a
+ * statement of what it is for. Any other page that declares `hero:` (the
+ * calculator and 404 pages) gets a plain heading with the same typography.
+ * Copy comes from each page's frontmatter, so the Chinese page carries its own
+ * words and this file carries none beyond the version line.
  */
 import { LinkButton } from '@astrojs/starlight/components';
 import VideoIntro from './VideoIntro.astro';
 import { localizeHref } from '../../docs-index.mjs';
+import { VIDEO } from '../../project.mjs';
 import { withBase } from '../lib/base';
 import { isHomeKey, pageKey } from '../lib/page-key';
 import { IS_RELEASED, PACKAGE_VERSION, PYTHON_REQUIREMENT } from '../lib/version';
@@ -24,6 +25,7 @@ const hero = entry.data.hero;
 const title = hero?.title ?? entry.data.title;
 const actions = hero?.actions ?? [];
 const isHome = isHomeKey(pageKey(id));
+const hasVideo = isHome && VIDEO !== null;
 // Both language versions use the same title size and line height beside the video.
 const isLongTitle = isHome;
 const zh = lang === 'zh-CN';
@@ -38,7 +40,7 @@ const versionLine = [
   .join(' · ');
 ---
 
-<section class:list={['ce-hero', { 'ce-hero--home': isHome }]}>
+<section class:list={['ce-hero', { 'ce-hero--home': isHome, 'ce-hero--video': hasVideo }]}>
   <div class="ce-hero__text">
     {isHome && <p class="ce-eyebrow ce-hero__version">{versionLine}</p>}
     <h1 id="_top" class:list={['ce-display', { 'ce-hero__title--long': isLongTitle }]} set:html={title} />
@@ -56,7 +58,7 @@ const versionLine = [
     }
   </div>
   {
-    isHome && (
+    hasVideo && (
       <div class="ce-hero__video">
         <VideoIntro lang={zh ? 'zh-CN' : 'en'} />
       </div>
@@ -77,20 +79,23 @@ const versionLine = [
     gap: 1.1rem;
     max-width: 40rem;
   }
-  .ce-hero--home {
+  .ce-hero--home .ce-hero__text {
+    max-width: 52rem;
+  }
+  .ce-hero--video {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     align-items: center;
     gap: 2rem 3.5rem;
   }
-  .ce-hero--home .ce-hero__text {
+  .ce-hero--video .ce-hero__text {
     max-width: none;
   }
   .ce-hero--home h1 {
     font-size: clamp(2rem, 1.2rem + 2.4vw, 3.2rem);
   }
   @media (max-width: 64rem) {
-    .ce-hero--home {
+    .ce-hero--video {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.75rem;
     }

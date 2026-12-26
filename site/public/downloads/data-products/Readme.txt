@@ -1,7 +1,7 @@
 ======================================================================================================================
 Title: CosmoEBL: Self-Consistent Joint Modeling of Cosmological Distances, BL Lac SEDs, and EBL Absorption
 ======================================================================================================================
-Authors: Yunchuan Xiang, Hui Li, Hao Chen, Ningfeng Zhang, and Haotian Zhang
+Authors: Yunchuan Xiang, Hui Li, Hao Chen, and Ningfeng Zhang
 ======================================================================================================================
 
 The main content of the article is as follows:

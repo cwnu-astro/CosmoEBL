@@ -191,7 +191,8 @@ The architecture notes are in `docs/architecture.md`.
 `project.mjs` holds everything that comes from the authors: the paper's
 reference, the video, the four data products, the funding text, and whether
 the repository is public. An empty slot shows as "in preparation" in its
-place; filling it is the only edit. `REPO_IS_PUBLIC` switches every link
+place, except a video, which is left out until it is supplied; filling the
+slot is the only edit. `REPO_IS_PUBLIC` switches every link
 into the repository at once (header icon, edit links, API source links,
 structured data, the manual's cover); it is on.
 

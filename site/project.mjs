@@ -2,8 +2,8 @@
 //
 // The site is built before some of its content exists: the paper is not yet
 // published, the video and the data products are still being prepared. Each
-// of those is a slot here. A page reads the slot and shows a quiet "in
-// preparation" frame while it is empty; filling the slot is the only edit
+// of those is a slot here. While a slot is empty its page says "in preparation"
+// or, for the videos, shows nothing; filling the slot is the only edit
 // needed, and `npm run build` lists the slots still empty at the end of every
 // build (scripts/pending.mjs) so none ships forgotten.
 //
@@ -44,7 +44,6 @@ export const PAPER = {
     { family: 'Li', given: 'Hui', initials: 'H.' },
     { family: 'Chen', given: 'Hao', initials: 'H.' },
     { family: 'Zhang', given: 'Ningfeng', initials: 'N.' },
-    { family: 'Zhang', given: 'Haotian', initials: 'H.' },
   ],
   year: 2026,
   title: {

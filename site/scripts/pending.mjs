@@ -1,8 +1,8 @@
 // Runs after every build (`postbuild` in package.json) and lists what the
 // site is still waiting for: the slots in project.mjs the authors have not
 // filled yet, and a PDF manual printed from older pages than these. It only
-// reports; an empty slot shows as "in preparation" on the page and is not an
-// error, while the site is being reviewed before those materials exist.
+// reports; an empty slot shows as "in preparation" on the page (a video is left
+// out) and is not an error while those materials do not exist.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
