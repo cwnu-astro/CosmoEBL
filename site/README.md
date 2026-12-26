@@ -109,16 +109,16 @@ GitHub Pages serves the site at <https://cwnu-astro.github.io/CosmoEBL/>. The
 `docs` job of `.github/workflows/ci.yml` builds and audits it on every push and
 pull request; on `main`, the `deploy` job publishes that same build.
 
-Pages serves a private repository on a paid plan only, so `deploy` is skipped
-while the repository is private. Once it is public, switch Pages on, one time,
-and run the workflow:
+Pages has been on since the repository became public on 2026-12-26. For another
+copy of the repository it has to be switched on once; it serves a private
+repository on a paid plan only, so `deploy` is skipped while one is private:
 
 ```bash
 gh api -X POST repos/cwnu-astro/CosmoEBL/pages -f build_type=workflow   # or: Settings -> Pages -> Source: GitHub Actions
 gh workflow run ci.yml
 ```
 
-From then on every push to `main` updates the site. Pages allows a site of 1 GB
+From then on every merge to `main` updates the site. Pages allows a site of 1 GB
 and about 100 GB of traffic a month; the build is about 100 MB.
 
 ### Where the site is served from

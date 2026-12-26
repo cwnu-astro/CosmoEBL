@@ -48,6 +48,14 @@ with; `pyproject.toml` holds the supported ranges.
 Markers: `slow` for anything over a few seconds, `regression` for comparisons
 against `legacy/` or a published table.
 
+**`main` takes changes only through a pull request.** GitHub refuses a direct
+push. Work on a branch, open a pull request, and merge it (squash or rebase)
+once the CI checks pass; no approval is required. Every merge to `main`
+publishes the website.
+
+`README.md` is English and `README.zh-CN.md` is the same document in Chinese.
+Change both together.
+
 ## Rules that are not negotiable
 
 **`legacy/` is read-only.** It is the regression baseline and, for anything not
