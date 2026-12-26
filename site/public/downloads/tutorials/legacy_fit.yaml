@@ -149,11 +149,11 @@ parameters:
   # Base-10 logarithm of the magnetic field: log10[B/G]; linear B is in G.
   log10_B: {init: -0.584, prior: [-4.0, 1.0], label: magnetic field, unit: G}
   # Base-10 logarithm of the emitting-region radius: log10[R/cm]; linear R is in cm.
-  log10_R: {init: 16.7, prior: [14.0, 19.0], label: emission region radius,
+  log10_R: {init: 16.7, prior: [14.0, 20.0], label: emission region radius,
       unit: cm}
   # EBL
   # Completeness correction, dimensionless; tau_eff=(1+delta_comp)*tau (also multiplied by
-  # tau_scale）。
+  # tau_scale).
   delta_comp: {init: 0.0, prior: [-0.9, 0.9], label: S21 completeness residual
         amplitude, unit: ''}
 
@@ -166,6 +166,10 @@ output:
   sed_plot: true
   # Write additional statistics tables and duplicate PNGs; false retains the main results and PDF plots.
   supplementary_files: false
+  # Draw the posterior uncertainty band on the SED plot.
+  posterior_band: false
+  # Posterior samples used to draw that band.
+  band_samples: 50
   # Energy grid points for drawing the SED model curve.
   energy_points_plot: 300
   # Energy grid points for locating spectral peaks.

@@ -67,8 +67,9 @@ j_ν(λ,z)  ──rescale──▶  j_ν^new  ──line-of-sight integral──
 4. **Exact and fast, with a measured gap.** Full integration and an emulator
    coexist; the emulator must report its own error bound against the exact
    calculation.
-5. **Reproducible.** Every output records the git commit, config hash, input
-   checksums and dependency versions that produced it.
+5. **Reproducible.** Every opacity table, emulator and fit is written with a
+   record of the git commit, the settings, the input checksums and the
+   dependency versions that produced it.
 
 ## Install
 
@@ -103,20 +104,25 @@ result exactly, use the lock file: `pip install -r requirements-dev.lock`.
 ## Quick start
 
 ```bash
-# fit one source; the configuration fixes or frees the cosmology
-cosmoebl fit --config configs/scheme_a.yaml \
-             --source "FL16Y J0159.5+1046" --redshift 1.6772 \
-             --sed path/to/source_fit_data.csv \
-             --profile science --out results/
-
 # γγ optical depth under one PAge background, with the S21 uncertainties propagated
 cosmoebl tau --t0 13.72 --h0 69.1 --q0 -0.471 \
              --z-max 3.5 --source-redshift 1.6772 \
              --with-uncertainty --out results/
 
-# build a (t0, H0, q0) → τ interpolator and measure its error
-cosmoebl emulator --n-nodes 4 --z-max 3.5 --validate 8 --out emulator.npz
+# fit one source; the configuration fixes or frees the cosmology
+cosmoebl fit --config configs/scheme_a.yaml \
+             --source "FL16Y J0159.5+1046" --redshift 1.6772 \
+             --sed "examples/FL16Y_J0159/FL16Y J0159.5+1046_fit_data.csv" \
+             --profile smoke --out results/
+
+# build a (t0, H0, q0) → τ interpolator and measure its error (about 10 minutes)
+cosmoebl emulator --n-nodes 4 --z-max 3.5 --validate 8 --progress --out emulator.npz
 ```
+
+In Windows PowerShell, put each command on one line: `\` does not continue a
+line there. `--profile smoke` only checks that the fit runs, in a minute or two,
+and by design ends with `NO parameter table`; a real fit uses
+`--profile science`, about 10 hours on one core.
 
 ```python
 import numpy as np
@@ -144,7 +150,8 @@ cosmoebl prepare-sed "path/to/Source_Name/raw_Sed.csv" --out results/sed_prepare
 
 This writes `Source_Name_fit_data.csv`, `Source_Name_SED.png` and
 `Source_Name_fit_data_SED_plot.png`. The source name defaults to the input folder;
-override it with `--source-name`. Without `--out`, files go beside the input.
+override it with `--source-name`. Spaces in it become underscores in the two image
+names. Without `--out`, files go beside the input.
 Existing outputs require `--overwrite`; `--no-plots` writes only the CSV.
 The Python API is `cosmoebl.pipeline.prepare_sed(input_csv, output_directory=...)`.
 No model fitting or redshift/EBL correction is performed.
@@ -212,6 +219,9 @@ pip install -e ".[all]"
 cosmoebl legacy-fit --profile quick --processes 1 --out results/FL16Y_J0159_quick
 ```
 
+The three prefit passes take most of the time. With `--nm-runs 1` the run was
+measured at 9 min 20 s on one core; `--processes 8` shortens the sampling.
+
 Everything that run can be told — the 18 priors, the Nelder–Mead prefit, the
 interactive initial-parameter window, the emcee shape, the integration grid,
 and the output switches — lives in one file:
@@ -253,8 +263,23 @@ grid, 226 s to 8.33 s on science, agreeing with the reference engine to
 8×10⁻⁹ on both τ and σ_τ. `opacity.engine: legacy` restores the original
 path for comparison.
 
-See [`PHASE1_LEGACY_COMPAT.md`](PHASE1_LEGACY_COMPAT.md) for the complete
-output manifest, the configuration reference and the native
+`legacy-fit` writes its chain to `*_chain.csv` and leaves judging it to you. Check
+convergence before using a science run; the rows are ordered by saved step, then
+by walker:
+
+```python
+import pandas as pd
+from cosmoebl.inference import diagnose
+
+walkers = 64  # sampler.walkers in legacy_fit_config.yaml
+table = pd.read_csv("results/my_run/Source_Name_joint_mcmc_chain.csv")
+table = table.drop(columns="log_probability")
+chain = table.to_numpy().reshape(-1, walkers, table.shape[1])
+print(diagnose(chain, list(table.columns)).summary())
+```
+
+See [`PHASE1_LEGACY_COMPAT.md`](PHASE1_LEGACY_COMPAT.md) (in Chinese) for the
+complete output manifest, the configuration reference and the native
 `configs/legacy_joint.yaml` 18-dimensional fit path.
 
 [`docs/manual.zh.md`](docs/manual.zh.md) is the tutorial version of the same

@@ -6,8 +6,8 @@ generic converter would not:
 
 * The eighteen-parameter table is generated from the configuration -- names,
   units, prior intervals and initial values all come from
-  `cosmoebl.legacy_compat`, so a prior edited in `configs/priors_legacy.yaml`
-  cannot leave a stale number in the manual. The Chinese gloss for each
+  `cosmoebl.legacy_compat`, so a prior edited in the packaged
+  `priors_legacy.yaml` cannot leave a stale number in the manual. The Chinese gloss for each
   parameter lives in GLOSSES here and must cover exactly the eighteen names,
   so adding or renaming one fails the build rather than printing a blank cell.
 * Only the Markdown the manual actually uses is supported. That is deliberate:

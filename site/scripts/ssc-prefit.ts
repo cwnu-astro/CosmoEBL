@@ -1,6 +1,6 @@
 // Where the home page's SED lab starts: legacy-fit's window opens on the result
 // of its prefit, so the lab opens on `runs` presses of its own fit button from
-// the start values in configs/priors_legacy.yaml, with the page's own code.
+// the start values in the packaged priors_legacy.yaml, with the page's own code.
 // Adds `start`, the point and its curve, to public/lab/ssc.json, which
 // scripts/prebuild.py has just written. About 35 s a pass (measured 2026-10-09, Node 22.20); a pass is
 // deterministic, so every build lands on the same point.

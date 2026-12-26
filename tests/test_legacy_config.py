@@ -1,7 +1,7 @@
 """The legacy-fit configuration, checked against the driver it configures.
 
 Every default in :mod:`cosmoebl.legacy_compat.config` and every number in
-``configs/priors_legacy.yaml`` also exists as a constant in the reference
+the packaged ``priors_legacy.yaml`` also exists as a constant in the reference
 driver. Two copies of a number with nothing relating them drift apart, and
 nothing detects it because the two live in different files.
 
@@ -168,7 +168,7 @@ def test_accuracy_presets_match_the_driver_integration_grids():
 
 
 def test_shipped_priors_match_the_driver_parameter_tables():
-    """`configs/priors_legacy.yaml` against the 18 constants in the driver."""
+    """The packaged `priors_legacy.yaml` against the 18 constants in the driver."""
     constants = _module_constants(
         {
             "COSMO_QSO_INIT",

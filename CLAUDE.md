@@ -6,7 +6,7 @@ interpolating a table precomputed for one fixed cosmology. It is a port of two
 research scripts, preserved unmodified in `legacy/`.
 
 **Naming.** The project and the GitHub repository are **CosmoEBL**
-(`cwnu-astro/CosmoEBL`, decided 2026-09-05 with the author). The PyPI
+(`cwnu-astro/CosmoEBL`). The PyPI
 distribution, the import and the command are `cosmoebl`, lowercase, and stay
 that way. Prose about the project uses the capitals; anything a user types
 uses lowercase.
@@ -17,7 +17,7 @@ Read [`docs/architecture.md`](docs/architecture.md) before changing structure.
 published yet. Until it is, the data products its author supplies are the only
 place its results appear: nothing else states or discusses them, whether a page,
 a docstring (they become the API pages), a comment, a test or a commit message.
-Goals and method are public: at the author's request (2026-10-09) the site names
+Goals and method are public: the site names
 the paper as the reference to cite (`PAPER` in `site/project.mjs`), draws its
 technical roadmap (Fig. 4) and states its science goals. Engineering facts about
 the code are public too: say "the research code's quick-test settings", not "the
@@ -30,9 +30,8 @@ translation is updated; `site/scripts/api_zh.py update`, then `check` and
 
 ## Environment
 
-**Use the project venv, not the machine's base interpreter.** The base Anaconda
-install has NumPy 2.x against modules compiled for 1.x, so `agnpy`, `astropy`
-and `emcee` cannot be imported there at all.
+**Use a virtual environment for the project, not the machine's base
+interpreter**, whose packages may not match the supported ranges.
 
 ```bash
 .venv/Scripts/python.exe -m pytest tests -q          # Linux/macOS: .venv/bin/python
@@ -46,8 +45,8 @@ with; `pyproject.toml` holds the supported ranges.
 
 ```bash
 .venv/Scripts/python.exe -m ruff check src tests tools   # must be clean
-.venv/Scripts/python.exe -m pytest tests -q              # ~6 min, 310 tests
-.venv/Scripts/python.exe -m pytest tests -q -m "not slow"  # ~1 min, quick pass
+.venv/Scripts/python.exe -m pytest tests -q              # the whole suite
+.venv/Scripts/python.exe -m pytest tests -q -m "not slow"  # 2-3 min, quick pass
 ```
 
 Markers: `slow` for anything over a few seconds, `regression` for comparisons

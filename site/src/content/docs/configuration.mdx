@@ -150,6 +150,8 @@ In the table, `init` gives the default initial value, and `prior` gives the defa
 | `corner_plot` | Meaning: Whether to generate corner plots for the joint parameters and the SED parameters.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
 | `sed_plot` | Meaning: Whether to generate the SED fit plot.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
 | `supplementary_files` | Meaning: Whether to save supplementary files. When false, supplementary CSV files and duplicate PNG images are omitted. The combined statistics table, PDFs and four PNG plots of the relations are kept.<br />Default: true<br />Type: boolean<br />Allowed: true or false |
+| `posterior_band` | Meaning: Whether to draw the posterior uncertainty band on the SED plot.<br />Default: false<br />Type: boolean<br />Allowed: true or false |
+| `band_samples` | Meaning: Number of posterior samples used to draw the uncertainty band.<br />Default: 50 for quick; 250 for science<br />Type: integer<br />Allowed: ≥ 1 |
 | `energy_points_plot` | Meaning: Number of energy grid points used to plot the SED curve.<br />Default: 300 for quick; 800 for science<br />Type: integer<br />Allowed: the configuration accepts ≥ 1; use at least 2 to plot a curve |
 | `energy_points_peak` | Meaning: Number of energy grid points used to search for peaks in the spectrum.<br />Default: 800 for quick; 1500 for science<br />Type: integer<br />Allowed: the configuration accepts ≥ 1; use at least 2 to search for peaks |
 | `derived_chunk_size` | Meaning: Number of samples processed in each batch when calculating derived physical quantities.<br />Default: 256<br />Type: integer<br />Allowed: ≥ 1 |

@@ -137,6 +137,37 @@ def test_examples_run_as_printed(name: str, tmp_path: Path):
     assert result.returncode == 0, result.stderr[-2000:]
 
 
+def test_the_example_configuration_on_the_site_matches_the_repository(tmp_path: Path):
+    """Three copies of configs/legacy_fit.yaml: the download and an appendix per language.
+
+    Compared resolved, so comments and layout are free to differ and a value is
+    not: the copies once gave log10_R another prior. One difference is meant.
+    The site's window shows every parameter, which is what tip (1) on the Quick
+    Start page starts from; the repository's shows the ten of the SED.
+    """
+    yaml = pytest.importorskip("yaml")
+    from cosmoebl.legacy_compat import load_legacy_fit_config
+    from cosmoebl.legacy_compat.parameters import parameter_names
+
+    def resolved(path: Path) -> tuple[dict, list[str]]:
+        settings = yaml.safe_load(load_legacy_fit_config(path).to_yaml())
+        return settings, settings["visualization"].pop("parameters")
+
+    expected, _ = resolved(REPO_ROOT / "configs" / "legacy_fit.yaml")
+    download = REPO_ROOT / "site" / "public" / "downloads" / "tutorials" / "legacy_fit.yaml"
+    copies = {"download": download.read_text(encoding="utf-8")}
+    for page in ("tutorials.mdx", "zh-cn/tutorials.mdx"):
+        text = (DOCS / page).read_text(encoding="utf-8")
+        appendix = text[text.index("\\{#example-config\\}") :]
+        copies[page] = "\n".join(re.findall(r"^```yaml\n(.*?)^```", appendix, re.S | re.M))
+    for name, text in copies.items():
+        path = tmp_path / f"{name.replace('/', '-')}.yaml"
+        path.write_text(text, encoding="utf-8")
+        settings, window = resolved(path)
+        assert settings == expected, name
+        assert tuple(window) == parameter_names(settings["model"]), name
+
+
 def test_install_pages_say_whether_cosmoebl_is_on_pypi():
     # A final version number does not publish the package to PyPI. Until that
     # separate release step, both languages must retain source installation.

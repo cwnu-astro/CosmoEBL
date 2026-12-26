@@ -2,8 +2,8 @@
 
 本阶段把 `PAge_SED_EBL_visualization_on.py` 的第一批关键运行能力接入 CosmoEBL：
 
-- 六个 H(z) / Pantheon+ / QSO 原始数据文件已放入 `data/raw/`，并与 `data/raw.sha256` 全部校验一致；
-- `configs/priors_legacy.yaml` 保存原脚本实际使用的 18 参数 prior（特别是 `log10_gamma_min: [0, 4]`）；
+- 六个 H(z) / Pantheon+ / QSO 原始数据文件随软件包发布（`src/cosmoebl/data/catalogues.zip`），并与 `data/raw.sha256` 全部校验一致；
+- `src/cosmoebl/data/defaults/priors_legacy.yaml` 保存原脚本实际使用的 18 参数 prior（特别是 `log10_gamma_min: [0, 4]`）；
 - `cosmoebl.legacy_compat.parameters` 原生实现 legacy gamma 顺序约束、`repair_joint_theta` 和 walker 初始化；
 - `cosmoebl.legacy_compat.prefit` 原生实现三轮、单位立方参数化的 SED-only Nelder–Mead prefit；
 - `configs/legacy_joint.yaml` 把 8 个 PAge/SN/QSO 参数 + 9 个 SSC 参数 + `delta_comp` 固定为原脚本的 18 维顺序；
@@ -79,7 +79,9 @@ results/FL16Y_J0159_quick/legacy_fit_console.log
 cosmoebl legacy-fit --config configs/legacy_fit.yaml --out results/my_run
 ```
 
-`configs/legacy_fit.yaml` 就是完整的默认值清单——原样运行等于原来的参考设置。
+`configs/legacy_fit.yaml` 是交互示例，列出了各项设置，其中几项与默认值不同：打开调参窗口、
+跳过自动预拟合（`prefit.runs: 0`）、不写附加文件、`log10_R` 的先验上限为 20。完整的默认值用
+`cosmoebl legacy-fit --print-config` 查看，不带 `--config` 运行就等于原来的参考设置。
 **没有写的键一律采用默认值**，所以真正要改什么就只留什么。例如只想放宽 H0
 的先验、把 Nelder–Mead 只跑一轮：
 
@@ -177,8 +179,8 @@ cosmoebl legacy-fit \
 cosmoebl legacy-fit --config configs/legacy_fit.yaml --visualize --out results/my_run
 ```
 
-仓库里的 `configs/legacy_fit.yaml` 保持 `enabled: false`，因为**运行会停下来等
-窗口关闭**，批处理和无桌面环境不能这么跑。窗口需要显示器：控制台日志里的
+仓库里的 `configs/legacy_fit.yaml` 是 `enabled: true`，**运行会停下来等窗口关闭**，
+批处理和无桌面环境请加 `--no-visualize`。窗口需要显示器：控制台日志里的
 `Matplotlib backend:` 一行会写出实际选中的后端，如果那里是 `Agg`，说明窗口没能
 显示，运行会带着 prefit 的原值继续下去。
 
@@ -205,7 +207,7 @@ cosmoebl legacy-fit --config configs/legacy_fit.yaml --visualize --out results/m
 - **不加 `--config` 时行为和以前完全一样**：不写任何覆盖文件，driver 用它自己的
   常量。这条路径仍然是回归基准。
 
-`configs/priors_legacy.yaml` 里的 18 个先验值与 driver 源码中的常量由
+`priors_legacy.yaml` 里的 18 个先验值与 driver 源码中的常量由
 `tests/test_legacy_config.py` 逐值比对，改了一处而没改另一处会让测试失败。
 
 ## 4. 速度：exact S21 引擎（默认已换，结果不变）
@@ -254,17 +256,17 @@ cosmoebl legacy-fit --config configs/legacy_fit.yaml --visualize --out results/m
 cosmoebl legacy-fit --profile quick --nm-runs 1 --processes 1 --out results/FL16Y_J0159_quick
 ```
 
-在本机单核跑完是 **9 分 20 秒**（默认 quick 网格、默认 packaged 引擎、20 个产出文件齐全）：
+在本机单核跑完是 **9 分 20 秒**（默认 quick 网格、默认 packaged 引擎、19 个产出文件齐全）：
 
-| 阶段 | 本次 | 作者上次那轮（不同机器，仅供对照） |
+| 阶段 | 本次 | 原脚本（另一台机器，仅供对照） |
 |---|---|---|
 | Nelder–Mead prefit ×1 | 约 3 min | — |
 | 38 个 walker 初始化 | 45.5 s | — |
 | burn-in 2 步 | 1 min 31 s | 42 min 41 s |
 | production 4 步 | 2 min 56 s | 41 min 41 s |
-| 全程 | **9 min 20 s** | 3–4 h（作者提供） |
+| 全程 | **9 min 20 s** | 3–4 h |
 
-⚠️ 右列是作者自己机器上的数字，机器不同，不能当成干净的加速比——**干净的同机对照是上面
+⚠️ 右列是另一台机器上的数字，不能当成干净的加速比——**干净的同机对照是上面
 那张表：97 s 对 2151 s**。放在这里只是说明「一个源要跑三四个小时」这件事本身已经不成立了。
 
 默认已经是包内实现。要用原脚本那条路核对：
@@ -274,7 +276,7 @@ opacity:
   engine: legacy      # packaged（默认）| legacy
 ```
 
-这条设置也能一并影响并行：**上次那轮 quick 是 `--processes 1` 跑的**。walker 初始化
+上表两列都是 `--processes 1` 跑的。walker 初始化
 和 MCMC 共用一个进程池，emcee 的 stretch move 每步把 walkers 分两半更新，所以并行度
 上限是 walkers 的一半——38 walkers 最多用 19 个进程，64 walkers 最多 32 个。机器核多
 的话，把 `sampler.walkers` 提上去才能再吃满（配置文件里现在可以改）。
@@ -287,7 +289,6 @@ opacity:
 FL16Y J0159.5+1046_joint_quick_results.txt
 FL16Y J0159.5+1046_joint_quick_chain.csv
 FL16Y J0159.5+1046_joint_quick_fit_parameter_summary.csv
-FL16Y J0159.5+1046_joint_quick_parameter_summary.csv
 FL16Y J0159.5+1046_joint_quick_chi2_contributions.csv
 FL16Y J0159.5+1046_joint_quick_joint_fit_statistics.csv
 FL16Y J0159.5+1046_joint_quick_sed_fit_statistics.csv

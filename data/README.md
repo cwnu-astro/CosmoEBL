@@ -119,8 +119,8 @@ cosmoebl fetch-data --only Pantheon+SH0ES.dat data_MM20.dat
 | `Pantheon+SH0ES_STAT+SYS.cov` | same directory | fetched, verified |
 | `HzTable_MM_BC03.dat` | `gitlab.com/mmoresco/CCcovariance`, `data/` | fetched, verified |
 | `data_MM20.dat` | same directory | fetched, verified |
-| `Hz_data_32points.xlsx` | none — a compilation assembled for the original analysis | obtain from the authors |
-| `quasar_lusso2020_real.csv` | none — a column-selected export of VizieR `J/A+A/642/A150` | obtain from the authors, or rebuild from VizieR |
+| `Hz_data_32points.xlsx` | none — a compilation assembled for the original analysis | in the bundled archive |
+| `quasar_lusso2020_real.csv` | none — a column-selected export of VizieR `J/A+A/642/A150` | in the bundled archive |
 
 The URLs and checksums live in `cosmoebl.io.fetch.CATALOGUES`; `raw.sha256` is
 the `sha256sum`-compatible export of that list and a test keeps the two in
@@ -140,7 +140,7 @@ repository. Two single sources are kept as fixtures: `legacy/example_sed/`, and
 `examples/FL16Y_J0159/` for the `legacy-fit` regression. The latter CSV and
 the prior file live in `src/cosmoebl/data/defaults/`. These files ship unchanged
 with source and wheel installations, so `legacy-fit` does not require a separate
-`configs/priors_legacy.yaml`. Set per-run overrides in the run YAML's `parameters`.
+priors file. Set per-run overrides in the run YAML's `parameters`.
 
 One thing to fix during the port: the legacy loader decides whether a row is a
 measurement by testing `err_flux > 0`, ignoring the `is_upper` column that the
