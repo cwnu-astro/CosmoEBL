@@ -41,6 +41,20 @@ python -m pytest tests -q                  # ~4 min; needs data/raw and legacy/
 CI runs all of these on Linux and Windows for every supported Python, plus a
 job that installs exactly the minimum versions declared in `pyproject.toml`.
 
+`main` takes changes only through a pull request; a direct push is refused.
+From a branch, or from a fork if you have no write access:
+
+```bash
+git switch -c my-change
+git push -u origin my-change
+```
+
+Then open the pull request on GitHub. It can be merged (squash or rebase) once
+the CI checks pass, and every merge to `main` publishes the website.
+
+`README.md` is English and `README.zh-CN.md` is the same document in Chinese;
+please change both together, or say in the pull request that one still needs it.
+
 ## What a change needs
 
 **A reason in the commit message.** Every commit in this repository says why,
