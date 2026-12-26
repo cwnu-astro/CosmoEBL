@@ -20,7 +20,7 @@ Search Firmamento by source name, object name, or coordinates (right ascension a
 
 The original multiwavelength SED data for FL16Y J0000.0+3145 are available in <a href="/downloads/sed-preparation/_5352768007_Sed.csv" download="_5352768007_Sed.csv"><code>_5352768007_Sed.csv</code></a> and are processed as follows.
 
-**1. Check and classify.** Standardise the column names and keep only records with finite, positive frequency and flux values. Treat records marked `UL` as upper limits and all others as measurements.
+**1. Check and classify.** Standardise the column names and keep only records with finite, positive frequency and flux values. Treat records marked `UL` as upper limits, likewise if `err_flux` ≤ 0 or `is_upper` is True; others as measurements.
 
 **2. Filter by energy and year.** Calculate the photon energy using $E=h\nu$, where $h=4.135667696\times10^{-15}\,\mathrm{eV\,s}$. For $E\ge100\,\mathrm{MeV}$, keep only the records with the most recent reference year among those at the same frequency. For $E<100\,\mathrm{MeV}$, keep records from all years. Do not combine records at different frequencies, even if the frequencies are close.
 

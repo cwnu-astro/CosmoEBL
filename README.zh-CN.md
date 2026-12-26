@@ -207,7 +207,7 @@ print(result.fit_csv, result.detections, result.upper_limits)
 
 ## 复现参考拟合
 
-仓库自带校验过的 H(z)、Pantheon+ 和类星体原始星表、原始代码的 18 个参数先验、移植过来的
+仓库自带校验过的 H(z)、Pantheon+ 和类星体原始星表、18 个参数的先验、移植过来的
 三轮 Nelder–Mead 预拟合与游走者初始化，以及一条可与 `FL16Y J0159.5+1046` 参考输出逐项
 对照的命令：
 

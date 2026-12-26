@@ -283,8 +283,7 @@ def run_fl16y_legacy_fit(
         env["MPLBACKEND"] = "Agg"
 
     # Only a run configured from a file gets an override document; without one
-    # the driver keeps every constant written in it, which is what makes a
-    # default `cosmoebl legacy-fit` the regression baseline.
+    # the driver keeps every constant written in it.
     configuration_path: Path | None = None
     if configuration.from_file:
         configuration_path = configuration.write_overrides(out / "legacy_fit_overrides.json")

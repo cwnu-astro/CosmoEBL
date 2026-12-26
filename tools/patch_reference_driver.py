@@ -16,7 +16,7 @@ Every anchor must match exactly once. A newer script that moved one of them
 fails loudly here instead of being patched in the wrong place, and the message
 says which anchor and how many times it matched. Running it twice is a no-op.
 
-The five changes, and why each is where it is:
+The six changes, and why each is where it is:
 
 1. The override loader and two apply points. `legacy-fit --config` resolves a
    YAML file into a JSON document and names it in COSMOEBL_LEGACY_OVERRIDES;
@@ -44,6 +44,10 @@ The five changes, and why each is where it is:
    coordinates, plus reset, save, and save-and-start buttons. The original fit
    and close buttons remain unchanged. The packaged presentation helper handles
    responsive layout and the plotting-only intrinsic/attenuated comparison.
+
+6. Three upper prior bounds: s 4 -> 5, delta_D 70 -> 80, log10_R 19 -> 20. The
+   driver uses its own constants when `legacy-fit` runs without `--config`, so
+   they have to move together with the packaged `priors_legacy.yaml`.
 
 None of it changes a physical or numerical formula, and
 `s21_page_tau_exact_core.py` is not touched at all.
@@ -2356,6 +2360,14 @@ EDITS += [
 ]
 
 
+# The three upper bounds the packaged priors_legacy.yaml has.
+EDITS += [
+    ('    "s": (1.0, 4.0),\n', '    "s": (1.0, 5.0),\n', 1),
+    ('    "delta_D": (5.0, 70.0),\n', '    "delta_D": (5.0, 80.0),\n', 1),
+    ('    "log10_R": (14.0, 19.0),\n', '    "log10_R": (14.0, 20.0),\n', 1),
+]
+
+
 def apply_patches(text: str) -> str:
     for anchor, replacement, expected in EDITS:
         found = text.count(anchor)
@@ -2403,13 +2415,16 @@ def main(argv: list[str] | None = None) -> int:
                     ("responsive GUI view", "view = _style_prefit_window("),
                     ("background GUI preview", "preview = _LatestPreview("),
                     ("LPPL index s", '"s": r"$s$"'),
+                    ("upper bound of s", '"s": (1.0, 5.0),'),
+                    ("upper bound of delta_D", '"delta_D": (5.0, 80.0),'),
+                    ("upper bound of log10_R", '"log10_R": (14.0, 20.0),'),
                 )
                 if needle not in text
             ]
             if missing:
                 print("  incomplete, missing: " + ", ".join(missing))
                 return 1
-            print("  all five changes present")
+            print("  all six changes present")
         return 0 if patched else 1
 
     if patched:

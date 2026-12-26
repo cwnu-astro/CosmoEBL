@@ -10,7 +10,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   its 19 CSV/PNG/PDF/TXT products, so a port can be compared against them file
   by file. Brought over from Yunchuan Xiang's working copy, together with the
   ported legacy parameter geometry and Nelder--Mead prefit
-  (`cosmoebl.legacy_compat`), the exact 18 priors in the packaged
+  (`cosmoebl.legacy_compat`), the 18 priors in the packaged
   `priors_legacy.yaml`, and `legacy_quick` / `legacy_science` sampling
   profiles carrying the reference thinning.
 - `cosmoebl legacy-fit --config` -- one YAML file holding every setting a run
@@ -156,9 +156,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   that nothing read are gone.
 - `cosmoebl fit` blamed "the starting point or the priors" for a redshift that
   is not positive or lies beyond the S21 table.
-- The website's `legacy_fit.yaml` and the example on the Quick Start page still
-  had 19 as the upper bound of `log10_R`, where `configs/legacy_fit.yaml` has
-  20. They agree again and a test compares them.
+- One set of prior ranges everywhere. The upper bounds are now 5 for `s`, 80 for
+  `delta_D`, 20 for `log10_R` and 4 for `log10_gamma_min` in the built-in
+  defaults, `configs/`, the website and the PDF manuals; they were 4, 70, 19 and
+  3.5 in some or all of them. A run that relied on a default range gives
+  different numbers; write the old range in the configuration to repeat one.
+- The SED preparation page and the PDF manuals say that a record with a
+  non-positive error or a true `is_upper` is an upper limit too, not only one
+  marked `UL`.
 - The online calculator no longer downloads the 10 MB of catalogues it never
   reads.
 - An error in the input prints one line instead of a traceback;

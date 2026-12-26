@@ -15,8 +15,9 @@ driver its settings two ways:
   file that the driver applies at two points in its configuration block.
 
 Without ``--config`` no override file is written or passed, so a plain
-``cosmoebl legacy-fit`` runs the same constants it always did. That is
-what keeps its output usable as the regression target.
+``cosmoebl legacy-fit`` runs the constants written in the driver. They are
+the original script's, except for the upper prior bounds of ``s``,
+``delta_D`` and ``log10_R``.
 
 Defaults come from two places that already exist, never from a second copy of
 the numbers: the 18 priors from the packaged ``priors_legacy.yaml``, and the

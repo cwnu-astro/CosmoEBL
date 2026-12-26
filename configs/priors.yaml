@@ -1,6 +1,6 @@
 # Default priors for the general inference API.
-# Values retained from the original general-inference configuration.
-# legacy-fit uses its separate packaged priors in cosmoebl/data/defaults/.
+# The ranges are the same as legacy-fit's packaged priors in
+# src/cosmoebl/data/defaults/priors_legacy.yaml; a test compares the two files.
 
 cosmology:
   t0:
@@ -74,7 +74,7 @@ ssc:
     init: 2.558
     prior:
     - 1.0
-    - 4.0
+    - 5.0
   r:
     label: high-energy curvature
     init: 0.645
@@ -92,7 +92,7 @@ ssc:
     init: 1.631
     prior:
     - 0.0
-    - 3.5
+    - 4.0
   log10_gamma_max:
     label: maximum Lorentz factor
     init: 7.295
@@ -104,7 +104,7 @@ ssc:
     init: 29.005
     prior:
     - 5.0
-    - 70.0
+    - 80.0
   log10_B:
     label: magnetic field
     unit: G
@@ -118,7 +118,7 @@ ssc:
     init: 16.7
     prior:
     - 14.0
-    - 19.0
+    - 20.0
 ebl:
   delta_comp:
     label: S21 completeness residual amplitude
