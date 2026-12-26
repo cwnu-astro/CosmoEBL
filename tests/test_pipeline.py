@@ -109,7 +109,7 @@ def test_an_impossible_redshift_is_named_as_the_problem(tmp_path, redshift):
 
 def test_a_source_beyond_the_s21_table_is_named_as_the_problem(tmp_path):
     """It used to surface as "the starting point or the priors are wrong"."""
-    pytest.importorskip("pandas")
+    pytest.importorskip("agnpy")
     configuration = load_configuration(REPO_ROOT / "configs" / "scheme_a.yaml")
     with pytest.raises(ValueError, match="table's range"):
         fit_source(

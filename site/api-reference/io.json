@@ -238,6 +238,25 @@
       "en": "Collect and save the run environment and input-data provenance."
     }
   },
+  "cosmoebl.io.provenance.file_checksums": {
+    "summary": {
+      "zh": "计算每个输入文件的 SHA-256。",
+      "en": "Compute the SHA-256 of each input file."
+    },
+    "parameters": {
+      "paths": {
+        "zh": "名称与输入文件路径；本次运行未用到的输入传 None。",
+        "en": "Names and input-file paths; None for an input the run did not use.",
+        "unit": "—"
+      }
+    },
+    "returns": {
+      "name": "checksums",
+      "zh": "以名称为键的 SHA-256 十六进制串，不含值为 None 的输入。",
+      "en": "SHA-256 hex digests by name, without the inputs passed as None.",
+      "unit": "—"
+    }
+  },
   "cosmoebl.io.provenance.run_provenance": {
     "summary": {
       "zh": "收集软件版本、运行环境和附加元数据。",
