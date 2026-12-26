@@ -1,8 +1,9 @@
-# Exact prior and walker-initialisation values used by
-# legacy/PAge_SED_EBL_visualization_on.py for the 18-parameter FL16Y run.
+# Prior and walker-initialisation values of legacy-fit's 18 parameters.
 #
-# This file is intentionally separate from configs/priors.yaml.  It is the
-# compatibility source of truth for regression against the legacy pipeline.
+# They are those of legacy/PAge_SED_EBL_visualization_on.py except for three
+# upper bounds, raised on 2026-12-26: s from 4 to 5, delta_D from 70 to 80 and
+# log10_R from 19 to 20.  configs/priors.yaml has the same ranges; a test
+# compares the two files, and this one against the packaged driver.
 
 cosmology:
   t0:
@@ -64,7 +65,7 @@ ssc:
   s:
     label: "low-energy electron spectral index"
     init: 2.558
-    prior: [1.0, 4.0]
+    prior: [1.0, 5.0]
   r:
     label: "high-energy curvature"
     init: 0.645
@@ -84,7 +85,7 @@ ssc:
   delta_D:
     label: "Doppler factor"
     init: 29.005
-    prior: [5.0, 70.0]
+    prior: [5.0, 80.0]
   log10_B:
     label: "magnetic field"
     unit: "G"
@@ -94,7 +95,7 @@ ssc:
     label: "emission region radius"
     unit: "cm"
     init: 16.7
-    prior: [14.0, 19.0]
+    prior: [14.0, 20.0]
 
 ebl:
   delta_comp:

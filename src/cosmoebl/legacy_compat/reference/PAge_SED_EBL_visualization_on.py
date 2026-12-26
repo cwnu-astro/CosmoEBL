@@ -2706,14 +2706,14 @@ SED_PRIOR_RANGES = {
     # Keep exactly synchronized with solution3_multithreaded.py.
     # Expanded SSC MCMC prior ranges.
     "log10_k": (-14.0, 4.0),
-    "s": (1.0, 4.0),
+    "s": (1.0, 5.0),
     "r": (0.01, 2.0),
     "log10_gamma_0": (2.0, 7.0),
     "log10_gamma_min": (0.0, 4.0),
     "log10_gamma_max": (4.0, 8.5),
-    "delta_D": (5.0, 70.0),
+    "delta_D": (5.0, 80.0),
     "log10_B": (-4.0, 1.0),
-    "log10_R": (14.0, 19.0),
+    "log10_R": (14.0, 20.0),
 }
 
 SED_LOWER = np.array([SED_PRIOR_RANGES[name][0] for name in SED_PARAM_NAMES], dtype=float)

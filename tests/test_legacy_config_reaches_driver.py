@@ -126,7 +126,7 @@ def test_the_unconfigured_block_is_the_reference_defaults(defaults):
     assert defaults["SOURCE_NAME"] == "FL16Y J0159.5+1046"
     assert defaults["REDSHIFT"] == pytest.approx(1.6772)
     assert defaults["COSMO_QSO_PRIOR_RANGES"]["H0"] == (50.0, 90.0)
-    assert defaults["SED_PRIOR_RANGES"]["delta_D"] == (5.0, 70.0)
+    assert defaults["SED_PRIOR_RANGES"]["delta_D"] == (5.0, 80.0)
     assert defaults["COMPLETENESS_DELTA_BOUNDS"] == (-0.9, 0.9)
     assert defaults["NDIM_JOINT"] == 18
     assert list(defaults["JOINT_PARAM_NAMES"]) == list(LEGACY_PARAMETER_NAMES)

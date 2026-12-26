@@ -210,7 +210,7 @@ as the regression baseline.
 ## Reproducing the reference fit
 
 The repository includes the verified raw H(z)/Pantheon+/quasar catalogues,
-the exact 18-parameter legacy priors, the ported three-pass Nelder–Mead prefit
+the priors of the 18 parameters, the ported three-pass Nelder–Mead prefit
 and walker initialisation, plus a golden-output compatibility command for
 `FL16Y J0159.5+1046`:
 

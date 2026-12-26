@@ -28,6 +28,7 @@ keywords = [
 # README.md for why that is the convention in this field.
 authors = [
     { name = "Yunchuan Xiang", email = "xiangyunchuan@cwnu.edu.cn" },
+    { name = "Hao Chen" },
 ]
 maintainers = [
     { name = "CWNU Astronomy Group", email = "xiangyunchuan@cwnu.edu.cn" },

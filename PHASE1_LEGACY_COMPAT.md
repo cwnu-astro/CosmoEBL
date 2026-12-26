@@ -3,7 +3,7 @@
 本阶段把 `PAge_SED_EBL_visualization_on.py` 的第一批关键运行能力接入 CosmoEBL：
 
 - 六个 H(z) / Pantheon+ / QSO 原始数据文件随软件包发布（`src/cosmoebl/data/catalogues.zip`），并与 `data/raw.sha256` 全部校验一致；
-- `src/cosmoebl/data/defaults/priors_legacy.yaml` 保存原脚本实际使用的 18 参数 prior（特别是 `log10_gamma_min: [0, 4]`）；
+- `src/cosmoebl/data/defaults/priors_legacy.yaml` 保存 18 个参数的 prior 与初值，与原脚本一致，只有三个上限在 2026-12-26 放宽：`s` 4→5、`delta_D` 70→80、`log10_R` 19→20；
 - `cosmoebl.legacy_compat.parameters` 原生实现 legacy gamma 顺序约束、`repair_joint_theta` 和 walker 初始化；
 - `cosmoebl.legacy_compat.prefit` 原生实现三轮、单位立方参数化的 SED-only Nelder–Mead prefit；
 - `configs/legacy_joint.yaml` 把 8 个 PAge/SN/QSO 参数 + 9 个 SSC 参数 + `delta_comp` 固定为原脚本的 18 维顺序；
@@ -80,8 +80,8 @@ cosmoebl legacy-fit --config configs/legacy_fit.yaml --out results/my_run
 ```
 
 `configs/legacy_fit.yaml` 是交互示例，列出了各项设置，其中几项与默认值不同：打开调参窗口、
-跳过自动预拟合（`prefit.runs: 0`）、不写附加文件、`log10_R` 的先验上限为 20。完整的默认值用
-`cosmoebl legacy-fit --print-config` 查看，不带 `--config` 运行就等于原来的参考设置。
+跳过自动预拟合（`prefit.runs: 0`）、不写附加文件。完整的默认值用
+`cosmoebl legacy-fit --print-config` 查看，不带 `--config` 运行就采用这组默认值。
 **没有写的键一律采用默认值**，所以真正要改什么就只留什么。例如只想放宽 H0
 的先验、把 Nelder–Mead 只跑一轮：
 
@@ -204,8 +204,8 @@ cosmoebl legacy-fit --config configs/legacy_fit.yaml --visualize --out results/m
 - **`parameters` 里三个字段可以只给一个**。只给 `prior` 时，SSC 那 9 个参数的
   `scatter` 会按新范围重新推导（沿用原脚本 `1e-4 × 范围` 的规则），不会出现范围
   放宽了而 walker 仍挤在旧的小球里的情况。
-- **不加 `--config` 时行为和以前完全一样**：不写任何覆盖文件，driver 用它自己的
-  常量。这条路径仍然是回归基准。
+- **不加 `--config` 时不写任何覆盖文件**，driver 用它自己的常量。要与原脚本或下文
+  2026-12-26 之前的数字逐项对照，请在配置里把上面三个先验上限写回原值。
 
 `priors_legacy.yaml` 里的 18 个先验值与 driver 源码中的常量由
 `tests/test_legacy_config.py` 逐值比对，改了一处而没改另一处会让测试失败。

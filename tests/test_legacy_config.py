@@ -20,6 +20,7 @@ import pytest
 
 pytest.importorskip("yaml")
 
+from cosmoebl.inference.priors import load_priors
 from cosmoebl.legacy_compat import (
     ACCURACY_PRESETS,
     LEGACY_PARAMETER_NAMES,
@@ -204,6 +205,16 @@ def test_shipped_priors_match_the_driver_parameter_tables():
     assert completeness.initial == constants["COMPLETENESS_DELTA_INIT"]
     assert (completeness.lower, completeness.upper) == tuple(constants["COMPLETENESS_DELTA_BOUNDS"])
     assert completeness.walker_scatter == constants["COMPLETENESS_DELTA_SCATTER"]
+
+
+def test_the_general_priors_have_the_same_ranges():
+    """`configs/priors.yaml` against the packaged `priors_legacy.yaml`."""
+    general, packaged = load_priors(), load_legacy_priors()
+    for name in LEGACY_PARAMETER_NAMES:
+        assert (general[name].lower, general[name].upper) == (
+            packaged[name].lower,
+            packaged[name].upper,
+        ), name
 
 
 def test_every_environment_variable_written_is_one_the_driver_reads():
