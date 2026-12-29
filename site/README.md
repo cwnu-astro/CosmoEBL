@@ -86,8 +86,8 @@ has one title, one description and one canonical URL; `hreflang` links only
 to translations that exist; Open Graph and Twitter tags point at the page's
 own image; JSON-LD describes the site (`WebSite`, `Organization`), the
 software on the home pages (`SoftwareApplication`, with the S21 paper under
-`citation`, schema.org's property for a work it cites, not a claim that the
-paper describes the software) or the page (`TechArticle` with git dates) elsewhere, plus
+`citation`, schema.org's property for a work it cites, and the paper that
+introduces the software under `subjectOf`) or the page (`TechArticle` with git dates) elsewhere, plus
 breadcrumbs, and the FAQ pages add `FAQPage` from their own headings.
 
 Pages that exist only as an English fallback under `/zh-cn/` are `noindex`

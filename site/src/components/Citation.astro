@@ -4,8 +4,8 @@
  * overview carries, or as a BibTeX entry.
  *
  * The BibTeX entry uses @article. Until the paper has a journal the reference
- * and entry retain "in preparation"; filling `journal` (and `doi`) updates
- * the publication details without touching a page.
+ * and entry give its arXiv number (or "in preparation" without one); filling
+ * `journal` (and `doi`) updates the publication details without touching a page.
  */
 import { Code } from '@astrojs/starlight/components';
 import { PAPER } from '../../project.mjs';
@@ -21,9 +21,11 @@ const authors = PAPER.authors.map((a) => `${a.family}, ${a.initials}`).join(', '
 const published = Boolean(PAPER.journal);
 const where = published
   ? [PAPER.journal, PAPER.volume, PAPER.page].filter(Boolean).join(', ')
-  : zh
-    ? '准备中'
-    : 'in preparation';
+  : PAPER.arxiv
+    ? null // the arXiv link below says where
+    : zh
+      ? '准备中'
+      : 'in preparation';
 const links: { label: string; href: string }[] = [];
 if (PAPER.doi) links.push({ label: `doi:${PAPER.doi}`, href: `https://doi.org/${PAPER.doi}` });
 if (PAPER.arxiv) links.push({ label: `arXiv:${PAPER.arxiv}`, href: `https://arxiv.org/abs/${PAPER.arxiv}` });
@@ -35,15 +37,17 @@ const bibtex = [
   `@article{${key},`,
   `  author  = {${bibAuthors}},`,
   `  title   = {{${PAPER.title.en}}},`,
-  ...(published
-    ? [
-        `  journal = {${PAPER.journal}},`,
-        PAPER.volume && `  volume  = {${PAPER.volume}},`,
-        PAPER.page && `  pages   = {${PAPER.page}},`,
-        PAPER.doi && `  doi     = {${PAPER.doi}},`,
-        PAPER.arxiv && `  eprint  = {${PAPER.arxiv}},`,
-      ].filter(Boolean)
-    : ['  note    = {in preparation},']),
+  ...[
+    published && `  journal = {${PAPER.journal}},`,
+    published && PAPER.volume && `  volume  = {${PAPER.volume}},`,
+    published && PAPER.page && `  pages   = {${PAPER.page}},`,
+    PAPER.doi && `  doi     = {${PAPER.doi}},`,
+    !published && PAPER.arxiv && '  journal = {arXiv e-prints},',
+    PAPER.arxiv && `  eprint  = {${PAPER.arxiv}},`,
+    PAPER.arxiv && '  archivePrefix = {arXiv},',
+    PAPER.arxiv && PAPER.arxivClass && `  primaryClass = {${PAPER.arxivClass}},`,
+    !published && !PAPER.arxiv && '  note    = {in preparation},',
+  ].filter(Boolean),
   `  year    = {${PAPER.year}}`,
   '}',
 ].join('\n');
@@ -54,11 +58,11 @@ const bibtex = [
     <p class="ce-cite">
       {zh ? '如在研究中使用 CosmoEBL，请引用：' : 'If you use CosmoEBL in your research, please cite '}
       <span class="ce-cite__ref">
-        {authors} {PAPER.year}, <cite>{PAPER.title.en}</cite>, {where}
+        {authors} {PAPER.year}, <cite>{PAPER.title.en}</cite>,{where && ` ${where}`}
       </span>
-      {links.map((link) => (
+      {links.map((link, index) => (
         <>
-          {' '}
+          {index === 0 ? ' ' : ', '}
           <a href={link.href}>{link.label}</a>
         </>
       ))}

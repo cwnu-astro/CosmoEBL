@@ -143,6 +143,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   whole catalogue, end to end from a scheme configuration. The batch summary
   counts parameter tables, not runs.
 
+- The paper that introduces CosmoEBL is on arXiv (2612.42633). The website, both
+  READMEs, `CITATION.cff` (`preferred-citation`), the package metadata and the
+  PDF manuals cite it, with its four authors, in place of "in preparation".
+
 ### Fixed
 - `cosmoebl tau` printed the opacity at the end of the grid as "tau(100 GeV)"
   when the grid did not reach 100 GeV. The summary now names the energy it

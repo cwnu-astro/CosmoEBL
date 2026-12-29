@@ -30,7 +30,7 @@ import { isHomeKey, ogImagePath, pageKey } from '../lib/page-key';
 import { existsInLocale, stripLocale } from '../../docs-index.mjs';
 import { datesForKey } from '../../git-dates.mjs';
 import { NAV } from '../../sections.mjs';
-import { REPO, REPO_IS_PUBLIC } from '../../project.mjs';
+import { PAPER, REPO, REPO_IS_PUBLIC } from '../../project.mjs';
 import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import displayFont from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2?url';
 
@@ -147,6 +147,19 @@ const software = {
   keywords:
     'extragalactic background light, gamma-ray absorption, optical depth, cosmology, blazar, PAge',
   inLanguage: contentLang,
+  // The paper that introduces the software.
+  ...(PAPER.arxiv || PAPER.doi
+    ? {
+        subjectOf: {
+          '@type': 'ScholarlyArticle',
+          headline: PAPER.title.en,
+          author: PAPER.authors.map((a) => ({ '@type': 'Person', name: `${a.given} ${a.family}` })),
+          datePublished: String(PAPER.year),
+          identifier: PAPER.doi ? `doi:${PAPER.doi}` : `arXiv:${PAPER.arxiv}`,
+          sameAs: PAPER.doi ? `https://doi.org/${PAPER.doi}` : `https://arxiv.org/abs/${PAPER.arxiv}`,
+        },
+      }
+    : {}),
   // The EBL model the package recomputes; cite it with the package.
   citation: {
     '@type': 'ScholarlyArticle',

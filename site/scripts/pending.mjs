@@ -16,7 +16,8 @@ if (!VIDEO) pending.push('the video introduction (VIDEO in project.mjs)');
 if (!TUTORIAL_VIDEO) pending.push('the usage tutorial video (TUTORIAL_VIDEO in project.mjs)');
 const empty = DATA_PRODUCTS.filter((product) => !product.title).map((product) => product.id);
 if (empty.length > 0) pending.push(`data products ${empty.join(', ')} (DATA_PRODUCTS in project.mjs)`);
-if (!PAPER.journal) pending.push('the published reference of the paper (PAPER in project.mjs): it reads "in preparation"');
+if (!PAPER.journal)
+  pending.push('the published reference of the paper (PAPER in project.mjs): it gives ' + (PAPER.arxiv ? `arXiv:${PAPER.arxiv}` : '"in preparation"'));
 if (!REPO_IS_PUBLIC) pending.push('no page links to the repository (REPO_IS_PUBLIC in project.mjs)');
 
 const record = existsSync(MANUAL_RECORD) ? JSON.parse(readFileSync(MANUAL_RECORD, 'utf8')) : null;
