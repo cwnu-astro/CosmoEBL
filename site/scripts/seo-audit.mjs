@@ -319,6 +319,17 @@ if (existsSync(path.join(DIST, 'robots.txt'))) {
   if (!/^Sitemap:\s*\S+/m.test(robots)) add('error', 'robots-no-sitemap', '/robots.txt');
 }
 
+// --- Markdown twins ------------------------------------------------------------
+// MDX that src/pages/[...slug].md.ts did not turn into text: a component whose
+// content is missing, an expression, an import. The API's twins are generated.
+for (const r of records.filter((r) => !/^\/(zh-cn\/)?api\//.test(r.route) && r.route !== '/404/')) {
+  const twin = path.join(DIST, `${r.route === '/' || r.route === '/zh-cn/' ? `${r.route}index` : r.route.slice(0, -1)}.md`);
+  if (!existsSync(twin)) continue; // reported above
+  const prose = readFileSync(twin, 'utf8').replace(/^\s*```[\s\S]*?^\s*```/gm, '');
+  const left = /^\s*(?:import\s.*['"].*|\{\/\*.*|<\/?[A-Z]\w*.*)$|\\\{#[^\n]*|>\{[^\n]*\}</m.exec(prose);
+  if (left) add('error', 'markdown-has-mdx', r.route, left[0].trim().slice(0, 80));
+}
+
 // --- report ------------------------------------------------------------------
 const indexable = records.filter((r) => !r.noindex && r.route !== '/404/');
 const zh = records.filter((r) => r.route.startsWith('/zh-cn/'));

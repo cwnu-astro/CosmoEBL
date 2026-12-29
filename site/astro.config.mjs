@@ -9,7 +9,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightLinksValidator from 'starlight-links-validator';
 import sitemap from '@astrojs/sitemap';
 import { NAV } from './sections.mjs';
-import { REPO, REPO_IS_PUBLIC } from './project.mjs';
+import { PAPER, REPO, REPO_IS_PUBLIC } from './project.mjs';
 import { isFallbackPath } from './docs-index.mjs';
 import { SITE_ROOT } from './project-root.mjs';
 import { datesForKey, keyForPath } from './git-dates.mjs';
@@ -214,8 +214,21 @@ export default defineConfig({
           projectName: 'CosmoEBL',
           description:
             'CosmoEBL (Python package `cosmoebl`) implements PAge or flat LambdaCDM + Syn + SSC + EBL: it constrains the selected expansion history with H(z), Pantheon+ supernova and quasar data, re-derives the Saldana-Lopez et al. (2021) extragalactic background light and the gamma-gamma optical depth tau(E, z) under that history, and fits the multiwavelength SEDs of BL Lac objects by joint-likelihood MCMC.',
-          details:
+          details: [
             'Core engine (cosmology, EBL, opacity) depends on numpy and scipy only. Optional layers: one-zone synchrotron/SSC blazar forward model (agnpy), likelihoods for H(z), supernova, quasar and SED data, and an emcee sampler behind a convergence gate. Python >= 3.11, BSD-3-Clause. Developed at the School of Physics and Astronomy, China West Normal University.',
+            PAPER.arxiv &&
+              `To cite CosmoEBL: ${PAPER.authors.map((a) => `${a.family}, ${a.initials}`).join(', ')} ${PAPER.year}, "${PAPER.title.en}", [arXiv:${PAPER.arxiv}](https://arxiv.org/abs/${PAPER.arxiv}).`,
+            // Each page as Markdown (src/pages/[...slug].md.ts); the API tree has its own llms.txt, below.
+            [
+              'Pages, as Markdown:',
+              '',
+              ...NAV.filter((item) => item.id !== 'api').map(
+                (item) => `- [${item.label.en}](${site}${base}/${item.link === '/' ? 'index' : item.link.slice(1, -1)}.md)`,
+              ),
+            ].join('\n'),
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
           optionalLinks: [
             {
               label: 'API reference',
