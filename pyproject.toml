@@ -93,6 +93,7 @@ Homepage = "https://github.com/cwnu-astro/CosmoEBL"
 Repository = "https://github.com/cwnu-astro/CosmoEBL"
 Issues = "https://github.com/cwnu-astro/CosmoEBL/issues"
 Documentation = "https://cwnu-astro.github.io/CosmoEBL/"
+Paper = "https://arxiv.org/abs/2612.42633"
 
 [project.scripts]
 cosmoebl = "cosmoebl.pipeline.cli:main"

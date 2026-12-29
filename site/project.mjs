@@ -1,7 +1,7 @@
 // Everything the authors supply, in one place.
 //
-// The site is built before some of its content exists: the paper is not yet
-// published, the video and the data products are still being prepared. Each
+// The site is built before some of its content exists: the paper is on
+// arXiv but not in a journal yet, the video and the data products are still being prepared. Each
 // of those is a slot here. While a slot is empty its page says "in preparation"
 // or, for the videos, shows nothing; filling the slot is the only edit
 // needed, and `npm run build` lists the slots still empty at the end of every
@@ -22,9 +22,10 @@ export const REPO_IS_PUBLIC = true;
 
 /**
  * The paper that introduces the method, and the reference every user of the
- * software is asked to cite. While it is unpublished the citation reads
- * "in preparation" and the BibTeX entry uses @article; fill `journal`,
- * `volume`, `page`, `doi` (and `arxiv`, `ads` if there are any) once it is.
+ * software is asked to cite. Until it has a journal the citation and the BibTeX
+ * entry give the arXiv number; fill `journal`, `volume`, `page`, `doi` (and `ads`)
+ * once it is published. The same number is in `CITATION.cff`, both READMEs,
+ * `pyproject.toml` and the PDF manuals.
  *
  * Citation titles are maintained here so the reference and BibTeX stay in sync.
  */
@@ -34,7 +35,7 @@ export const REPO_IS_PUBLIC = true;
  *   year: number,
  *   title: { en: string, 'zh-CN': string },
  *   journal: string | null, volume: string | null, page: string | null,
- *   doi: string | null, arxiv: string | null, ads: string | null,
+ *   doi: string | null, arxiv: string | null, arxivClass: string | null, ads: string | null,
  * }} Paper
  * @type {Paper}
  */
@@ -56,8 +57,9 @@ export const PAPER = {
   page: null,
   /** e.g. '10.3847/xxxx' (no https://doi.org/ prefix) */
   doi: null,
-  /** e.g. '2611.01234' */
-  arxiv: null,
+  /** e.g. '2611.01234', and its primary category */
+  arxiv: '2612.42633',
+  arxivClass: 'astro-ph.HE',
   /** e.g. '2026ApJ...999....1X' */
   ads: null,
 };

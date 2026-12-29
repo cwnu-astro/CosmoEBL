@@ -492,3 +492,13 @@ def test_sed_lab_metric_boundaries(monkeypatch):
         values.pop()
     result = evaluate()
     assert result["metrics"]["highEnergyChiSquare"] is None  # displayed as N/A
+
+
+def test_every_citation_gives_the_same_arxiv_number() -> None:
+    """`PAPER` in `project.mjs` and the copies outside the site name one preprint."""
+    project = (REPO_ROOT / "site" / "project.mjs").read_text(encoding="utf-8")
+    match = re.search(r"^  arxiv: '(\d{4}\.\d{5})',$", project, re.M)
+    assert match is not None
+    for name in ("CITATION.cff", "README.md", "README.zh-CN.md", "pyproject.toml"):
+        text = (REPO_ROOT / name).read_text(encoding="utf-8")
+        assert set(re.findall(r"arxiv\.org/abs/(\d{4}\.\d{5})", text)) == {match[1]}, name

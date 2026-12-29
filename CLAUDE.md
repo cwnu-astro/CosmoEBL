@@ -13,11 +13,11 @@ uses lowercase.
 
 Read [`docs/architecture.md`](docs/architecture.md) before changing structure.
 
-**Results belong to the paper.** The paper that introduces CosmoEBL is not
-published yet. Until it is, the data products its author supplies are the only
-place its results appear: nothing else states or discusses them, whether a page,
-a docstring (they become the API pages), a comment, a test or a commit message.
-Goals and method are public: the site names
+**Results belong to the paper.** The paper that introduces CosmoEBL is on
+arXiv (2612.42633) but not in a journal yet. The paper and the data products its
+author supplies are the only places its results appear: nothing else states or
+discusses them, whether a page, a docstring (they become the API pages), a
+comment, a test or a commit message. Goals and method are public: the site names
 the paper as the reference to cite (`PAPER` in `site/project.mjs`), draws its
 technical roadmap (Fig. 4) and states its science goals. Engineering facts about
 the code are public too: say "the research code's quick-test settings", not "the

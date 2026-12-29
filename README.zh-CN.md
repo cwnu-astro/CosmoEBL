@@ -12,6 +12,7 @@
 [在线计算器](https://cwnu-astro.github.io/CosmoEBL/zh-cn/demo/) ·
 [API 参考](https://cwnu-astro.github.io/CosmoEBL/zh-cn/api/cosmoebl/)
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.42633-b31b1b.svg)](https://arxiv.org/abs/2612.42633)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 ![Status](https://img.shields.io/badge/status-pre--release-orange.svg)
@@ -301,9 +302,14 @@ BSD 3-Clause，见 [LICENSE](LICENSE)。
 
 ## 引用
 
-介绍 CosmoEBL 的论文正在准备中，引用格式见[官网](https://cwnu-astro.github.io/CosmoEBL/zh-cn/#citation)。
-`CITATION.cff` 描述的是软件本身（GitHub 页面上的 *Cite this repository*）。论文发表后，请引用
-论文，不要引用本仓库。
+使用 CosmoEBL 时，请引用介绍它的论文：
+
+> Xiang, Y., Li, H., Chen, H., Zhang, N. 2026, *CosmoEBL: Self-Consistent Joint
+> Modeling of Cosmological Distances, BL Lac SEDs, and EBL Absorption*,
+> [arXiv:2612.42633](https://arxiv.org/abs/2612.42633)
+
+BibTeX 条目见[官网](https://cwnu-astro.github.io/CosmoEBL/zh-cn/#citation)；GitHub 页面上的
+*Cite this repository* 给出的也是这篇论文（来自 `CITATION.cff`）。
 
 **使用 cosmoebl 时，也请引用它所依据的工作。** 这不是客套：每一条都是原作者公开提出的引用
 要求，他们的工作就在本软件算出的每个数字里。完整条目见 `CITATION.cff` 和 `NOTICE`。

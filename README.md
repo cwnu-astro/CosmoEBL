@@ -12,6 +12,7 @@
 [Online calculator](https://cwnu-astro.github.io/CosmoEBL/demo/) ·
 [API reference](https://cwnu-astro.github.io/CosmoEBL/api/cosmoebl/)
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.42633-b31b1b.svg)](https://arxiv.org/abs/2612.42633)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 ![Status](https://img.shields.io/badge/status-pre--release-orange.svg)
@@ -330,10 +331,15 @@ BSD 3-Clause. See [LICENSE](LICENSE).
 
 ## Citing
 
-The paper that introduces CosmoEBL is in preparation; the reference to use is in
-the [documentation](https://cwnu-astro.github.io/CosmoEBL/#citation).
-`CITATION.cff` describes the software itself (*Cite this repository* on GitHub).
-Once the paper is published, cite it rather than this repository.
+If you use CosmoEBL, please cite the paper that introduces it:
+
+> Xiang, Y., Li, H., Chen, H., Zhang, N. 2026, *CosmoEBL: Self-Consistent Joint
+> Modeling of Cosmological Distances, BL Lac SEDs, and EBL Absorption*,
+> [arXiv:2612.42633](https://arxiv.org/abs/2612.42633)
+
+The BibTeX entry is in the
+[documentation](https://cwnu-astro.github.io/CosmoEBL/#citation), and *Cite this
+repository* on GitHub gives the same paper, from `CITATION.cff`.
 
 **Whatever you cite for cosmoebl, also cite what it stands on.** These are
 not courtesies; each is a published request by the people whose work is inside
