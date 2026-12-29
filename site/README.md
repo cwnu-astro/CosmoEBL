@@ -88,7 +88,8 @@ own image; JSON-LD describes the site (`WebSite`, `Organization`), the
 software on the home pages (`SoftwareApplication`, with the S21 paper under
 `citation`, schema.org's property for a work it cites, and the paper that
 introduces the software under `subjectOf`) or the page (`TechArticle` with git dates) elsewhere, plus
-breadcrumbs, and the FAQ pages add `FAQPage` from their own headings.
+breadcrumbs, a `Dataset` with every file on the data page (what Google Dataset
+Search lists), and the FAQ pages add `FAQPage` from their own headings.
 
 Pages that exist only as an English fallback under `/zh-cn/` are `noindex`
 and absent from the sitemap and from `hreflang`, so a search engine never
@@ -101,6 +102,8 @@ image, Markdown twin or sitemap entry points at something that was not built,
 when a link, image or script on any page does (or a link names an anchor its
 target does not have), when JSON-LD does not parse, or when a page has more or
 fewer than one `h1`.
+It also fails when a Markdown twin still holds MDX, that is when a component
+the page needs has no text form in `src/pages/[...slug].md.ts`.
 Length advice is a warning. The CI docs job runs it after every build.
 
 ## Hosting: GitHub Pages
@@ -154,9 +157,21 @@ address above for `npm run build` and `npm run preview`, which then answers at
 2. Set `Documentation` in the root `pyproject.toml` `[project.urls]` and the
    repository's website field to the same address.
 
-With or without one, submit `sitemap-index.xml` in Google Search Console and
-Bing Webmaster Tools once the site is up. Crawlers read `robots.txt` only at the
-root of a host, so under `/CosmoEBL/` nothing announces the sitemap to them.
+3. Add the new address in Google Search Console and submit its sitemap there.
+
+### Search engines
+
+Crawlers read `robots.txt` only at the root of a host, so under `/CosmoEBL/`
+nothing announces the sitemap to them and the engines are told directly:
+
+- **Google**: the address is a URL-prefix property in Search Console, where
+  `sitemap-index.xml` is submitted. `public/google7dbfd020b47d8784.html` proves
+  the ownership and has to stay.
+- **Bing and the other [IndexNow](https://www.indexnow.org/) engines**: after each
+  deploy the workflow announces the pages whose `lastmod` changed
+  (`scripts/indexnow.mjs`). A run started by hand (`gh workflow run ci.yml`)
+  announces them all. The key is the file `public/<32 hex digits>.txt`, public by
+  design.
 
 ## Structure
 

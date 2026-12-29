@@ -17,7 +17,8 @@
  *  - a `rel=alternate` pointer to the page's Markdown twin
  *    (src/pages/[...slug].md.ts; starlight-pydocs adds its own for API pages).
  *  - JSON-LD as one graph: the WebSite, the Organization, the software (home
- *    pages) or a TechArticle (everywhere else), and the breadcrumbs. The FAQ
+ *    pages) or a TechArticle (everywhere else), and the breadcrumbs. The data
+ *    page adds the Dataset that Google Dataset Search lists. The FAQ
  *    pages add FAQPage from their own headings (src/plugins/rehype-faq-schema.mjs).
  *  - published and modified dates from git (git-dates.mjs), on the article
  *    and as `article:*` Open Graph tags.
@@ -30,7 +31,7 @@ import { isHomeKey, ogImagePath, pageKey } from '../lib/page-key';
 import { existsInLocale, stripLocale } from '../../docs-index.mjs';
 import { datesForKey } from '../../git-dates.mjs';
 import { NAV } from '../../sections.mjs';
-import { PAPER, REPO, REPO_IS_PUBLIC } from '../../project.mjs';
+import { DATA_PRODUCTS, PAPER, REPO, REPO_IS_PUBLIC } from '../../project.mjs';
 import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import displayFont from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2?url';
 
@@ -124,6 +125,18 @@ const website = {
   publisher: { '@id': ids.organization },
   about: { '@id': ids.software },
 };
+// The paper that introduces the software and the data products.
+const paper =
+  PAPER.arxiv || PAPER.doi
+    ? {
+        '@type': 'ScholarlyArticle',
+        headline: PAPER.title.en,
+        author: PAPER.authors.map((a) => ({ '@type': 'Person', name: `${a.given} ${a.family}` })),
+        datePublished: String(PAPER.year),
+        identifier: PAPER.doi ? `doi:${PAPER.doi}` : `arXiv:${PAPER.arxiv}`,
+        sameAs: PAPER.doi ? `https://doi.org/${PAPER.doi}` : `https://arxiv.org/abs/${PAPER.arxiv}`,
+      }
+    : undefined;
 const software = {
   '@type': 'SoftwareApplication',
   '@id': ids.software,
@@ -147,19 +160,7 @@ const software = {
   keywords:
     'extragalactic background light, gamma-ray absorption, optical depth, cosmology, blazar, PAge',
   inLanguage: contentLang,
-  // The paper that introduces the software.
-  ...(PAPER.arxiv || PAPER.doi
-    ? {
-        subjectOf: {
-          '@type': 'ScholarlyArticle',
-          headline: PAPER.title.en,
-          author: PAPER.authors.map((a) => ({ '@type': 'Person', name: `${a.given} ${a.family}` })),
-          datePublished: String(PAPER.year),
-          identifier: PAPER.doi ? `doi:${PAPER.doi}` : `arXiv:${PAPER.arxiv}`,
-          sameAs: PAPER.doi ? `https://doi.org/${PAPER.doi}` : `https://arxiv.org/abs/${PAPER.arxiv}`,
-        },
-      }
-    : {}),
+  ...(paper ? { subjectOf: paper } : {}),
   // The EBL model the package recomputes; cite it with the package.
   citation: {
     '@type': 'ScholarlyArticle',
@@ -192,6 +193,34 @@ const article = {
   about: { '@id': ids.software },
 };
 
+// The data page's files as one Dataset, in the words of DATA_PRODUCTS.
+const inPageLanguage = (value: string | { en?: string; 'zh-CN'?: string } | null) =>
+  value === null || typeof value === 'string' ? value : (value[zh ? 'zh-CN' : 'en'] ?? value.en ?? null);
+const products = DATA_PRODUCTS.filter((product) => product.href);
+const MIME: Record<string, string> = {
+  XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ZIP: 'application/zip',
+  PDF: 'application/pdf',
+};
+const dataset = {
+  '@type': 'Dataset',
+  '@id': `${canonical.href}#dataset`,
+  name: zh ? 'CosmoEBL 数据产品' : 'CosmoEBL data products',
+  description: products.map((product) => inPageLanguage(product.description)).join(zh ? '' : ' '),
+  url: canonical.href,
+  inLanguage: contentLang,
+  isAccessibleForFree: true,
+  creator: { '@id': ids.organization },
+  ...(paper ? { citation: paper } : {}),
+  distribution: products.map((product) => ({
+    '@type': 'DataDownload',
+    name: inPageLanguage(product.title),
+    description: inPageLanguage(product.description),
+    encodingFormat: MIME[product.format ?? ''] ?? product.format,
+    contentUrl: publicUrl(product.href ?? '').href,
+  })),
+};
+
 // Breadcrumbs from the URL segments, named as the navigation names them and
 // pointing at pages that exist: the generated API tree starts at
 // /api/cosmoebl/, so those two segments are one crumb.
@@ -221,7 +250,11 @@ const breadcrumbs =
     : undefined;
 
 // The 404 page is not an article about anything; it carries the site entities only.
-const pageEntities = is404 ? [] : isHome ? [author, software] : [article, ...(breadcrumbs ? [breadcrumbs] : [])];
+const pageEntities = is404
+  ? []
+  : isHome
+    ? [author, software]
+    : [article, ...(baseKey === 'data' ? [dataset] : []), ...(breadcrumbs ? [breadcrumbs] : [])];
 const jsonLd = { '@context': 'https://schema.org', '@graph': [website, organization, ...pageEntities] };
 ---
 

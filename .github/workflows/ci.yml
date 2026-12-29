@@ -83,6 +83,8 @@ jobs:
     # fails here. On main, the deploy job below publishes exactly this build.
     name: docs
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changed.outputs.pages }}
     env:
       # The site's public address; its path is where every page is served from.
       SITE_URL: https://cwnu-astro.github.io/CosmoEBL/
@@ -130,6 +132,8 @@ jobs:
           test -f dist/downloads/CosmoEBL-User-Manual-zh.pdf
           test -f dist/downloads/cosmoebl-roadmap-fig4.pdf
           test -f dist/robots.txt
+          # Proof of ownership for Google Search Console: removing it loses the access.
+          test -f dist/google7dbfd020b47d8784.html
           test -f dist/sitemap-index.xml
           test -f dist/llms.txt
           test -f dist/llms-full.txt
@@ -163,6 +167,16 @@ jobs:
           # The print views the PDF manual is made from (scripts/manual-pdf.mjs).
           test ! -e dist/print
           test ! -e dist/zh-cn/print
+      # Before the deploy, while the sitemap that is online is the previous one.
+      # A search engine that cannot be told is no reason to hold back the site.
+      - name: List the pages to announce to search engines
+        id: changed
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        continue-on-error: true
+        working-directory: site
+        run: |
+          pages="$(node scripts/indexnow.mjs ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }})"
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
       - name: Hand the build to the deploy job
         if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@v5
@@ -189,3 +203,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Bing and the other IndexNow engines; Google does not take part and reads
+      # the sitemap submitted in Search Console (site/README.md, "Search engines").
+      - name: Announce the changed pages (IndexNow)
+        if: needs.docs.outputs.changed != ''
+        continue-on-error: true
+        env:
+          PAGES: ${{ needs.docs.outputs.changed }}
+        run: |
+          curl --silent --show-error --fail-with-body --max-time 60 --retry 3 \
+            --write-out 'HTTP %{http_code}\n' \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data "$PAGES" https://api.indexnow.org/indexnow
