@@ -109,7 +109,6 @@ Source_Name                         -                  Source name in FL16Y
 ASSOC1                              -                  Name of the associated object
 Best_Redshift                       -                  Adopted redshift
 Best_Catalog_Reference_Code         -                  Reference or catalog identifier for the adopted redshift
-Redshift_Source_Database            -                  Database or platform providing the redshift
 
 ==============================================================================
 Keywords of Fit_Comparison_above_10GeV.xlsx
