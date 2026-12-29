@@ -104,8 +104,8 @@ export const DATA_PRODUCTS = [
     },
     "filename": "high-red-shift-332.xlsx",
     "format": "XLSX",
-    "size": "21.9 KiB",
-    "href": "/downloads/data-products/high-red-shift-332.xlsx?v=42f56eeb145d"
+    "size": "20.7 KiB",
+    "href": "/downloads/data-products/high-red-shift-332.xlsx?v=0e68fc07c5f8"
   },
   {
     "id": "(ii)",
