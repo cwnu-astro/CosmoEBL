@@ -14,6 +14,8 @@
 #
 # Trigger: publishing a GitHub Release whose tag is vX.Y.Z. The tag must match
 # __version__ in src/cosmoebl/__init__.py; the build step checks that.
+# A release under any other tag (the video introduction) holds files only and
+# is not a version of the package, so nothing is built from it.
 
 name: release
 
@@ -26,6 +28,7 @@ permissions:
 
 jobs:
   build:
+    if: startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
