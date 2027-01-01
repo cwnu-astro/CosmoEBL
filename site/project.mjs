@@ -1,8 +1,8 @@
 // Everything the authors supply, in one place.
 //
 // The site is built before some of its content exists: the paper is on
-// arXiv but not in a journal yet, the video and the data products are still being prepared. Each
-// of those is a slot here. While a slot is empty its page says "in preparation"
+// arXiv but not in a journal yet, and the usage tutorial video is still being
+// prepared. Each of those is a slot here. While a slot is empty its page says "in preparation"
 // or, for the videos, shows nothing; filling the slot is the only edit
 // needed, and `npm run build` lists the slots still empty at the end of every
 // build (scripts/pending.mjs) so none ships forgotten.
@@ -73,15 +73,24 @@ export const PAPER = {
  *
  *   { embed: 'https://www.youtube-nocookie.com/embed/<id>', duration: '3:20' }
  *
- * A file goes in public/media/. GitHub refuses a file over 100 MB in the
- * repository, so a longer or higher-quality video is better hosted elsewhere and
- * embedded. A per-language video can be given as { en: {...}, 'zh-CN': {...} }.
+ * A file goes in public/media/. One too large for the repository is an asset of
+ * a GitHub Release instead: give its address as `release` with its `sha256` and
+ * `size`, and scripts/fetch-video.mjs puts it in public/media/ before a build.
+ * A per-language video can be given as { en: {...}, 'zh-CN': {...} }.
  */
-/** @type {null | Record<string, unknown>} */
-export const VIDEO = null;
+/** @type {null | Record<string, string>} */
+export const VIDEO = {
+  file: '/media/cosmoebl-introduction.mp4',
+  poster: '/media/cosmoebl-introduction.jpg',
+  duration: '49:25',
+  published: '2027-01-01',
+  release: `${REPO}/releases/download/intro-video/cosmoebl-introduction.mp4`,
+  sha256: 'cee092357a1b1938dbfc10c1bfb6ec144221cb16b0bcdc681f40d40b7d8cc71c',
+  size: '127 MB',
+};
 
 /** The quick-start usage tutorial, configured in the same forms as VIDEO. */
-/** @type {null | Record<string, unknown>} */
+/** @type {null | Record<string, string>} */
 export const TUTORIAL_VIDEO = null;
 
 /**

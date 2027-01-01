@@ -18,7 +18,14 @@ const zh = lang === 'zh-CN';
 const tutorial = kind === 'tutorial';
 
 type Video =
-  | { file: string; poster?: string; captions?: Partial<Record<'en' | 'zh-CN', string>>; duration?: string }
+  | {
+      file: string;
+      poster?: string;
+      captions?: Partial<Record<'en' | 'zh-CN', string>>;
+      duration?: string;
+      release?: string;
+      size?: string;
+    }
   | { embed: string; duration?: string };
 
 /** A per-language video ({ en, 'zh-CN' }) or one for both. */
@@ -61,7 +68,16 @@ const description = tutorial
     )
   }
   <figcaption>
-    {video.duration && <span class="ce-video__duration">{video.duration}</span>}
+    {video.duration && (
+      <span class="ce-video__duration">
+        {video.duration} · {zh ? '英文讲解，英文字幕' : 'English, with subtitles'}
+      </span>
+    )}
+    {'release' in video && video.release && (
+      <a class="ce-video__download" href={video.release}>
+        {zh ? '下载视频' : 'Download'} (MP4, {video.size})
+      </a>
+    )}
     <p class="ce-video__description">{description}</p>
   </figcaption>
 </figure>
@@ -89,6 +105,10 @@ const description = tutorial
     justify-content: space-between;
     align-items: baseline;
     gap: 0.35rem;
+  }
+  .ce-video__download {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-text-accent);
   }
   .ce-video__duration {
     font-size: var(--sl-text-xs);

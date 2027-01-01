@@ -10,6 +10,7 @@
 [Quick start](https://cwnu-astro.github.io/CosmoEBL/tutorials/) ·
 [Data and PDF manual](https://cwnu-astro.github.io/CosmoEBL/data/) ·
 [Online calculator](https://cwnu-astro.github.io/CosmoEBL/demo/) ·
+[Video introduction](https://github.com/cwnu-astro/CosmoEBL/releases/tag/intro-video) ·
 [API reference](https://cwnu-astro.github.io/CosmoEBL/api/cosmoebl/)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.42633-b31b1b.svg)](https://arxiv.org/abs/2612.42633)

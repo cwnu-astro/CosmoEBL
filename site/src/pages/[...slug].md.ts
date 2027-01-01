@@ -7,8 +7,8 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { publicUrl } from '../lib/base';
 import { authors, bibtex, links, whereIn } from '../lib/citation';
-import { pageKey, pagePath } from '../lib/page-key';
-import { DATA_PRODUCTS, FUNDING, PAPER } from '../../project.mjs';
+import { isHomeKey, pageKey, pagePath } from '../lib/page-key';
+import { DATA_PRODUCTS, FUNDING, PAPER, VIDEO } from '../../project.mjs';
 import license from '../../../LICENSE?raw';
 
 export const getStaticPaths = (async () => {
@@ -91,6 +91,15 @@ export const GET: APIRoute = ({ props }) => {
     entry.data.description ? `${entry.data.description}\n` : '',
     `> Source: CosmoEBL documentation, ${canonical} (language: ${lang}; every page has a Markdown twin at <page>.md)`,
     '',
+    // The home page shows the video in its hero, which is not in the page's MDX.
+    ...(VIDEO && isHomeKey(pageKey(entry.id))
+      ? [
+          lang === 'zh-CN'
+            ? `视频介绍（英文，${VIDEO.duration}）：${publicUrl(VIDEO.file).href}`
+            : `Video introduction (English, ${VIDEO.duration}): ${publicUrl(VIDEO.file).href}`,
+          '',
+        ]
+      : []),
     '',
   ].join('\n');
   return new Response(header + plainMarkdown(entry.body ?? '', lang) + '\n', {

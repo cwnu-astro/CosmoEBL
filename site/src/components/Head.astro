@@ -17,8 +17,9 @@
  *  - a `rel=alternate` pointer to the page's Markdown twin
  *    (src/pages/[...slug].md.ts; starlight-pydocs adds its own for API pages).
  *  - JSON-LD as one graph: the WebSite, the Organization, the software (home
- *    pages) or a TechArticle (everywhere else), and the breadcrumbs. The data
- *    page adds the Dataset that Google Dataset Search lists. The FAQ
+ *    pages, with the VideoObject of the video introduction) or a TechArticle
+ *    (everywhere else), and the breadcrumbs. The data page adds the Dataset that
+ *    Google Dataset Search lists. The FAQ
  *    pages add FAQPage from their own headings (src/plugins/rehype-faq-schema.mjs).
  *  - published and modified dates from git (git-dates.mjs), on the article
  *    and as `article:*` Open Graph tags.
@@ -31,7 +32,7 @@ import { isHomeKey, ogImagePath, pageKey } from '../lib/page-key';
 import { existsInLocale, stripLocale } from '../../docs-index.mjs';
 import { datesForKey } from '../../git-dates.mjs';
 import { NAV } from '../../sections.mjs';
-import { DATA_PRODUCTS, PAPER, REPO, REPO_IS_PUBLIC } from '../../project.mjs';
+import { DATA_PRODUCTS, PAPER, REPO, REPO_IS_PUBLIC, VIDEO } from '../../project.mjs';
 import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import displayFont from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2?url';
 
@@ -173,6 +174,25 @@ const software = {
     sameAs: 'https://doi.org/10.1093/mnras/stab2393',
   },
 };
+// The video introduction beside the home page's headline (VideoIntro.astro).
+const [videoMinutes, videoSeconds] = VIDEO?.duration.split(':') ?? [];
+const video = VIDEO && {
+  '@type': 'VideoObject',
+  '@id': `${canonical.href}#video`,
+  name: zh ? 'CosmoEBL 视频介绍' : 'CosmoEBL: video introduction',
+  description: zh
+    ? 'CosmoEBL 的科学目标、构建思路、工作原理与研究成果（英文讲解，英文字幕）。'
+    : 'The scientific goals of CosmoEBL, its design, how it works, and research results obtained with it.',
+  thumbnailUrl: publicUrl(VIDEO.poster).href,
+  contentUrl: publicUrl(VIDEO.file).href,
+  uploadDate: `${VIDEO.published}T00:00:00+08:00`,
+  duration: `PT${videoMinutes}M${videoSeconds}S`,
+  encodingFormat: 'video/mp4',
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  publisher: { '@id': ids.organization },
+  about: { '@id': ids.software },
+};
 const article = {
   '@type': 'TechArticle',
   '@id': `${canonical.href}#article`,
@@ -253,7 +273,7 @@ const breadcrumbs =
 const pageEntities = is404
   ? []
   : isHome
-    ? [author, software]
+    ? [author, software, ...(video ? [video] : [])]
     : [article, ...(baseKey === 'data' ? [dataset] : []), ...(breadcrumbs ? [breadcrumbs] : [])];
 const jsonLd = { '@context': 'https://schema.org', '@graph': [website, organization, ...pageEntities] };
 ---

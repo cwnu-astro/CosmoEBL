@@ -10,6 +10,7 @@
 [快速入门](https://cwnu-astro.github.io/CosmoEBL/zh-cn/tutorials/) ·
 [数据与说明书](https://cwnu-astro.github.io/CosmoEBL/zh-cn/data/) ·
 [在线计算器](https://cwnu-astro.github.io/CosmoEBL/zh-cn/demo/) ·
+[视频介绍](https://github.com/cwnu-astro/CosmoEBL/releases/tag/intro-video) ·
 [API 参考](https://cwnu-astro.github.io/CosmoEBL/zh-cn/api/cosmoebl/)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.42633-b31b1b.svg)](https://arxiv.org/abs/2612.42633)

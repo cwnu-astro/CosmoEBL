@@ -22,3 +22,7 @@ src/generated/
 
 # scratch build of scripts/manual-pdf.mjs
 .manual-build/
+
+# fetched from a GitHub Release by scripts/fetch-video.mjs
+public/media/*.mp4
+public/media/*.part
