@@ -215,6 +215,15 @@ structured data, the manual's cover); it is on.
 supplies the usage video below the introduction on the Quick Start page.
 Each accepts the file, embed or per-language forms documented in `project.mjs`.
 
+The introduction (127 MB) is too large for the repository and for the LFS
+quota, so it is an asset of the GitHub Release `intro-video`, where anyone can
+download it. Every build fetches it into `public/media/` and checks its
+checksum (`scripts/fetch-video.mjs`), and GitHub Pages serves that copy to the
+player. To replace it, upload the new file to the same release under a new name
+(`gh release upload intro-video <file>`), then change `release`, `sha256`,
+`size`, `duration` and `published` in `VIDEO`, and the poster if the first slide
+changed. The release's tag does not start with `v`, so it starts no PyPI build.
+
 ## The PDF manual
 
 **Since 2026-12-01 the published PDFs are the author's own manuals**, typeset

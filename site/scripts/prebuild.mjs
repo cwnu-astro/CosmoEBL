@@ -1,10 +1,12 @@
 // Runs scripts/prebuild.py with the same interpreter astro.config.mjs hands
 // to starlight-pydocs, so one environment variable (COSMOEBL_PYTHON) steers
-// both, then scripts/ssc-prefit.ts on what it wrote. Kept in JavaScript only so
+// both, then scripts/ssc-prefit.ts on what it wrote, and fetches the videos kept
+// in a GitHub Release (scripts/fetch-video.mjs). Kept in JavaScript only so
 // `npm run build` works from a clean shell.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { fetchVideos } from './fetch-video.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const python =
@@ -24,4 +26,6 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 const prefit = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', path.join(here, 'ssc-prefit.ts')], {
   stdio: 'inherit',
 });
-process.exit(prefit.status ?? 1);
+if (prefit.status !== 0) process.exit(prefit.status ?? 1);
+
+await fetchVideos();
