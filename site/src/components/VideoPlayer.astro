@@ -1,0 +1,692 @@
+---
+/**
+ * A video with the site's own controls, for a file in project.mjs (VideoIntro).
+ *
+ * The controls are a hairline and one row of small outlined glyphs *below* the
+ * picture, in the page's own greys. They are not laid over the picture, because
+ * the subtitles are part of the image and sit on its bottom edge, exactly where
+ * a browser's control bar would cover them. In full screen the row keeps its
+ * strip under the picture and fades out when the pointer rests.
+ *
+ * Speed opens in the row itself, not in a menu. With the focus in the player:
+ * space or K plays, ← → move 5 s and J L 10 s, ↑ ↓ set the volume, M mutes,
+ * F is full screen, < > change the speed.
+ *
+ * Without JavaScript the browser's own controls are shown instead.
+ */
+import { withBase } from '../lib/base';
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+  title: string;
+  file: string;
+  poster?: string;
+  captions?: Partial<Record<'en' | 'zh-CN', string>>;
+  duration?: string;
+}
+const { lang, title, file, poster, captions, duration = '0:00' } = Astro.props;
+const zh = lang === 'zh-CN';
+// '49:25' or '1:02:03' in seconds, so the line has its length before the metadata is in.
+const seconds = duration.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+const hasCaptions = Boolean(captions && Object.keys(captions).length > 0);
+
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const T = zh
+  ? {
+      play: '播放（空格）', pause: '暂停（空格）', back: '后退 10 秒（J）', forward: '前进 10 秒（L）',
+      seek: '播放进度', speed: '播放速度（< >）', mute: '静音（M）', unmute: '取消静音（M）', volume: '音量',
+      captions: '字幕', pip: '画中画', fullscreen: '全屏（F）', exit: '退出全屏（F）', of: '，共',
+    }
+  : {
+      play: 'Play (space)', pause: 'Pause (space)', back: 'Back 10 seconds (J)', forward: 'Forward 10 seconds (L)',
+      seek: 'Position', speed: 'Playback speed (< >)', mute: 'Mute (M)', unmute: 'Unmute (M)', volume: 'Volume',
+      captions: 'Captions', pip: 'Picture in picture', fullscreen: 'Full screen (F)', exit: 'Leave full screen (F)', of: ' of ',
+    };
+---
+
+<div class="ce-player" data-of={T.of} role="group" aria-label={title} tabindex="-1" data-pagefind-ignore>
+  <div class="ce-player__picture">
+    <video controls preload="metadata" playsinline poster={poster && withBase(poster)}>
+      <source src={withBase(file)} type="video/mp4" />
+      {captions?.en && <track kind="captions" src={withBase(captions.en)} srclang="en" label="English" default={!zh} />}
+      {captions?.['zh-CN'] && (
+        <track kind="captions" src={withBase(captions['zh-CN'])} srclang="zh-CN" label="简体中文" default={zh} />
+      )}
+    </video>
+    <button type="button" class="ce-player__start" data-act="play" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13L18.5 12z" /></svg>{duration}
+    </button>
+  </div>
+  <div class="ce-player__strip">
+    <div class="ce-player__line">
+      <input type="range" data-role="seek" min="0" max={seconds} step="0.1" value="0" autocomplete="off" aria-label={T.seek} />
+      <output data-role="hint" aria-hidden="true"></output>
+    </div>
+    <div class="ce-player__row">
+      <button type="button" data-act="play" data-on={T.pause} data-off={T.play} title={T.play} aria-label={T.play}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M8 5.5v13L18.5 12z" /><path class="on" d="M9 6v12M15 6v12" />
+        </svg>
+      </button>
+      <button type="button" data-act="back" title={T.back} aria-label={T.back}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 7l-5 5 5 5M17.5 7l-5 5 5 5" /></svg>
+      </button>
+      <button type="button" data-act="forward" title={T.forward} aria-label={T.forward}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7l5 5-5 5M12.5 7l5 5-5 5" /></svg>
+      </button>
+      <span class="ce-player__time"><span data-role="now">0:00</span> / <span data-role="total">{duration}</span></span>
+      <span class="ce-player__gap"></span>
+      <span class="ce-player__speeds" data-role="speeds" role="group" aria-label={T.speed}>
+        <span>
+          {SPEEDS.map((rate) => (
+            <button type="button" data-rate={rate} aria-pressed={rate === 1 ? 'true' : 'false'}>{rate}</button>
+          ))}
+        </span>
+      </span>
+      <button type="button" class="ce-player__rate" data-act="speed" aria-expanded="false" title={T.speed} aria-label={`${T.speed} 1×`}>1×</button>
+      <span class="ce-player__sound">
+        <input type="range" data-role="volume" min="0" max="1" step="0.05" value="1" autocomplete="off" aria-label={T.volume} />
+        <button type="button" data-act="mute" data-on={T.unmute} data-off={T.mute} title={T.mute} aria-label={T.mute}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 9.5v5h3L12 18V6L7.5 9.5z" /><path class="off" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.8a7.4 7.4 0 0 1 0 10.4" />
+            <path class="on" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2" />
+          </svg>
+        </button>
+      </span>
+      {hasCaptions && (
+        <button type="button" class="ce-player__rate" data-act="captions" aria-pressed="true" title={T.captions} aria-label={T.captions}>CC</button>
+      )}
+      <button type="button" data-act="pip" title={T.pip} aria-label={T.pip} hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><path d="M12.5 15.5v-3.2h5v3.2z" />
+        </svg>
+      </button>
+      <button type="button" data-act="fullscreen" data-on={T.exit} data-off={T.fullscreen} title={T.fullscreen} aria-label={T.fullscreen} hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /><path class="on" d="M9 5v4H5M19 9h-4V5M15 19v-4h4M5 15h4v4" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+{/* At once, so the browser's own bar is never painted before the script below has run. */}
+<script is:inline>
+  document.currentScript.previousElementSibling.querySelector('video').controls = false;
+</script>
+<noscript><style is:inline>.ce-player__strip, .ce-player__start { display: none !important; }</style></noscript>
+
+<script>
+  type Fullscreenable = HTMLElement & { webkitRequestFullscreen?: () => void };
+  type PhoneVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+  const clock = (value: number) => {
+    const total = Math.max(0, Math.floor(value));
+    const [h, m, s] = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+    const two = (n: number) => String(n).padStart(2, '0');
+    return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+  };
+  const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+  function setUp(player: Fullscreenable) {
+    const $ = <TElement extends HTMLElement = HTMLElement>(selector: string) => player.querySelector<TElement>(selector);
+    const video = $<PhoneVideo>('video')!;
+    const seek = $<HTMLInputElement>('[data-role="seek"]')!;
+    const volume = $<HTMLInputElement>('[data-role="volume"]')!;
+    const hint = $('[data-role="hint"]')!;
+    const now = $('[data-role="now"]')!;
+    const total = $('[data-role="total"]')!;
+    const speed = $('[data-act="speed"]')!;
+    const rates = [...player.querySelectorAll<HTMLButtonElement>('[data-rate]')];
+    const act = (name: string) => $<HTMLButtonElement>(`.ce-player__row [data-act="${name}"]`);
+
+    const length = () => (Number.isFinite(video.duration) ? video.duration : Number(seek.max));
+    /** Flip a two-state button: its glyph follows data-state, its label data-on / data-off. */
+    const flip = (name: string, on: boolean) => {
+      const button = act(name);
+      if (!button) return;
+      button.toggleAttribute('data-state', on);
+      button.title = (on ? button.dataset.on : button.dataset.off) ?? '';
+      button.setAttribute('aria-label', button.title);
+    };
+
+    /* ---- the line ---- */
+    let dragging = false;
+    const draw = (time: number) => {
+      now.textContent = clock(time);
+      seek.value = String(time);
+      seek.style.setProperty('--at', `${(time / (length() || 1)) * 100}%`);
+      seek.setAttribute('aria-valuetext', `${clock(time)}${player.dataset.of}${clock(length())}`);
+    };
+    const drawBuffered = () => {
+      let end = 0;
+      for (let i = 0; i < video.buffered.length; i += 1) {
+        if (video.buffered.start(i) <= video.currentTime + 0.5) end = Math.max(end, video.buffered.end(i));
+      }
+      seek.style.setProperty('--loaded', `${(end / (length() || 1)) * 100}%`);
+    };
+    const moveTo = (time: number) => {
+      video.currentTime = clamp(time, 0, length());
+      draw(video.currentTime);
+    };
+    seek.addEventListener('input', () => {
+      dragging = true;
+      const time = Number(seek.value);
+      // While the last jump is still loading, only the line moves; `change` makes the final one.
+      if (!video.seeking) video.currentTime = time;
+      draw(time);
+    });
+    seek.addEventListener('change', () => {
+      dragging = false;
+      moveTo(Number(seek.value));
+    });
+    seek.addEventListener('pointermove', (event) => {
+      const box = seek.getBoundingClientRect();
+      const at = clamp((event.clientX - box.left) / box.width, 0, 1);
+      hint.textContent = clock(at * length());
+      hint.style.setProperty('--x', `${clamp(at * box.width, 20, box.width - 20)}px`);
+    });
+
+    /* ---- playing, sound, speed ---- */
+    const toggle = () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+    const setVolume = (level: number) => {
+      video.volume = clamp(level, 0, 1);
+      video.muted = video.volume === 0;
+    };
+    const openSpeeds = (open: boolean) => {
+      player.toggleAttribute('data-speeds', open);
+      speed.setAttribute('aria-expanded', String(open));
+      // The button gives its place to the speeds, so the focus goes to the current one.
+      if (open) rates.find((button) => button.getAttribute('aria-pressed') === 'true')?.focus({ focusVisible: false } as FocusOptions);
+    };
+    const stepSpeed = (by: number) => {
+      const steps = rates.map((button) => Number(button.dataset.rate));
+      video.playbackRate = steps[clamp(steps.indexOf(video.playbackRate) + by, 0, steps.length - 1)];
+    };
+
+    /* ---- full screen ---- */
+    const canFill = Boolean(player.requestFullscreen ?? player.webkitRequestFullscreen ?? video.webkitEnterFullscreen);
+    const isFull = () => document.fullscreenElement === player;
+    const toggleFull = () => {
+      if (isFull()) document.exitFullscreen();
+      else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+      // An iPhone gives full screen to the video element alone, with its own controls.
+      else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+      else video.webkitEnterFullscreen?.();
+    };
+    let rest = 0;
+    const wake = () => {
+      player.removeAttribute('data-idle');
+      clearTimeout(rest);
+      if (isFull() && !video.paused) rest = window.setTimeout(() => player.setAttribute('data-idle', ''), 2500);
+    };
+
+    const actions: Record<string, () => void> = {
+      play: toggle,
+      back: () => moveTo(video.currentTime - 10),
+      forward: () => moveTo(video.currentTime + 10),
+      speed: () => openSpeeds(!player.hasAttribute('data-speeds')),
+      mute: () => {
+        if (video.muted && video.volume === 0) video.volume = 0.5;
+        video.muted = !video.muted;
+      },
+      captions: () => {
+        const button = act('captions')!;
+        const show = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(show));
+        const tracks = [...video.textTracks];
+        const own = tracks.find((track) => document.documentElement.lang.startsWith(track.language)) ?? tracks[0];
+        for (const track of tracks) track.mode = show && track === own ? 'showing' : 'disabled';
+      },
+      pip: () => {
+        if (document.pictureInPictureElement) document.exitPictureInPicture();
+        else video.requestPictureInPicture().catch(() => {});
+      },
+      fullscreen: toggleFull,
+    };
+    player.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (button?.dataset.rate) {
+        video.playbackRate = Number(button.dataset.rate);
+        openSpeeds(false);
+        speed.focus();
+      } else if (button?.dataset.act) {
+        actions[button.dataset.act]?.();
+        // The mark on the poster goes away when pressed; the keys should still reach the player.
+        if (button.matches('.ce-player__start')) player.focus({ preventScroll: true });
+      }
+    });
+    video.addEventListener('click', () => {
+      player.focus({ preventScroll: true });
+      toggle();
+    });
+    video.addEventListener('dblclick', toggleFull);
+    document.addEventListener('pointerdown', (event) => {
+      if (!(event.target as Element).closest('.ce-player__speeds, [data-act="speed"]')) openSpeeds(false);
+    });
+    volume.addEventListener('input', () => setVolume(Number(volume.value)));
+
+    /* ---- keys ---- */
+    const keys: Record<string, () => void> = {
+      ' ': toggle,
+      k: toggle,
+      j: actions.back,
+      l: actions.forward,
+      ArrowLeft: () => moveTo(video.currentTime - 5),
+      ArrowRight: () => moveTo(video.currentTime + 5),
+      ArrowUp: () => setVolume(video.volume + 0.1),
+      ArrowDown: () => setVolume(video.volume - 0.1),
+      m: actions.mute,
+      f: toggleFull,
+      '<': () => stepSpeed(-1),
+      '>': () => stepSpeed(1),
+    };
+    player.addEventListener('keydown', (event) => {
+      wake();
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && player.hasAttribute('data-speeds')) {
+        openSpeeds(false);
+        speed.focus();
+        return;
+      }
+      const target = event.target as Element;
+      // A focused button keeps its own space bar, and the volume line its own arrows.
+      if (event.key === ' ' && target.closest('button')) return;
+      if (event.key.startsWith('Arrow') && target === volume) return;
+      const run = keys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+      if (!run) return;
+      event.preventDefault();
+      run();
+    });
+
+    /* ---- what the video reports ---- */
+    const onPlayState = () => {
+      if (!video.paused) player.setAttribute('data-started', '');
+      player.toggleAttribute('data-playing', !video.paused);
+      flip('play', !video.paused);
+      wake();
+    };
+    const onVolume = () => {
+      const level = video.muted ? 0 : video.volume;
+      volume.value = String(level);
+      volume.style.setProperty('--at', `${level * 100}%`);
+      flip('mute', level === 0);
+    };
+    const onMetadata = () => {
+      seek.max = String(video.duration);
+      total.textContent = clock(video.duration);
+      draw(video.currentTime);
+    };
+    video.addEventListener('play', onPlayState);
+    video.addEventListener('pause', onPlayState);
+    video.addEventListener('volumechange', onVolume);
+    video.addEventListener('ratechange', () => {
+      const rate = video.playbackRate;
+      speed.textContent = `${rate}×`;
+      speed.toggleAttribute('data-state', rate !== 1);
+      speed.setAttribute('aria-label', `${speed.title} ${rate}×`);
+      for (const button of rates) button.setAttribute('aria-pressed', String(Number(button.dataset.rate) === rate));
+    });
+    video.addEventListener('timeupdate', () => {
+      if (!dragging) draw(video.currentTime);
+      drawBuffered();
+    });
+    video.addEventListener('progress', drawBuffered);
+    video.addEventListener('loadedmetadata', onMetadata);
+    video.addEventListener('waiting', () => player.setAttribute('data-waiting', ''));
+    for (const name of ['playing', 'canplay', 'pause']) {
+      video.addEventListener(name, () => player.removeAttribute('data-waiting'));
+    }
+    document.addEventListener('fullscreenchange', () => {
+      flip('fullscreen', isFull());
+      wake();
+    });
+    player.addEventListener('pointermove', wake);
+
+    act('fullscreen')!.hidden = !canFill;
+    act('pip')!.hidden = !document.pictureInPictureEnabled;
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) onMetadata();
+    onVolume();
+  }
+
+  document.querySelectorAll<HTMLElement>('.ce-player').forEach(setUp);
+</script>
+
+<style>
+  .ce-player {
+    --glyph: var(--sl-color-gray-3);
+    --glyph-strong: var(--sl-color-white);
+    --track: var(--sl-color-gray-5);
+    --track-loaded: var(--sl-color-gray-4);
+    container-type: inline-size;
+    outline: none;
+  }
+  .ce-player__picture {
+    position: relative;
+  }
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--ce-radius);
+    background: var(--ce-plot-bg);
+    cursor: pointer;
+  }
+  .ce-player:focus-visible video {
+    border-color: var(--sl-color-accent);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:focus-visible {
+    outline: 1px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .on,
+  [data-state] .off {
+    display: none;
+  }
+  [data-state] .on {
+    display: inline;
+  }
+
+  /* On the poster only: gone once the video has started. */
+  .ce-player__start {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    gap: 0.2rem;
+    padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+    border: 1px solid rgb(20 33 43 / 0.14);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.88);
+    color: #5d7080;
+    font-size: 0.68rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .ce-player__start svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+  .ce-player__picture:hover .ce-player__start {
+    border-color: rgb(15 110 140 / 0.5);
+    color: #0f6e8c;
+  }
+  [data-started] .ce-player__start {
+    display: none;
+  }
+
+  .ce-player__strip {
+    color: var(--glyph);
+    font-size: 0.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.35s;
+  }
+
+  /* ---- the line: 2px at rest, with a handle only under the pointer ---- */
+  .ce-player__line {
+    position: relative;
+    padding-top: 0.15rem;
+  }
+  input[type='range'] {
+    --size: 2px;
+    --at: 0%;
+    --loaded: 0%;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 1rem;
+    margin: 0;
+    background: linear-gradient(
+        to right,
+        var(--sl-color-accent) var(--at),
+        var(--track-loaded) var(--at) max(var(--at), var(--loaded)),
+        var(--track) max(var(--at), var(--loaded))
+      )
+      center / 100% var(--size) no-repeat;
+    cursor: pointer;
+    transition: background-size 0.15s;
+    touch-action: pan-y;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  input[type='range']::-moz-range-track {
+    background: none;
+  }
+  input[type='range']:is(:hover, :active, :focus-visible) {
+    --size: 3px;
+    outline: none;
+  }
+  input[type='range']:is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+    opacity: 1;
+  }
+  input[type='range']:is(:hover, :active, :focus-visible)::-moz-range-thumb {
+    opacity: 1;
+  }
+  [data-waiting] [data-role='seek'] {
+    animation: ce-player-wait 1.4s ease-in-out infinite;
+  }
+  @keyframes ce-player-wait {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  output {
+    position: absolute;
+    left: var(--x, 0);
+    bottom: 100%;
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    background: rgb(12 20 27 / 0.72);
+    color: #fff;
+    font-size: 0.66rem;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  /* ---- the row ---- */
+  .ce-player__row {
+    display: flex;
+    align-items: center;
+    height: 1.75rem;
+    /* The glyphs, not their press areas, line up with the picture's edges. */
+    margin-inline: -0.35rem;
+  }
+  .ce-player__row button {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    transition: color 0.15s;
+  }
+  .ce-player__time {
+    margin-inline-start: 0.45rem;
+    white-space: nowrap;
+  }
+  .ce-player__gap {
+    flex: 1;
+  }
+  .ce-player__rate {
+    padding-inline: 0.3rem;
+  }
+  .ce-player__row button[data-rate] {
+    min-width: 0;
+    padding-inline: 0.4rem;
+  }
+  .ce-player__rate[data-state],
+  [data-rate][aria-pressed='true'],
+  [data-act='captions'][aria-pressed='true'] {
+    color: var(--sl-color-accent);
+  }
+
+  /* The speeds unfold to the left of the current one. */
+  .ce-player__speeds {
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-columns 0.25s, opacity 0.2s, visibility 0.25s;
+  }
+  .ce-player__speeds > span {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+  }
+  [data-speeds] .ce-player__speeds {
+    grid-template-columns: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-columns 0.25s, opacity 0.2s;
+  }
+  [data-speeds] .ce-player__rate[data-act='speed'] {
+    display: none;
+  }
+
+  .ce-player__sound {
+    display: flex;
+    align-items: center;
+  }
+  .ce-player__sound input {
+    width: 0;
+    opacity: 0;
+    transition: width 0.25s, opacity 0.2s, margin 0.25s;
+  }
+
+  @media (hover: hover) {
+    .ce-player__row button:hover {
+      color: var(--glyph-strong);
+    }
+    .ce-player__line:hover output {
+      opacity: 1;
+    }
+    .ce-player__sound:is(:hover, :focus-within) input {
+      width: 3.5rem;
+      margin-inline: 0.35rem;
+      opacity: 1;
+    }
+    /* While it plays the row steps back until the pointer comes. */
+    [data-playing] .ce-player__strip {
+      opacity: 0.72;
+    }
+    .ce-player:is(:hover, :has(:focus-visible)) .ce-player__strip {
+      opacity: 1;
+    }
+  }
+  /* A finger needs more to land on than a pointer; the glyphs stay as small. */
+  @media (pointer: coarse) {
+    .ce-player__row,
+    .ce-player__row button {
+      height: 2.25rem;
+    }
+    .ce-player__row button {
+      min-width: 2.25rem;
+    }
+    .ce-player__line {
+      padding-top: 0;
+    }
+    input[type='range'] {
+      height: 1.5rem;
+    }
+    /* Phones and tablets set the volume with their own keys. */
+    .ce-player__sound input {
+      display: none;
+    }
+  }
+  /* In a narrow player the open speeds take the place of the time. */
+  @container (max-width: 30rem) {
+    [data-act='pip'] {
+      display: none;
+    }
+    .ce-player__row:has([aria-expanded='true']) .ce-player__time {
+      display: none;
+    }
+  }
+  @container (max-width: 24rem) {
+    .ce-player__row:has([aria-expanded='true']) :is([data-act='back'], [data-act='forward']) {
+      display: none;
+    }
+  }
+
+  /* ---- full screen: picture above, the same strip on black below ---- */
+  .ce-player:fullscreen {
+    --glyph: #a9bac5;
+    --glyph-strong: #fff;
+    --track: #283945;
+    --track-loaded: #465a68;
+    --sl-color-accent: #4ec3e0;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+  }
+  .ce-player:fullscreen .ce-player__picture {
+    flex: 1;
+    min-height: 0;
+  }
+  .ce-player:fullscreen video {
+    height: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    object-fit: contain;
+  }
+  .ce-player:fullscreen .ce-player__strip {
+    padding: 0 1.25rem 0.25rem;
+  }
+  .ce-player:fullscreen[data-idle] {
+    cursor: none;
+  }
+  .ce-player:fullscreen[data-idle] video {
+    cursor: none;
+  }
+  .ce-player:fullscreen[data-idle] .ce-player__strip {
+    opacity: 0;
+  }
+</style>

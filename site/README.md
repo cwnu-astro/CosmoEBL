@@ -214,6 +214,9 @@ structured data, the manual's cover); it is on.
 `VIDEO` supplies the home-page scientific introduction; `TUTORIAL_VIDEO`
 supplies the usage video below the introduction on the Quick Start page.
 Each accepts the file, embed or per-language forms documented in `project.mjs`.
+A file plays in the site's own player (`VideoPlayer.astro`): its controls, with
+the speeds from 0.5 to 2, sit below the picture so they never cover the
+subtitles, which are part of the image.
 
 The introduction (127 MB) is too large for the repository and for the LFS
 quota, so it is an asset of the GitHub Release `intro-video`, where anyone can
